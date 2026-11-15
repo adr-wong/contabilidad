@@ -18,10 +18,33 @@ El sistema debe contar con:
 | F-02 | Libro Diario | Registro cronológico de las operaciones contables (asientos), cada una con sus débitos y créditos. |
 | F-03 | Libro Mayor | Presentación consolidada por cuenta de todos los movimientos y saldos derivados del Libro Diario. |
 | F-04 | Cuentas T | Visualización de la cuenta individual en formato de T, mostrando movimientos de débito, crédito y saldo. |
-| F-05 | Balance General | Generación del estado de situación financiera: activos, pasivos y capital a una fecha dada. |
-| F-06 | Estado de Resultados | Generación del estado de resultados: ingresos, costos, gastos y utilidad o pérdida del periodo. |
-| F-07 | Estado de Flujo de Efectivo | Generación del estado de flujo de efectivo de la entidad. |
-| F-08 | Razones Financieras | Cálculo y presentación de las 13 razones financieras a partir de la información contable. |
+| F-05 | Balance General | Generación del estado de situación financiera: activos, pasivos y capital a una fecha dada. **Presentación comparativa 2024 vs. 2025**, con conciliación explícita de utilidades retenidas: `saldo 2024 + utilidad neta 2025 − dividendos declarados = saldo 2025`. Estructura: activos circulantes, activos fijos netos, otros activos, pasivos circulantes, pasivos a largo plazo y capital contable. |
+| F-06 | Estado de Resultados | Generación del estado de resultados con la estructura fija: ventas netas, costo de ventas, utilidad bruta, gastos de operación, utilidad de operación (UAII), utilidad antes de impuestos, **ISR (25 %)** y utilidad neta. Incluir **utilidad por acción** (requiere el número de acciones en circulación como dato complementario). |
+| F-07 | Estado de Flujo de Efectivo | Generación del estado de flujo de efectivo de la entidad por el **método indirecto**: actividades de operación, inversión y financiamiento. Debe **conciliar con el cambio en Caja y bancos**. Calcular además el **flujo de efectivo libre**. |
+| F-08 | Razones Financieras | Cálculo y presentación de las 13 razones financieras (§2.1) para 2024 y 2025, **comparadas con el promedio de la industria**. Incluir el **sistema Du Pont** (ROA = margen × rotación de activos; ROE = ROA ÷ (1 − deudas/activos)), un **semáforo o indicador visual** por razón y un **comentario de interpretación** por categoría (liquidez, endeudamiento, productividad, rentabilidad). |
+| F-11 | Captura de datos y supuestos | Formulario donde se ingresan las cuentas de 2024 y 2025, los datos complementarios (número de acciones, capacidad de ventas, etc.) y los supuestos de proyección. **Se añade** al ciclo de partida doble; no lo reemplaza. Debe validar que el balance cuadre (Activos = Pasivos + Capital) y mostrar una alerta si no cuadra. |
+| F-12 | Proyección de estados financieros 2026 | Pro-forma I por el **método del porcentaje de ventas**: estado de resultados pro-forma I, balance general pro-forma I y cálculo de los **fondos nuevos requeridos (RNF, ecuación 4-1)** a **plena capacidad** y con **capacidad ociosa**. **[Confirmar: ecuación 4-1 pendiente de revisar en el libro de texto]** |
+| F-13 | Análisis de sensibilidad | Panel donde el usuario cambia al menos **6 supuestos** (crecimiento de ventas, costos de ventas, periodo promedio de cobranza, razón de pago de dividendos, etc.) y ve de inmediato el efecto en **utilidad neta, RNF, saldo de efectivo, ROE y razón circulante**. Presentar como mínimo **tres escenarios** (pesimista, base y optimista) en una tabla y un gráfico. |
+
+### 2.1 Las 13 razones financieras (D-04 cerrado)
+
+| # | Razón | Fórmula | Promedio de la industria |
+|---|-------|---------|--------------------------|
+| 1 | Margen de utilidad | Utilidad neta / Ventas netas | 4.5 % |
+| 2 | Rendimiento sobre los activos (ROA) | Utilidad neta / Activos totales | 5.5 % |
+| 3 | Rendimiento sobre el capital contable (ROE) | Utilidad neta / Capital contable | 11.5 % |
+| 4 | Rotación de las cuentas por cobrar | Ventas netas / Cuentas por cobrar | 8.0 veces |
+| 5 | Periodo promedio de cobranza | 365 / Rotación de las cuentas por cobrar | 45 días |
+| 6 | Rotación del inventario | Costo de ventas / Inventario | 7.0 veces |
+| 7 | Rotación de los activos fijos | Ventas netas / Activos fijos netos | 2.4 veces |
+| 8 | Rotación de los activos totales | Ventas netas / Activos totales | 1.25 veces |
+| 9 | Razón circulante | Activos circulantes / Pasivos circulantes | 1.9 veces |
+| 10 | Razón rápida | (Activos circulantes − Inventarios) / Pasivos circulantes | 1.1 veces |
+| 11 | Deudas a activos totales | Pasivos totales / Activos totales | 50 % |
+| 12 | Rotación del interés ganado | EBIT / Intereses pagados **[Confirmar nombre y fórmula]** | 4.5 veces |
+| 13 | Cobertura de los cargos fijos | (EBIT + cargos fijos) / (Intereses + cargos fijos) **[Confirmar fórmula]** | 3.0 veces |
+
+El promedio de la industria es dato de referencia sembrado en el sistema; las razones 12 y 13 se muestran como interpretación estándar (*times interest earned* y *fixed charge coverage*) sujetas a confirmación.
 
 ## 3. Requisitos Funcionales — Herramientas Independientes
 
@@ -59,13 +82,14 @@ Pendientes de definición antes de la implementación:
 | D-01 | Medio de persistencia | Definir si se usará base de datos o si los datos residirán únicamente en memoria. |
 | D-02 | Modelado del Libro Diario | Investigar/definir cómo debe manejarse el Libro Diario para los distintos tipos de cuentas. |
 | D-03 | Casos borde de saldos negativos | Investigar cómo tratar activos, pasivos y capital cuando resultan en valores negativos. |
-| D-04 | Especificación de las 13 razones financieras | Detalar cuáles son exactamente las 13 razones financieras requeridas y su fórmula. |
+| ~~D-04~~ | ~~Especificación de las 13 razones financieras~~ | **Cerrado.** Ver §2.1: fórmulas y promedio de industria definidos. |
 | D-05 | Variables de sostenibilidad | Preciar el listado completo de variables de entrada del cálculo de sostenibilidad de un plan. |
 | D-06 | Definición de "tasa esperada" y "tasa verdadera" | Aclarar el significado y la relación entre estos conceptos en la calculadora de intereses. |
+| D-07 | Ecuación 4-1 del RNF | **[Confirmar]** Buscar la ecuación 4-1 exacta en el libro de texto. Hasta entonces se usa la fórmula estándar del método porcentaje de ventas (provisoria). |
 
 ## 7. Requisitos Tentativos
 
-Propuestos a partir de la validación contra la práctica estándar del dominio (`validacion-requisitos.md`). **Pendientes de confirmación** por el superior antes de considerarse obligatorios:
+T-01…T-12 propuestos a partir de la validación contra la práctica estándar del dominio (`validacion-requisitos.md`). **Pendientes de confirmación** por el superior antes de considerarse obligatorios. T-13 y T-14 provienen de los entregables del planteamiento del Parcial 3.
 
 | # | Requisito | Descripción |
 |---|-----------|-------------|
@@ -79,5 +103,7 @@ Propuestos a partir de la validación contra la práctica estándar del dominio 
 | T-08 | Cuentas imputables | Solo las cuentas hoja (último nivel del catálogo) pueden recibir movimientos; las cuentas de agrupación suman sus hijas pero no se asientan directamente. |
 | T-09 | Exportación e impresión | Posibilidad de exportar e imprimir los libros (Diario, Mayor, Balanza) y los estados financieros. |
 | T-10 | Estado de Cambios en Patrimonio y Notas | Completar el set de estados financieros si aplica el marco contable exigido (junto con Balance, Resultados y Flujo de Efectivo). |
-| T-11 | Análisis horizontal | Comparación de las cifras de los estados financieros entre periodos, expresando la variación absoluta y el % de crecimiento/decrecimiento de cada concepto respecto al periodo anterior. |
-| T-12 | Análisis vertical | Análisis de estructura (common-size): expresar cada concepto de los estados financieros como porcentaje sobre una base (total del activo en el Balance; ingresos netos en el Estado de Resultados). |
+| T-11 | Análisis horizontal | Comparación de las cifras de los estados financieros entre periodos, expresando la variación absoluta y el % de crecimiento/decrecimiento de cada concepto respecto al periodo anterior. Incluir **mínimo dos gráficos** (formato SVG). |
+| T-12 | Análisis vertical | Análisis de estructura (common-size): expresar cada concepto de los estados financieros como porcentaje sobre una base (total del activo en el Balance; ingresos netos en el Estado de Resultados), para ambos años. Incluir gráficos (comparte el mínimo de dos con T-11). |
+| T-13 | Manual breve de uso | Documento de entregable con instrucciones para operar el aplicativo. |
+| T-14 | Menú principal | Pantalla o menú principal de navegación del aplicativo (pantalla/hoja de inicio). |

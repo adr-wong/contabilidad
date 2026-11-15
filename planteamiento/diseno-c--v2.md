@@ -3,6 +3,7 @@
 > Basado en: `requisitos.md`, `validacion-requisitos.md` y la v1 de este documento.
 > Estado: propuesta revisada. Incorpora buenas prácticas de (a) libros contables de partida doble, (b) SQLite embebido y (c) desarrollo de bibliotecas en C. Las fuentes están en §14 y se citan como `[S#]`.
 > Convención: **[Fuente]** = práctica respaldada por documentación; **[Decisión]** = criterio propio del diseño, sujeto a revisión; **[Confirmar]** = depende de una respuesta del superior.
+> Proyecto académico: **Parcial 3**.
 
 ---
 
@@ -21,6 +22,7 @@
 | 9 | Estrategia de respaldo correcta bajo WAL | Copiar solo el `.db` puede omitir transacciones confirmadas [S6] |
 | 10 | Estrategia de pruebas, trazabilidad y criterios de salida por hito | La v1 no definía cómo se verifica cada requisito |
 | 11 | Corregidos caracteres corruptos (`creditо`, `creditoo`) en el esquema | Bug invisible en la v1 |
+| 12 | **Integración de requisitos del Parcial 3:** D-04 cerrado (13 razones + benchmark), F-07 método indirecto confirmado, nuevos F-11/F-12/F-13 (captura, pro-forma, sensibilidad), gráficos SVG, hitos M9/M10 | Se recibieron los requisitos formales; antes se planificaba sin ellos |
 
 ---
 
@@ -30,7 +32,7 @@ Implementar el sistema de `requisitos.md` como **un programa en C (C11)** con:
 
 - Un paquete mínimo: binario(s) + un archivo de datos `.db` por empresa.
 - Sin servidor de base de datos: persistencia embebida (D-01 → SQLite).
-- Cobertura de F-01…F-10, NF-01…NF-06, R-01/R-02 y, si se confirman, T-01…T-12.
+- Cobertura de F-01…F-13, NF-01…NF-06, R-01/R-02 y, si se confirman, T-01…T-14.
 
 **Fuera de alcance v1 (decisión explícita, no omisión) [Confirmar]:** cuentas por cobrar/pagar, inventarios, nómina, impuestos, conciliación bancaria, presupuestos, centros de costo, multimoneda.
 
@@ -140,11 +142,32 @@ ApiStatus api_exportar(ApiCtx*, ApiReporteId, ApiFormato, const char *ruta_desti
 /* Herramientas independientes (F-09, F-10) — sin BD, sin sesión */
 ApiStatus api_sostenibilidad(const ApiPlanIn*, ApiPlanOut *out);
 ApiStatus api_intereses(const ApiInteresIn*, ApiInteresOut *out);
+
+/* Captura de datos y supuestos (F-11, NF-03) */
+ApiStatus api_datos_complementarios_guardar(ApiCtx*, const ApiDatosCompIn*);
+ApiStatus api_datos_complementarios_obtener(ApiCtx*, ApiDatosCompOut *out);
+ApiStatus api_supuestos_guardar(ApiCtx*, const ApiSupuestoIn *arr, size_t n);
+ApiStatus api_supuestos_listar(ApiCtx*, const char *escenario, ApiSupuestoOut **arr, size_t *n);
+ApiStatus api_captura_validar_balance(ApiCtx*, ApiCuadreOut *out);   /* A=P+C con alerta */
+
+/* Proyección pro-forma I 2026 (F-12) */
+ApiStatus api_proforma_generar(ApiCtx*, const ApiProformaIn*, ApiProformaOut *out);
+/*   → ER pro-forma, BG pro-forma y RNF (ec. 4-1 [Confirmar]) a plena capacidad y con capacidad ociosa */
+
+/* Análisis de sensibilidad (F-13) */
+ApiStatus api_sensibilidad_calcular(ApiCtx*, const ApiSupuestoIn *overrides, size_t n,
+                                    ApiSensibilidadOut *out);
+/*   → utilidad neta, RNF, saldo de efectivo, ROE, razón circulante */
+ApiStatus api_escenarios_comparar(ApiCtx*, ApiEscenarioOut **arr, size_t *n);
+/*   → pesimista / base / optimista, en tabla */
+
+/* Gráficos (T-11/T-12, F-13) — SVG generado en C, cero dependencias */
+ApiStatus api_grafico_generar(ApiCtx*, ApiGraficoId, ApiRango, const char *ruta_destino);
 ```
 
 ### 3.2 Compilación y estructura
 
-Sin cambios respecto a la v1: un binario por interfaz (`contab-cli`, `contab-tui`, `contab-gui`) enlazando el mismo núcleo; pruebas contra `api/` sin UI. Estructura de directorios igual a la v1, añadiendo `tests/golden/` (datasets de referencia, §10) y `tools/` (linter de ASCII para `schema.sql`, script de respaldo/restauración).
+Sin cambios respecto a la v1: un binario por interfaz (`contab-cli`, `contab-tui`, `contab-gui`) enlazando el mismo núcleo; pruebas contra `api/` sin UI. Estructura de directorios igual a la v1, añadiendo los módulos de negocio del Parcial 3 (`captura/`, `proyeccion/`, `sensibilidad/`, `graficos/`), `tests/golden/` (datasets de referencia, §10) y `tools/` (linter de ASCII para `schema.sql`, script de respaldo/restauración).
 
 ---
 
@@ -201,6 +224,9 @@ empresa ─┬─ catalogo_cuentas (auto-relación padre/hijo)
          ├─ asientos ── asiento_lineas ──► catalogo_cuentas
          │     └─ revierte_id (auto-relación)
          ├─ saldos_iniciales ──► catalogo_cuentas
+         ├─ datos_complementarios          (F-11: acciones, capacidad, …)
+         ├─ supuestos (por escenario)      (F-11/F-12/F-13)
+         ├─ benchmark_industria            (F-08: promedio de las 13 razones)
          ├─ usuarios ── usuario_rol ── roles ── rol_permiso ── permisos
          └─ bitacora (solo inserción)
 ```
@@ -212,8 +238,8 @@ empresa ─┬─ catalogo_cuentas (auto-relación padre/hijo)
 | `tipo` | A, P, C, I, K (costos), G | Estructura de estados. Mapa propuesto del primer dígito del código: 1=A, 2=P, 3=C, 4=I, 5=K, 6=G **[Confirmar]** |
 | `naturaleza` | D (deudora), A (acreedora) | Cálculo del saldo; detección de saldos anómalos (D-03) |
 | `circulante` | corriente / no_corriente / NULL | Razones de liquidez y presentación del Balance |
-| `rubro` | lista controlada (efectivo, clientes, inventarios, activo fijo, proveedores, capital social, utilidades retenidas, ventas, costo de ventas, …) | Razones financieras (la lista final depende de D-04) |
-| `flujo` | operacion / inversion / financiamiento / efectivo / NULL | Estado de Flujo de Efectivo (método indirecto propuesto) **[Confirmar]** |
+| `rubro` | lista controlada (efectivo, clientes, inventarios, activo fijo, proveedores, capital social, utilidades retenidas, ventas, costo de ventas, intereses, …) | Razones financieras (las 13 de `requisitos.md` §2.1, D-04 cerrado) |
+| `flujo` | operacion / inversion / financiamiento / efectivo / NULL | Estado de Flujo de Efectivo — **método indirecto confirmado** (F-07) |
 | `contra` | 0/1 | Cuentas regularizadoras (p. ej. depreciación acumulada) |
 
 ### 5.3 Esquema esencial (el detalle completo vive en `schema.sql`)
@@ -293,6 +319,39 @@ CREATE TABLE asiento_lineas (
 ) STRICT;
 ```
 
+Tablas del Parcial 3 (F-11…F-13):
+
+```sql
+-- F-11: datos complementarios de la entidad (una fila por empresa)
+CREATE TABLE datos_complementarios (
+  empresa_id             INTEGER PRIMARY KEY REFERENCES empresa(id),
+  acciones_en_circulacion INTEGER,          -- para utilidad por acción (F-06)
+  capacidad_plena_ventas  INTEGER,          -- centavos; capacidad a plena carga (F-12)
+  ventas_actuales         INTEGER,          -- centavos; base de la proyección
+  CHECK (acciones_en_circulacion IS NULL OR acciones_en_circulacion > 0),
+  CHECK (capacidad_plena_ventas  IS NULL OR capacidad_plena_ventas  >= 0),
+  CHECK (ventas_actuales         IS NULL OR ventas_actuales         >= 0)
+) STRICT;
+
+-- F-11/F-12/F-13: supuestos de proyección y sensibilidad, por escenario
+CREATE TABLE supuestos (
+  empresa_id INTEGER NOT NULL REFERENCES empresa(id),
+  escenario  TEXT    NOT NULL CHECK (escenario IN ('pesimista','base','optimista','personalizado')),
+  clave      TEXT    NOT NULL,   -- 'crec_ventas','pct_costo_ventas','dias_cobranza','payout', …
+  valor      REAL    NOT NULL,   -- tasas/porcentajes; solo para supuestos, nunca saldos (§7)
+  PRIMARY KEY (empresa_id, escenario, clave)
+) STRICT;
+
+-- F-08: promedio de la industria (semilla con las 13 razones de requisitos §2.1; editable)
+CREATE TABLE benchmark_industria (
+  empresa_id  INTEGER NOT NULL REFERENCES empresa(id),
+  clave_razon TEXT    NOT NULL,  -- 'margen_utilidad','roa','roe', … (catálogo de las 13)
+  valor       REAL    NOT NULL,
+  PRIMARY KEY (empresa_id, clave_razon)
+) STRICT;
+```
+Notas: los importes contables siguen en `int64_t` centavos; `REAL` se usa solo para tasas/porcentajes de supuestos y benchmarks (misma política que las herramientas F-09/F-10, §7). `benchmark_industria` se siembra al crear la empresa con los promedios de `requisitos.md` §2.1.
+
 ### 5.4 Triggers esenciales (reglas entre filas)
 
 ```sql
@@ -366,11 +425,15 @@ La capa `repo/` registra cada alta/modificación/borrado relevante (catálogo, p
 |---|---|
 | Libro Mayor / Cuenta T | `SUM(debito)`, `SUM(credito)` por cuenta; saldo según `naturaleza`. Solo asientos `registrado` |
 | Balanza (T-01) | Saldo inicial + movimientos + saldo final por cuenta; **total débitos = total créditos** o se marca descuadre |
-| Balance General (F-05) | Agrupa por `tipo`, `circulante`, `contra`. Mientras el periodo esté abierto incluye la **utilidad del periodo** para que *Activo = Pasivo + Capital + Utilidad* |
-| Estado de Resultados (F-06, R-02) | Ingresos − Costos − Gastos (excluye asientos de cierre). Utilidad o pérdida |
-| Flujo de Efectivo (F-07) | Método indirecto sobre `flujo`/`rubro` **[Confirmar método]** |
-| Razones (F-08) | Sobre `rubro`/`circulante`; **bloqueado por D-04** |
-| NF-03 descuadres | `api_estado_cuadre` evalúa: ΣD=ΣC global, A=P+C+U, balanza equilibrada; la UI lo muestra siempre en un indicador visible |
+| Balance General (F-05) | Agrupa por `tipo`, `circulante`, `contra`. Mientras el periodo esté abierto incluye la **utilidad del periodo** para que *Activo = Pasivo + Capital + Utilidad*. Presentación **comparativa 2024/2025**; conciliación de retenidas: `saldo24 + UN25 − dividendos25 = saldo25` |
+| Estado de Resultados (F-06, R-02) | Estructura fija: Ventas netas → Costo de ventas → Utilidad bruta → Gastos de operación → UAII → UAI → **ISR (25 %)** → Utilidad neta → **UPA** (UN ÷ acciones de `datos_complementarios`). Excluye asientos de cierre |
+| Flujo de Efectivo (F-07) | **Método indirecto confirmado** (op/inversión/financiamiento vía `flujo`); concilia con el cambio en Caja y bancos; calcula además **flujo de efectivo libre** |
+| Razones (F-08) | Las 13 de `requisitos.md` §2.1 para 2024 y 2025 sobre `rubro`/`circulante`; comparación vs `benchmark_industria` con **semáforo**; **DuPont** (ROA = margen × rotación; ROE = ROA ÷ (1 − D/A)); comentario por categoría |
+| NF-03 descuadres | `api_estado_cuadre` evalúa: ΣD=ΣC global, A=P+C+U, balanza equilibrada; la UI lo muestra siempre en un indicador visible. `api_captura_validar_balance` reutiliza la misma regla en el formulario F-11 |
+| Captura (F-11) | Cuentas 2024/2025 + `datos_complementarios` + `supuestos`; alerta si A≠P+C |
+| Pro-forma I (F-12) | Método % de ventas: ventas₂₅ × (1+g) → costos/gastos por supuestos → ISR → UN → UPA; BG pro-forma por % ventas; **RNF = [ec. 4-1 del libro, Confirmar]** — estándar provisoria: `(A/S)ΔS − (L/S)ΔS − M·S₁·(1−d)`, calculada **a plena capacidad y con capacidad ociosa** (si `ventas_actuales < capacidad_plena_ventas`, los activos fijos no crecen en proporción) |
+| Sensibilidad (F-13) | Reejecuta la proyección con `overrides` de ≥6 supuestos; devuelve UN, RNF, saldo de efectivo, ROE y razón circulante. `api_escenarios_comparar` corre pesimista/base/optimista |
+| Gráficos (T-11/12, F-13) | Módulo `graficos/` en C: genera **SVG** (barras, líneas, pastel) sin dependencias externas; rutas vía `api_grafico_generar` |
 
 **D-03 (saldos negativos) [Decisión v1]:** no se reclasifican ni se ocultan; se presentan tal cual y se marcan con una advertencia `saldo_anomalo` (saldo contrario a la naturaleza). La reclasificación por presentación (p. ej. sobregiro) queda como decisión pendiente.
 
@@ -409,7 +472,7 @@ Basado en SEI CERT C [S14] y recomendaciones de interfaces [S13]:
 2. **De API**: cada caso de uso contra una BD temporal (sin UI).
 3. **De defensa en BD**: pruebas que escriben **SQL directo** (saltándose la API) y verifican que el esquema rechaza la violación. Demuestra la defensa en profundidad (P6).
 4. **De propiedades**: generar asientos aleatorios válidos y comprobar siempre ΣD=ΣC, A=P+C+U y que *registrar + revertir* deja los saldos como al inicio.
-5. **Dataset de referencia ("golden")**: una empresa de ejemplo con catálogo y asientos cuyo Balance, Resultados, Balanza y Flujo se calculan a mano; se compara la salida del sistema en cada cambio.
+5. **Dataset de referencia ("golden")**: una empresa de ejemplo con catálogo y asientos cuyo Balance, Resultados, Balanza y Flujo se calculan a mano; se compara la salida del sistema en cada cambio. **Ampliado (Parcial 3):** 50 cuentas + datos complementarios + supuestos; pro-forma I con RNF a plena y a capacidad ociosa; 3 escenarios de sensibilidad; conciliación de retenidas; SVG generado con estructura XML válida — todo verificado contra cálculo manual.
 6. **Respaldo/restauración**: respaldar, restaurar, `integrity_check` y `foreign_key_check`.
 
 ### 10.2 Trazabilidad (requisito → mecanismo → prueba)
@@ -429,6 +492,14 @@ Basado en SEI CERT C [S14] y recomendaciones de interfaces [S13]:
 | T-07 | Reversión | Reversión invierte exactamente al original; segunda reversión → rechazo |
 | T-08 | Triggers de imputabilidad | Asiento en cuenta con hijas → `API_ERR_CUENTA_NO_IMPUTABLE` |
 | R-02 | Estado de Resultados | Utilidad del dataset golden coincide con el cálculo manual |
+| F-05 (retenidas) | Conciliación en Balance | `saldo24 + UN25 − div25 = saldo25` sobre el golden; si se fuerza un valor, la conciliación marca error |
+| F-06 (ISR/UPA) | ER con ISR y UPA | UN del golden = UAI × (1 − 0.25); UPA = UN ÷ acciones |
+| F-07 (FCL) | Flujo indirecto | Flujo del golden concilia con el cambio en Caja; FCL coincide con el manual |
+| F-08 (DuPont/semáforo) | `api_razones` ampliada | ROA/ROE del golden = DuPont; semáforo rojo/verde según benchmark |
+| F-11 | `api_captura_validar_balance` | Balance desbalanceado → alerta visible; corregido → OK |
+| F-12 | `api_proforma_generar` | RNF del golden (plena y ociosa) coincide con la fórmula manual; ec. 4-1 **[Confirmar]** |
+| F-13 | `api_sensibilidad_calcular` / `api_escenarios_comparar` | Overrides de supuestos cambian los 5 KPIs; 3 escenarios ordenados pesimista ≤ base ≤ optimista en utilidad |
+| T-11/12 + F-13 | `api_grafico_generar` | SVG generado es XML bien formado y contiene las series esperadas |
 
 ---
 
@@ -439,12 +510,14 @@ Basado en SEI CERT C [S14] y recomendaciones de interfaces [S13]:
 | **M0** | Resolver con el superior las preguntas de §12; fijar versión de SQLite; esqueleto (Makefile, CI, linters, `repo_conn_abrir`, `schema.sql` v1, `api_open/close`) | CI verde; BD se crea con `user_version`; `foreign_keys`=1 verificado |
 | **M1 — corte vertical** | Catálogo + R-01 + NF-01/02 + T-08 + borrador/registro de asiento + Mayor + Balanza, con CLI mínima | Dataset golden pequeño reproducido de punta a punta; pruebas de defensa en BD verdes |
 | **M2** | Periodos, saldos iniciales, apertura, ajustes, reversión, cierre (T-02/03/05/07) | Ciclo completo apertura → asientos → cierre sobre el golden |
-| **M3** | Balance, Resultados, utilidad, indicador de descuadre (F-05/06, R-02, NF-03) | Estados del golden coinciden con el cálculo manual |
+| **M3** | Balance, Resultados, utilidad, indicador de descuadre (F-05/06, R-02, NF-03); comparativo 2024/2025, conciliación de retenidas, ISR y UPA | Estados del golden coinciden con el cálculo manual |
 | **M4** | Usuarios, roles, permisos, bitácora (NF-06, T-06) | Matriz de permisos probada; bitácora inmutable |
-| **M5** | Flujo de Efectivo y Razones (F-07/08) | Requiere D-04 y método de flujo resueltos |
+| **M5** | Flujo de Efectivo **indirecto** + FCL y Razones con benchmark/DuPont/semáforo (F-07/08) | Flujo concilia con caja; 13 razones + DuPont del golden verificados |
 | **M6** | Herramientas F-09/F-10 (sin BD; paralelizable desde M0) | Pruebas numéricas contra casos calculados a mano |
-| **M7** | Exportación (T-09), análisis horizontal/vertical (T-11/12), respaldo/restauración | Restauración probada en directorio vacío |
+| **M7** | Exportación (T-09), análisis horizontal/vertical (T-11/12) con **gráficos SVG**, respaldo/restauración | Restauración probada; ≥2 SVG válidos del golden |
 | **M8** | Adaptador TUI/GUI según necesidad | Sin cambios en `api/` ni negocio |
+| **M9 — Parcial 3** | Captura F-11 (datos complementarios, supuestos, alerta A=P+C), proyección F-12 (pro-forma I + RNF plena/ociosa) y sensibilidad F-13 (≥6 supuestos, 3 escenarios + gráfico) | Golden de proyección/sensibilidad reproducido; escenarios y SVG verificados |
+| **M10 — Parcial 3** | Menú principal (T-14) y manual breve de uso (T-13) | Navegación completa desde el menú; manual cubre los flujos del golden |
 
 Cada hito deja un binario funcional y su conjunto de pruebas en verde antes de continuar.
 
@@ -457,14 +530,15 @@ Cada hito deja un binario funcional y su conjunto de pruebas en verde antes de c
 3. **NF-02:** ¿se acepta la interpretación de §5.5 (códigos inmutables + nuevos códigos siempre mayores a los de sus hermanas)?
 4. **D-02/T-07:** ¿corrección por reversión (recomendado) o edición directa con bitácora?
 5. **D-03:** ¿cómo se presentan activos/pasivos/capital con saldo negativo?
-6. **D-04:** lista exacta de las 13 razones con sus fórmulas.
-7. **F-07:** ¿método indirecto o directo?
+6. ~~**D-04:** lista exacta de las 13 razones con sus fórmulas.~~ **Cerrado** — `requisitos.md` §2.1 (13 razones + promedio de industria).
+7. ~~**F-07:** ¿método indirecto o directo?~~ **Cerrado** — **indirecto** (requisito Parcial 3).
 8. Moneda única y número de decimales; política de redondeo en intereses.
 9. **D-05/D-06:** variables de sostenibilidad y definición de "tasa esperada" / "tasa verdadera".
-10. ¿Se confirman T-01…T-12? ¿Cuáles son obligatorias para v1?
+10. ¿Se confirman T-01…T-14? ¿Cuáles son obligatorias para v1?
 11. Marco contable aplicable (NIIF/local) y si se requiere Estado de Cambios en Patrimonio y Notas (T-10).
 12. Plataforma objetivo (Linux/Windows/macOS) e idioma de la interfaz.
 13. Confirmación explícita de lo **fuera de alcance** (§1).
+14. **Ecuación 4-1 del RNF (D-07):** **[Confirmar — recordatorio]** buscar la ecuación exacta en el libro de texto; hasta entonces rige la fórmula estándar provisoria de §7.
 
 ---
 
@@ -472,7 +546,7 @@ Cada hito deja un binario funcional y su conjunto de pruebas en verde antes de c
 
 | Riesgo | Mitigación |
 |---|---|
-| D-04/D-05/D-06 sin definir | Bloquean F-08 y parte de F-10; el resto avanza (M5/M6 al final) |
+| D-04 cerrado; D-05/D-06 y ec. 4-1 (D-07) sin definir | F-08 desbloqueado; D-05/D-06 bloquean parte de F-10; la ec. 4-1 usa fórmula estándar provisoria hasta confirmar |
 | Desbordamiento o redondeo en dinero | `int64_t` centavos, comprobación de desbordamiento, propiedades en pruebas |
 | Reglas cambiantes en `CHECK` (no se pueden alterar) | Migraciones con reconstrucción de tabla; reglas inciertas como triggers |
 | Triggers difíciles de depurar | Mensajes `RAISE` estandarizados + una prueba por trigger (§10.2) |

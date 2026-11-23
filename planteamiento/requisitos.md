@@ -34,7 +34,7 @@ El sistema debe contar con:
 | 2 | Rendimiento sobre los activos (ROA) | Utilidad neta / Activos totales | 5.5 % |
 | 3 | Rendimiento sobre el capital contable (ROE) | Utilidad neta / Capital contable | 11.5 % |
 | 4 | Rotación de las cuentas por cobrar | Ventas netas / Cuentas por cobrar | 8.0 veces |
-| 5 | Periodo promedio de cobranza | 365 / Rotación de las cuentas por cobrar | 45 días |
+| 5 | Periodo promedio de cobranza | 360 / Rotación de las cuentas por cobrar | 45 días |
 | 6 | Rotación del inventario | Costo de ventas / Inventario | 7.0 veces |
 | 7 | Rotación de los activos fijos | Ventas netas / Activos fijos netos | 2.4 veces |
 | 8 | Rotación de los activos totales | Ventas netas / Activos totales | 1.25 veces |

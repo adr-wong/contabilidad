@@ -42,7 +42,7 @@ La fuente normativa es `General_P3_V2.md`: **capítulos 2 y 3, siete módulos**.
 
 ## Seguimiento del desarrollo
 
-Rama documental: **`dev/specs-v3.2`**. Existen tareas de la versión anterior en **issues #2–#13**; deben realinearse con V2, especialmente #9/#10 cuyos alcances fueron sustituidos. Esta adaptación documental no modifica tareas remotas. Los enlaces y advertencias están en el [índice de specs](planteamiento/specs/README.md#9-seguimiento-en-github).
+Rama documental: **`dev/specs-v3.2`**. Las **12 issues #2–#13 están actualizadas a V2**, con contratos, dependencias y aceptación: #9 cubre indicadores complementarios, #10 variaciones de entradas y #11 es extensión opcional. Todas siguen abiertas y sin declarar implementación completada. Los enlaces están en el [índice de specs](planteamiento/specs/README.md#9-seguimiento-en-github); la issue de revisión #1 conserva su descripción histórica y una nota con la documentación vigente.
 
 Las issues están creadas; su asociación al tablero de GitHub Projects está pendiente de habilitar el permiso `project` del token de `gh`. No se consideran tareas implementadas por existir en el seguimiento.
 

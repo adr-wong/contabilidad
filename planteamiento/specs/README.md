@@ -120,7 +120,9 @@ La verificación v1 cotejó 25 valores de proyección/sensibilidad; queda como a
 
 ## 9. Seguimiento en GitHub
 
-Rama documental: `dev/specs-v3.2`. Estas issues se crearon para la versión anterior. **No se han editado remotamente en esta adaptación**: las de captura, exportación/entrega y especialmente #9/#10 requieren realinear alcance/dependencias con V2. No confundir existencia de una issue con aprobación de contrato o ejecución completada.
+Rama documental: `dev/specs-v3.2`. **Seguimiento actualizado el 2026-11-24:** las 12 issues #2–#13 ya reflejan General_P3_V2 y los specs v1.1, con dependencias y criterios de aceptación revisados. #9/#10 sustituyen sus alcances anteriores; #11 es extensión opcional y no bloquea la aceptación. Todas siguen abiertas, sin declarar implementación completada ni aprobación automática de C-01…C-11.
+
+Adaptación documental publicada en `115bb67`. La [issue de revisión #1](https://github.com/adr-wong/contabilidad/issues/1#issuecomment-7152377707) recibió una nota con norma/contratos vigentes, preservando la descripción histórica de su autor.
 
 | Spec | Tarea |
 |---|---|
@@ -131,9 +133,9 @@ Rama documental: `dev/specs-v3.2`. Estas issues se crearon para la versión ante
 | 05 Captura Altamira | [#6](https://github.com/adr-wong/contabilidad/issues/6) |
 | 06 Estados históricos | [#7](https://github.com/adr-wong/contabilidad/issues/7) |
 | 07 Razones y análisis | [#8](https://github.com/adr-wong/contabilidad/issues/8) |
-| 08 Indicadores complementarios | [#9 anterior, reemplazo de alcance pendiente](https://github.com/adr-wong/contabilidad/issues/9) |
-| 09 Variaciones de entrada | [#10 anterior, reemplazo de alcance pendiente](https://github.com/adr-wong/contabilidad/issues/10) |
-| 10 Herramientas | [#11](https://github.com/adr-wong/contabilidad/issues/11) |
+| 08 Indicadores complementarios | [#9 actualizado a V2](https://github.com/adr-wong/contabilidad/issues/9) |
+| 09 Variaciones de entrada | [#10 actualizado a V2](https://github.com/adr-wong/contabilidad/issues/10) |
+| 10 Herramientas, extensión opcional | [#11 fuera del parcial V2](https://github.com/adr-wong/contabilidad/issues/11) |
 | 11 Exportación y respaldos | [#12](https://github.com/adr-wong/contabilidad/issues/12) |
 | 12 Entrega | [#13](https://github.com/adr-wong/contabilidad/issues/13) |
 
@@ -141,4 +143,4 @@ Rama documental: `dev/specs-v3.2`. Estas issues se crearon para la versión ante
 
 ## 10. Cambios de alcance v1.1
 
-2026-11-24: General_P3_V2 reemplaza la norma; las 50 cuentas 2025 no cambian. Se conservan captura, ER/BG/flujo, razones y análisis. Se retiran capítulo 4 y sus datos/rutas/pruebas activas, se archivan los contratos antiguos 08/09 y se sustituyen por indicadores a–g y evaluación de cambios. Se añaden cotización opcional y productos por ejercicio, descomposición ROE/UN-FEO, exportación y aceptación nuevas, y matriz de las siete preguntas del informe. No se altera el stack ni se autorizan commits, implementación o modificaciones de GitHub mediante esta revisión documental.
+2026-11-24: General_P3_V2 reemplaza la norma; las 50 cuentas 2025 no cambian. Se conservan captura, ER/BG/flujo, razones y análisis. Se retiran capítulo 4 y sus datos/rutas/pruebas activas, se archivan los contratos antiguos 08/09 y se sustituyen por indicadores a–g y evaluación de cambios. Se añaden cotización opcional y productos por ejercicio, descomposición ROE/UN-FEO, exportación y aceptación nuevas, y matriz de las siete preguntas del informe. No se altera el stack. Por solicitud posterior del responsable se publica la documentación y se actualizan las issues (§9); esto no autoriza ni certifica la implementación.

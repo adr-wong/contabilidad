@@ -59,3 +59,11 @@ M1 según índice: contratos transversales pendientes 01, empresa/sesión mínim
 - El runner interno confía en el callback de upgrade proporcionado por openDatabase, que crea/verifica el respaldo; no es un endpoint público. La opción interna backupPath permite verificar fallo real de disco, siempre con escritura exclusiva. Coste: futuros llamadores internos deben respetar ese contrato.
 - Task2 se dividió en núcleo, HTTP y UI tras una entrega parcial; se conservó lo ya probado sin repetir persistencia. Se priorizó web y se difirió un nuevo empaquetado, conforme a la dirección del responsable.
 - Se eliminó la limpieza automática de archivos en inicialización fallida: main/sidecars preexistentes no se borran por inferencia. Coste: puede quedar un archivo parcial para inspección; es preferible a destruir datos ajenos.
+
+## SPEC-03 — catálogo, en implementación
+
+- Contratos y matriz declarativa32rubros publicados en `c3a6a99`; códigos `[1-6][0-9A-F]{6}` sin normalizar y correspondencia tipo/clasificación. A-05 sigue como confirmación académica pendiente.
+- Persistencia v3 implementada/revisada: catalogo_cuentas STRICT, FKcompuesta de padre, orden entre hermanas (sin imponerlo a raíces), código/padre inmutables, clasificación de grupos protegida y no eliminación. Imputabilidad derivada, sin saldos materializados ni banderas de uso.
+- Repositorio Drizzle con listado filtrado/paginado/literal y creación/edición auditadas atómicamente con revision_libro. Backup de upgradesv1/v2 validado contra versión original, incluye WAL y conserva autenticación.
+- Verificación del coordinador: `bun test`49pass/468aserciones y `bun run typecheck`PASS. `db:generate`sin drift reportado por implementador. Luna aprobó persistencia sin Critical/Important. Cobertura representativa, no exhaustiva, de32rubros/filtros.
+- Aún pendientes API autorizada y pantalla. Guardas de cuentas con líneas/saldos se integrarán en SPEC04 antes de admitir el primer movimiento; no se afirma aceptación completa03-C/E/H ni mapeo50fuente por este corte. Issue#4 permanece abierta.

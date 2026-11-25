@@ -15,6 +15,13 @@
       "when": 1795615536695,
       "tag": "0001_blue_thing",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "6",
+      "when": 1795631120574,
+      "tag": "0002_young_sumo",
+      "breakpoints": true
     }
   ]
 }

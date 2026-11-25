@@ -1,0 +1,665 @@
+{
+  "version": "6",
+  "dialect": "sqlite",
+  "id": "312764ae-7e57-4a3a-bfe2-9d688d377225",
+  "prevId": "beb5cce4-6016-4b55-894a-aad160b8b933",
+  "tables": {
+    "bitacora": {
+      "name": "bitacora",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "integer",
+          "primaryKey": true,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "empresa_id": {
+          "name": "empresa_id",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "usuario_id": {
+          "name": "usuario_id",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "accion": {
+          "name": "accion",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "tabla": {
+          "name": "tabla",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "registro_id": {
+          "name": "registro_id",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "datos": {
+          "name": "datos",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "creado_en": {
+          "name": "creado_en",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {
+        "bitacora_empresa_id_usuario_id_usuarios_empresa_id_id_fk": {
+          "name": "bitacora_empresa_id_usuario_id_usuarios_empresa_id_id_fk",
+          "tableFrom": "bitacora",
+          "tableTo": "usuarios",
+          "columnsFrom": [
+            "empresa_id",
+            "usuario_id"
+          ],
+          "columnsTo": [
+            "empresa_id",
+            "id"
+          ],
+          "onDelete": "no action",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "checkConstraints": {
+        "bitacora_json": {
+          "name": "bitacora_json",
+          "value": "json_valid(\"bitacora\".\"datos\") AND json_type(\"bitacora\".\"datos\") = 'object'"
+        }
+      }
+    },
+    "catalogo_cuentas": {
+      "name": "catalogo_cuentas",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "integer",
+          "primaryKey": true,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "empresa_id": {
+          "name": "empresa_id",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "codigo": {
+          "name": "codigo",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "nombre": {
+          "name": "nombre",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "tipo": {
+          "name": "tipo",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "naturaleza": {
+          "name": "naturaleza",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "padre_id": {
+          "name": "padre_id",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "circulante": {
+          "name": "circulante",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "rubro": {
+          "name": "rubro",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "contra": {
+          "name": "contra",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        }
+      },
+      "indexes": {
+        "catalogo_empresa_id": {
+          "name": "catalogo_empresa_id",
+          "columns": [
+            "empresa_id",
+            "id"
+          ],
+          "isUnique": true
+        },
+        "catalogo_empresa_codigo": {
+          "name": "catalogo_empresa_codigo",
+          "columns": [
+            "empresa_id",
+            "codigo"
+          ],
+          "isUnique": true
+        }
+      },
+      "foreignKeys": {
+        "catalogo_cuentas_empresa_id_empresa_id_fk": {
+          "name": "catalogo_cuentas_empresa_id_empresa_id_fk",
+          "tableFrom": "catalogo_cuentas",
+          "tableTo": "empresa",
+          "columnsFrom": [
+            "empresa_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "no action",
+          "onUpdate": "no action"
+        },
+        "catalogo_cuentas_empresa_id_padre_id_catalogo_cuentas_empresa_id_id_fk": {
+          "name": "catalogo_cuentas_empresa_id_padre_id_catalogo_cuentas_empresa_id_id_fk",
+          "tableFrom": "catalogo_cuentas",
+          "tableTo": "catalogo_cuentas",
+          "columnsFrom": [
+            "empresa_id",
+            "padre_id"
+          ],
+          "columnsTo": [
+            "empresa_id",
+            "id"
+          ],
+          "onDelete": "no action",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "checkConstraints": {
+        "catalogo_id": {
+          "name": "catalogo_id",
+          "value": "\"catalogo_cuentas\".\"id\" BETWEEN 1 AND 9007199254740991"
+        },
+        "catalogo_codigo": {
+          "name": "catalogo_codigo",
+          "value": "length(\"catalogo_cuentas\".\"codigo\") = 7 AND \"catalogo_cuentas\".\"codigo\" GLOB '[1-6]*' AND \"catalogo_cuentas\".\"codigo\" NOT GLOB '*[^0-9A-F]*'"
+        },
+        "catalogo_nombre": {
+          "name": "catalogo_nombre",
+          "value": "length(trim(\"catalogo_cuentas\".\"nombre\")) BETWEEN 1 AND 150 AND \"catalogo_cuentas\".\"nombre\" = trim(\"catalogo_cuentas\".\"nombre\")"
+        },
+        "catalogo_tipo": {
+          "name": "catalogo_tipo",
+          "value": "(\"catalogo_cuentas\".\"tipo\" = 'A' AND substr(\"catalogo_cuentas\".\"codigo\",1,1) = '1') OR (\"catalogo_cuentas\".\"tipo\" = 'P' AND substr(\"catalogo_cuentas\".\"codigo\",1,1) = '2') OR (\"catalogo_cuentas\".\"tipo\" = 'C' AND substr(\"catalogo_cuentas\".\"codigo\",1,1) = '3') OR (\"catalogo_cuentas\".\"tipo\" = 'I' AND substr(\"catalogo_cuentas\".\"codigo\",1,1) = '4') OR (\"catalogo_cuentas\".\"tipo\" = 'K' AND substr(\"catalogo_cuentas\".\"codigo\",1,1) = '5') OR (\"catalogo_cuentas\".\"tipo\" = 'G' AND substr(\"catalogo_cuentas\".\"codigo\",1,1) = '6')"
+        },
+        "catalogo_forma": {
+          "name": "catalogo_forma",
+          "value": "\"catalogo_cuentas\".\"naturaleza\" IN ('D','A') AND (\"catalogo_cuentas\".\"circulante\" IS NULL OR \"catalogo_cuentas\".\"circulante\" IN ('corriente','no_corriente')) AND \"catalogo_cuentas\".\"contra\" IN (0,1)"
+        },
+        "catalogo_clasificacion": {
+          "name": "catalogo_clasificacion",
+          "value": "rubro IS NULL OR COALESCE(((rubro = 'efectivo' AND tipo = 'A' AND naturaleza = 'D' AND circulante IS 'corriente' AND contra = 0) OR (rubro = 'valores_negociables' AND tipo = 'A' AND naturaleza = 'D' AND circulante IS 'corriente' AND contra = 0) OR (rubro = 'clientes' AND tipo = 'A' AND naturaleza = 'D' AND circulante IS 'corriente' AND contra = 0) OR (rubro = 'inventarios' AND tipo = 'A' AND naturaleza = 'D' AND circulante IS 'corriente' AND contra = 0) OR (rubro = 'otros_activos_corriente' AND tipo = 'A' AND naturaleza = 'D' AND circulante IS 'corriente' AND contra = 0) OR (rubro = 'estimacion_incobrables' AND tipo = 'A' AND naturaleza = 'A' AND circulante IS 'corriente' AND contra = 1) OR (rubro = 'activo_fijo' AND tipo = 'A' AND naturaleza = 'D' AND circulante IS 'no_corriente' AND contra = 0) OR (rubro = 'depreciacion_acumulada' AND tipo = 'A' AND naturaleza = 'A' AND circulante IS 'no_corriente' AND contra = 1) OR (rubro = 'intangibles' AND tipo = 'A' AND naturaleza = 'D' AND circulante IS 'no_corriente' AND contra = 0) OR (rubro = 'inversiones_largo_plazo' AND tipo = 'A' AND naturaleza = 'D' AND circulante IS 'no_corriente' AND contra = 0) OR (rubro = 'otros_activos' AND tipo = 'A' AND naturaleza = 'D' AND circulante IS 'no_corriente' AND contra = 0) OR (rubro = 'amortizacion_acumulada' AND tipo = 'A' AND naturaleza = 'A' AND circulante IS 'no_corriente' AND contra = 1) OR (rubro = 'proveedores' AND tipo = 'P' AND naturaleza = 'A' AND circulante IS 'corriente' AND contra = 0) OR (rubro = 'gastos_acumulados' AND tipo = 'P' AND naturaleza = 'A' AND circulante IS 'corriente' AND contra = 0) OR (rubro = 'isr_por_pagar' AND tipo = 'P' AND naturaleza = 'A' AND circulante IS 'corriente' AND contra = 0) OR (rubro = 'documentos_por_pagar' AND tipo = 'P' AND naturaleza = 'A' AND circulante IS 'corriente' AND contra = 0) OR (rubro = 'porcion_corriente_deuda' AND tipo = 'P' AND naturaleza = 'A' AND circulante IS 'corriente' AND contra = 0) OR (rubro = 'dividendos_por_pagar' AND tipo = 'P' AND naturaleza = 'A' AND circulante IS 'corriente' AND contra = 0) OR (rubro = 'deuda_largo_plazo' AND tipo = 'P' AND naturaleza = 'A' AND circulante IS 'no_corriente' AND contra = 0) OR (rubro = 'capital_social' AND tipo = 'C' AND naturaleza = 'A' AND circulante IS NULL AND contra = 0) OR (rubro = 'utilidades_retenidas' AND tipo = 'C' AND naturaleza = 'A' AND circulante IS NULL AND contra = 0) OR (rubro = 'dividendos' AND tipo = 'C' AND naturaleza = 'D' AND circulante IS NULL AND contra = 0) OR (rubro = 'ventas' AND tipo = 'I' AND naturaleza = 'A' AND circulante IS NULL AND contra = 0) OR (rubro = 'ventas' AND tipo = 'I' AND naturaleza = 'D' AND circulante IS NULL AND contra = 1) OR (rubro = 'ingresos_financieros' AND tipo = 'I' AND naturaleza = 'A' AND circulante IS NULL AND contra = 0) OR (rubro = 'costo_ventas' AND tipo = 'K' AND naturaleza = 'D' AND circulante IS NULL AND contra = 0) OR (rubro = 'gastos_operacion' AND tipo = 'G' AND naturaleza = 'D' AND circulante IS NULL AND contra = 0) OR (rubro = 'gasto_depreciacion' AND tipo = 'G' AND naturaleza = 'D' AND circulante IS NULL AND contra = 0) OR (rubro = 'gasto_amortizacion' AND tipo = 'G' AND naturaleza = 'D' AND circulante IS NULL AND contra = 0) OR (rubro = 'cargos_fijos' AND tipo = 'G' AND naturaleza = 'D' AND circulante IS NULL AND contra = 0) OR (rubro = 'gastos_financieros' AND tipo = 'G' AND naturaleza = 'D' AND circulante IS NULL AND contra = 0) OR (rubro = 'perdidas_extraordinarias' AND tipo = 'G' AND naturaleza = 'D' AND circulante IS NULL AND contra = 0) OR (rubro = 'impuestos' AND tipo = 'G' AND naturaleza = 'D' AND circulante IS NULL AND contra = 0)), 0)"
+        }
+      }
+    },
+    "empresa": {
+      "name": "empresa",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "integer",
+          "primaryKey": true,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "nombre": {
+          "name": "nombre",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "moneda": {
+          "name": "moneda",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "ejercicio_inicial": {
+          "name": "ejercicio_inicial",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "revision_libro": {
+          "name": "revision_libro",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false,
+          "default": 0
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {},
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "checkConstraints": {
+        "empresa_id": {
+          "name": "empresa_id",
+          "value": "\"empresa\".\"id\" = 1"
+        },
+        "empresa_nombre": {
+          "name": "empresa_nombre",
+          "value": "length(trim(\"empresa\".\"nombre\")) BETWEEN 1 AND 150 AND \"empresa\".\"nombre\" = trim(\"empresa\".\"nombre\")"
+        },
+        "empresa_moneda": {
+          "name": "empresa_moneda",
+          "value": "\"empresa\".\"moneda\" = 'USD'"
+        },
+        "empresa_ejercicio": {
+          "name": "empresa_ejercicio",
+          "value": "\"empresa\".\"ejercicio_inicial\" BETWEEN 1900 AND 9999"
+        },
+        "empresa_revision": {
+          "name": "empresa_revision",
+          "value": "\"empresa\".\"revision_libro\" >= 0"
+        }
+      }
+    },
+    "metadata": {
+      "name": "metadata",
+      "columns": {
+        "key": {
+          "name": "key",
+          "type": "text",
+          "primaryKey": true,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "value": {
+          "name": "value",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {},
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "checkConstraints": {}
+    },
+    "permisos": {
+      "name": "permisos",
+      "columns": {
+        "clave": {
+          "name": "clave",
+          "type": "text",
+          "primaryKey": true,
+          "notNull": true,
+          "autoincrement": false
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {},
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "checkConstraints": {}
+    },
+    "rol_permiso": {
+      "name": "rol_permiso",
+      "columns": {
+        "empresa_id": {
+          "name": "empresa_id",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "rol_id": {
+          "name": "rol_id",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "permiso_clave": {
+          "name": "permiso_clave",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {
+        "rol_permiso_permiso_clave_permisos_clave_fk": {
+          "name": "rol_permiso_permiso_clave_permisos_clave_fk",
+          "tableFrom": "rol_permiso",
+          "tableTo": "permisos",
+          "columnsFrom": [
+            "permiso_clave"
+          ],
+          "columnsTo": [
+            "clave"
+          ],
+          "onDelete": "no action",
+          "onUpdate": "no action"
+        },
+        "rol_permiso_empresa_id_rol_id_roles_empresa_id_id_fk": {
+          "name": "rol_permiso_empresa_id_rol_id_roles_empresa_id_id_fk",
+          "tableFrom": "rol_permiso",
+          "tableTo": "roles",
+          "columnsFrom": [
+            "empresa_id",
+            "rol_id"
+          ],
+          "columnsTo": [
+            "empresa_id",
+            "id"
+          ],
+          "onDelete": "no action",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {
+        "rol_permiso_empresa_id_rol_id_permiso_clave_pk": {
+          "columns": [
+            "empresa_id",
+            "rol_id",
+            "permiso_clave"
+          ],
+          "name": "rol_permiso_empresa_id_rol_id_permiso_clave_pk"
+        }
+      },
+      "uniqueConstraints": {},
+      "checkConstraints": {}
+    },
+    "roles": {
+      "name": "roles",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "integer",
+          "primaryKey": true,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "empresa_id": {
+          "name": "empresa_id",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "nombre": {
+          "name": "nombre",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "reservado": {
+          "name": "reservado",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false,
+          "default": 0
+        }
+      },
+      "indexes": {
+        "roles_empresa_id": {
+          "name": "roles_empresa_id",
+          "columns": [
+            "empresa_id",
+            "id"
+          ],
+          "isUnique": true
+        },
+        "roles_empresa_nombre": {
+          "name": "roles_empresa_nombre",
+          "columns": [
+            "empresa_id",
+            "nombre"
+          ],
+          "isUnique": true
+        }
+      },
+      "foreignKeys": {
+        "roles_empresa_id_empresa_id_fk": {
+          "name": "roles_empresa_id_empresa_id_fk",
+          "tableFrom": "roles",
+          "tableTo": "empresa",
+          "columnsFrom": [
+            "empresa_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "no action",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "checkConstraints": {
+        "rol_reservado": {
+          "name": "rol_reservado",
+          "value": "\"roles\".\"reservado\" IN (0,1)"
+        }
+      }
+    },
+    "usuario_rol": {
+      "name": "usuario_rol",
+      "columns": {
+        "empresa_id": {
+          "name": "empresa_id",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "usuario_id": {
+          "name": "usuario_id",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "rol_id": {
+          "name": "rol_id",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {
+        "usuario_rol_empresa_id_usuario_id_usuarios_empresa_id_id_fk": {
+          "name": "usuario_rol_empresa_id_usuario_id_usuarios_empresa_id_id_fk",
+          "tableFrom": "usuario_rol",
+          "tableTo": "usuarios",
+          "columnsFrom": [
+            "empresa_id",
+            "usuario_id"
+          ],
+          "columnsTo": [
+            "empresa_id",
+            "id"
+          ],
+          "onDelete": "no action",
+          "onUpdate": "no action"
+        },
+        "usuario_rol_empresa_id_rol_id_roles_empresa_id_id_fk": {
+          "name": "usuario_rol_empresa_id_rol_id_roles_empresa_id_id_fk",
+          "tableFrom": "usuario_rol",
+          "tableTo": "roles",
+          "columnsFrom": [
+            "empresa_id",
+            "rol_id"
+          ],
+          "columnsTo": [
+            "empresa_id",
+            "id"
+          ],
+          "onDelete": "no action",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {
+        "usuario_rol_empresa_id_usuario_id_rol_id_pk": {
+          "columns": [
+            "empresa_id",
+            "usuario_id",
+            "rol_id"
+          ],
+          "name": "usuario_rol_empresa_id_usuario_id_rol_id_pk"
+        }
+      },
+      "uniqueConstraints": {},
+      "checkConstraints": {}
+    },
+    "usuarios": {
+      "name": "usuarios",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "integer",
+          "primaryKey": true,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "empresa_id": {
+          "name": "empresa_id",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "usuario": {
+          "name": "usuario",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "hash": {
+          "name": "hash",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "activo": {
+          "name": "activo",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false,
+          "default": 1
+        }
+      },
+      "indexes": {
+        "usuarios_empresa_id": {
+          "name": "usuarios_empresa_id",
+          "columns": [
+            "empresa_id",
+            "id"
+          ],
+          "isUnique": true
+        },
+        "usuarios_empresa_usuario": {
+          "name": "usuarios_empresa_usuario",
+          "columns": [
+            "empresa_id",
+            "usuario"
+          ],
+          "isUnique": true
+        }
+      },
+      "foreignKeys": {
+        "usuarios_empresa_id_empresa_id_fk": {
+          "name": "usuarios_empresa_id_empresa_id_fk",
+          "tableFrom": "usuarios",
+          "tableTo": "empresa",
+          "columnsFrom": [
+            "empresa_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "no action",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "checkConstraints": {
+        "usuario_forma": {
+          "name": "usuario_forma",
+          "value": "length(\"usuarios\".\"usuario\") BETWEEN 3 AND 50 AND \"usuarios\".\"usuario\" = lower(\"usuarios\".\"usuario\") AND \"usuarios\".\"usuario\" NOT GLOB '*[^a-z0-9._-]*'"
+        },
+        "usuario_activo": {
+          "name": "usuario_activo",
+          "value": "\"usuarios\".\"activo\" IN (0,1)"
+        }
+      }
+    }
+  },
+  "views": {},
+  "enums": {},
+  "_meta": {
+    "schemas": {},
+    "tables": {},
+    "columns": {}
+  },
+  "internal": {
+    "indexes": {}
+  }
+}

@@ -55,7 +55,8 @@ export function openDatabase(path: string, options: { backupPath?: string } = {}
   if (existed) assertCompatible(inspectExisting(path));
   const sqlite = new Database(path, { create: true, strict: true });
   try {
-    assertCompatible(readIdentity(sqlite));
+    const originalIdentity = readIdentity(sqlite);
+    assertCompatible(originalIdentity);
     sqlite.run('PRAGMA foreign_keys=ON'); sqlite.run('PRAGMA busy_timeout=5000');
     const orm = drizzle(sqlite);
     runMigrations(orm, undefined, () => {
@@ -64,7 +65,7 @@ export function openDatabase(path: string, options: { backupPath?: string } = {}
       const check = new Database(backup, { readonly: true });
       try {
         const identity = readIdentity(check);
-        if (identity.applicationId !== APPLICATION_ID || identity.version !== 1 || (check.query('PRAGMA integrity_check').get() as { integrity_check: string }).integrity_check !== 'ok') throw new Error('Respaldo inválido');
+        if (identity.applicationId !== APPLICATION_ID || identity.version !== originalIdentity.version || (check.query('PRAGMA integrity_check').get() as { integrity_check: string }).integrity_check !== 'ok') throw new Error('Respaldo inválido');
       } finally { check.close(); }
     });
     const finalIdentity = readIdentity(sqlite);

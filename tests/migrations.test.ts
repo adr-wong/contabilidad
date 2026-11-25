@@ -7,6 +7,7 @@ import { readMigrationFiles } from 'drizzle-orm/migrator';
 import { openDatabase } from '../src/db/database';
 import { drizzle } from 'drizzle-orm/bun-sqlite';
 import { runMigrations } from '../src/db/migrations';
+import { CURRENT_SCHEMA_VERSION } from '../src/db/version';
 
 function createV1(path: string) {
   const sqlite = new Database(path);
@@ -50,7 +51,7 @@ for (const [label, change] of [
   ['hash', "UPDATE __drizzle_migrations SET hash='alterado'"],
   ['timestamp', 'UPDATE __drizzle_migrations SET created_at=created_at+1'],
   ['id', 'UPDATE __drizzle_migrations SET id=10'],
-  ['versión futura', 'PRAGMA user_version=3'],
+  ['versión futura', `PRAGMA user_version=${CURRENT_SCHEMA_VERSION + 1}`],
 ] as const) {
   test(`rechaza v1 con ${label} alterado sin respaldo ni DDL`, () => {
     const dir = mkdtempSync(join(tmpdir(), 'invalid-v1-'));
@@ -83,7 +84,7 @@ test('migra v1 y el respaldo incluye metadata escrita en WAL', () => {
     const db = openDatabase(path);
     const version = db.schemaVersion;
     db.close();
-    expect(version).toBe(2);
+    expect(version).toBe(CURRENT_SCHEMA_VERSION);
     const backup = readdirSync(dir).find((name) => name.startsWith('empresa.db.backup-'));
     expect(backup).toBeDefined();
     const snapshot = new Database(join(dir, backup!), { readonly: true });
@@ -92,12 +93,42 @@ test('migra v1 y el respaldo incluye metadata escrita en WAL', () => {
     expect(snapshot.query('PRAGMA integrity_check').get()).toEqual({ integrity_check: 'ok' });
     snapshot.close();
     const reopened = openDatabase(path);
-    expect(reopened.schemaVersion).toBe(2);
+    expect(reopened.schemaVersion).toBe(CURRENT_SCHEMA_VERSION);
     expect(reopened.sqlite.query("SELECT value FROM metadata WHERE key='wal'").get()).toEqual({ value: 'persistente' });
-    expect(reopened.sqlite.query('SELECT count(*) AS n FROM __drizzle_migrations').get()).toEqual({ n: 2 });
+    expect(reopened.sqlite.query('SELECT count(*) AS n FROM __drizzle_migrations').get()).toEqual({ n: CURRENT_SCHEMA_VERSION });
     reopened.close();
     expect(readdirSync(dir).filter((name) => /^empresa\.db\.backup-[0-9a-f-]{36}$/.test(name))).toEqual([backup!]);
   } finally { writer.close(true); rmSync(dir, { recursive: true, force: true }); }
+});
+
+test('migra v2 en WAL y conserva autenticación en respaldo y destino', () => {
+  const dir = mkdtempSync(join(tmpdir(), 'upgrade-v2-'));
+  const path = join(dir, 'empresa.db');
+  const writer = new Database(path);
+  try {
+    writer.run('PRAGMA journal_mode=WAL');
+    const migrations = readMigrationFiles({ migrationsFolder: join(import.meta.dir, '../drizzle') });
+    writer.run('CREATE TABLE __drizzle_migrations (id INTEGER PRIMARY KEY, hash TEXT NOT NULL, created_at INTEGER NOT NULL) STRICT');
+    for (const migration of migrations.slice(0, 2)) {
+      for (const statement of migration.sql) if (statement.trim()) writer.run(statement);
+      writer.query('INSERT INTO __drizzle_migrations(hash,created_at) VALUES (?,?)').run(migration.hash, migration.folderMillis);
+    }
+    writer.run('PRAGMA wal_checkpoint(TRUNCATE)');
+    writer.run("INSERT INTO empresa(id,nombre,moneda,ejercicio_inicial) VALUES(1,'Empresa','USD',2024)");
+    writer.run("INSERT INTO usuarios(id,empresa_id,usuario,hash) VALUES(1,1,'admin','secreto')");
+    writer.run("INSERT INTO metadata VALUES('wal_v2','preservado')");
+    const db = openDatabase(path);
+    expect(db.schemaVersion).toBe(3);
+    expect(db.sqlite.query('SELECT usuario,hash FROM usuarios').get()).toEqual({ usuario:'admin', hash:'secreto' });
+    db.close();
+    const backup = readdirSync(dir).find(n => n.startsWith('empresa.db.backup-'))!;
+    const snapshot = new Database(join(dir, backup), { readonly:true });
+    try {
+      expect(snapshot.query('PRAGMA user_version').get()).toEqual({ user_version:2 });
+      expect(snapshot.query('SELECT usuario,hash FROM usuarios').get()).toEqual({ usuario:'admin', hash:'secreto' });
+      expect(snapshot.query("SELECT value FROM metadata WHERE key='wal_v2'").get()).toEqual({ value:'preservado' });
+    } finally { snapshot.close(); }
+  } finally { writer.close(true); rmSync(dir, { recursive:true, force:true }); }
 });
 
 test('si falla respaldo o sufijo inválido v1 permanece intacta', () => {
@@ -111,6 +142,8 @@ test('si falla respaldo o sufijo inválido v1 permanece intacta', () => {
   const second = journal.entries[1].tag as string;
   writeFileSync(join(folder, `${first}.sql`), readFileSync(join(import.meta.dir, `../drizzle/${first}.sql`)));
   writeFileSync(join(folder, `${second}.sql`), 'CREATE TABLE parcial(id INTEGER) STRICT;\n--> statement-breakpoint\nINVALID SQL;');
+  const third = journal.entries[2].tag as string;
+  writeFileSync(join(folder, `${third}.sql`), readFileSync(join(import.meta.dir, `../drizzle/${third}.sql`)));
   const migrations = readMigrationFiles({ migrationsFolder: folder });
   const sqlite = new Database(path);
   try {

@@ -1,6 +1,8 @@
 # Specs de desarrollo — Altamira
 
-**Versión:** 1.1 · **Fecha:** 2026-11-24 · **Estado:** adaptados a General_P3_V2 para revisión y aprobación; no implementados.
+**Versión:** 1.2 · **Fecha:** 2026-11-25 · **Estado:** aprobados para iniciar desarrollo por el responsable; implementación en curso, sin aceptación integral.
+
+**Decisión técnica posterior (2026-11-25):** por instrucción explícita del responsable, el runtime y empaquetado vigentes son Bun (`Bun.serve`, `bun:sqlite`, `bun build --compile`), con Drizzle ORM/Kit y Zod, React/Vite/Recharts, TypeScript estricto y `bun.lock`. Las menciones anteriores a Node/SEA/npm son antecedentes sustituidos, no alternativas implementables. Solo `bun:test` para pruebas unitarias y API esenciales; no se exige construir suites E2E pesadas. Se mantienen contratos financieros, integridad y verificaciones directas de persistencia/empaquetado. Plan inicial: [M0 Bun](../../docs/superpowers/plans/2026-11-25-m0-bun.md).
 
 ## 1. Propósito y autoridad
 
@@ -111,8 +113,8 @@ Ninguna pro-forma, RNF, sensibilidad de crecimiento, tres escenarios ni tornado 
 - [x] Reglas, entradas/salidas, pantallas y aceptación con resultados concretos.
 - [x] Datos fuente y decisiones pendientes separados de resultados calculados.
 - [x] Revisión de construcción, coherencia de V2 y nuevas referencias numéricas cerrada; continuidad entre años y permisos de overrides temporales explícitos.
-- [ ] Aprobación del responsable, incluidas C-01…C-11.
-- [ ] Planes de implementación posteriores; no se redactan ni ejecutan en esta etapa.
+- [x] Aprobación del responsable para seguir los specs e iniciar desarrollo (2026-11-25), con sustitución técnica Bun indicada arriba; no constituye aceptación de la aplicación ni confirmación académica de A-05/A-07.
+- [x] Plan inicial M0 redactado; los cortes siguientes tendrán sus propios planes según avance.
 
 ## 8. Verificación documental realizada
 

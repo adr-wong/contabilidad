@@ -1,0 +1,29 @@
+{
+  "name": "contabilidad",
+  "type": "module",
+  "private": true,
+  "scripts": {
+    "typecheck": "bun run build && tsc --noEmit",
+    "build": "bun scripts/build.ts",
+    "package": "bun scripts/package.ts",
+    "smoke:package": "bun scripts/smoke-package.ts",
+    "db:generate": "drizzle-kit generate",
+    "dev": "bun scripts/dev.ts"
+  },
+  "devDependencies": {
+    "@types/bun": "1.4.5",
+    "@types/react": "19.3.1",
+    "@types/react-dom": "19.3.0",
+    "@vitejs/plugin-react": "6.3.0",
+    "drizzle-kit": "0.31.11",
+    "typescript": "7.0.2",
+    "vite": "8.3.8"
+  },
+  "dependencies": {
+    "drizzle-orm": "0.45.4",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "recharts": "3.11.1",
+    "zod": "4.6.7"
+  }
+}

@@ -4,11 +4,11 @@
 
 ## 1. Objetivo y alcance final
 
-Entregar aplicativo local reproducible, menú completo, datos Altamira, siete módulos de capítulos 2–3, manual y diagnóstico con respuestas a las siete preguntas de §4. Demostrar funcionamiento sin instalar Node en la máquina destino. Se conserva TypeScript/Node + SQLite + React. No se implementan por requisito V2 pro-forma/RNF, sensibilidad de proyecciones, tres escenarios/tornados, C, Estado de Cambios en Patrimonio ni notas NIIF completas. No se confunde «estructura consistente» con un juego NIIF completo.
+Entregar aplicativo local reproducible, menú completo, datos Altamira, siete módulos de capítulos 2–3, manual y diagnóstico con respuestas a las siete preguntas de §4. Demostrar funcionamiento sin instalar runtime en la máquina destino. Por instrucción del responsable (2026-11-25), se usa TypeScript/Bun + bun:sqlite/Drizzle + React/Vite/Recharts y Zod; `bun build --compile` sustituye SEA. No se implementan por requisito V2 pro-forma/RNF, sensibilidad de proyecciones, tres escenarios/tornados, C, Estado de Cambios en Patrimonio ni notas NIIF completas. No se confunde «estructura consistente» con un juego NIIF completo.
 
 ## 2. Paquete y arranque
 
-- Ejecutable SEA del sistema operativo probado + archivo de empresa o creación guiada en primer uso. Datos editables van en directorio de usuario con permisos; nunca dentro de VFS ni junto a ejecutable en carpeta de solo lectura por obligación.
+- Ejecutable Bun compilado del sistema operativo probado + archivo de empresa o creación guiada en primer uso. Datos editables van en directorio de usuario con permisos; nunca dentro del ejecutable ni junto a él en carpeta de solo lectura por obligación.
 - El arranque permite indicar archivo de empresa por opción documentada `--db <ruta>` o elegir ruta configurada; no abre rutas recibidas por HTTP. Un archivo nuevo activa 02. No se distribuyen credenciales admin universales en el ejemplo.
 - Puerto local disponible, solo 127.0.0.1; informar URL y abrir navegador mediante argumento seguro de proceso, sin concatenación de shell con entradas. Si falla apertura automática, imprimir/mostrar URL de recuperación desde el adaptador servidor, no desde core.
 - Servir build React local sin CDN ni conexión a Internet. Manejar refresh de rutas React con fallback a index solo para páginas, no para `/api/v1` o archivos inexistentes; API desconocida debe devolver 404 JSON.
@@ -16,9 +16,9 @@ Entregar aplicativo local reproducible, menú completo, datos Altamira, siete m�
 
 ## 3. Verificación temprana de empaquetado
 
-M0 debe fijar versión exacta compatible y generar SEA mínimo que sirva index y abra SQLite. El diseño propone Node≥26.9 para VFS: comprobar disponibilidad/opciones reales de `useVfs`, `vfsArchive`, `--build-sea` y acceso a estáticos en esa versión antes de adoptar el camino. No tratar pseudocódigo como build probado.
+M0 debe fijar versión exacta compatible y generar ejecutable con `bun build --compile` que sirva index, aplique migraciones Drizzle y abra SQLite mediante `bun:sqlite`. Verificar recursos embebidos, persistencia externa y reinicio desde un directorio ajeno al proyecto. No tratar pseudocódigo como build probado.
 
-Si VFS falla, preferir assets SEA con `sea.getAsset()` y rutas explícitas para mantener binario único. Si se necesita distribuir `dist/`, registrar cambio de paquete y pedir aprobación; no declararlo «un solo ejecutable». Evitar dependencias nativas externas salvo decisión justificada, porque el objetivo es instalación cero. Probar Windows como objetivo primario y Linux si se entrega ese binario; macOS no se anuncia compatible sin construir/probar allí.
+Incluir assets React y migraciones mediante mecanismos de embedding realmente soportados por la versión de Bun. Si se necesita distribuir `dist/`, registrar cambio de paquete y pedir aprobación; no declararlo «un solo ejecutable». Evitar dependencias nativas externas salvo decisión justificada, porque el objetivo es instalación cero. Probar Windows como objetivo primario y Linux si se entrega ese binario; macOS no se anuncia compatible sin construir/probar allí.
 
 ## 4. Menú y navegación
 
@@ -28,7 +28,7 @@ Siempre visibles empresa, ejercicio activo, usuario y estado de cuadre. No hay s
 
 ## 5. Pruebas de aceptación por niveles
 
-Los nombres siguientes son **scripts requeridos para la futura implementación**, no comandos existentes ni ejecutados en esta etapa documental:
+La tabla conserva el inventario de evidencia previsto originalmente. **Actualización del responsable (2026-11-25):** usar Bun y solo `bun:test` para unitarias y API esenciales, incluidas guardas de BD; no crear suites E2E pesadas ni scripts vacíos para aparentar cumplimiento. Los comandos realmente existentes y su evidencia se registran en cada plan/hito; `npm run` se sustituye por `bun run`. El alcance contable de aceptación no se reduce por simplificar las herramientas de pruebas.
 
 | Script previsto | Evidencia requerida |
 |---|---|

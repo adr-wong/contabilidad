@@ -6,7 +6,7 @@
 
 Proveer una aplicación local React → HTTP → núcleo → repositorios → SQLite. Un proceso, una conexión escritora, un archivo por empresa. Sin servidor SQL externo, sin C y sin lógica financiera en React. El esquema lógico se basa en §5 del diseño; su migración ejecutable será un entregable de implementación, no de estos specs.
 
-Se fijará una versión exacta de Node y dependencias en el plan M0/lockfile; primero se comprobarán `node:sqlite`, backup y SEA con esa versión. En el driver se usará el constructor y las opciones realmente documentados (por ejemplo, `DatabaseSync` si corresponde), sin copiar nombres de pseudocódigo sin validación. Empaquetado propietario: [12](12-entrega-aceptacion.md).
+Por instrucción del responsable del 2026-11-25 se usa Bun, con versión exacta y dependencias fijadas en M0/`bun.lock`; se comprobarán `bun:sqlite`, Drizzle ORM/Kit y `bun build --compile` con esa versión. Se usarán el constructor y opciones realmente disponibles, sin copiar pseudocódigo sin validación. Drizzle define esquema, CRUD y migraciones; SQL explícito parametrizado se reserva para reportes complejos/agregaciones y triggers. Empaquetado propietario: [12](12-entrega-aceptacion.md). Esta decisión sustituye Node/SEA, no las reglas de integridad.
 
 ## 2. Contratos comunes
 
@@ -38,7 +38,7 @@ Toda aritmética monetaria comprueba entrada y resultado. Multiplicación por ta
 - La empresa mantiene `revision_libro` entero que incrementa en la misma transacción de toda modificación que afecta saldos/cierres. Datos complementarios de cada periodo tienen revisiones separadas. `versionLibro` es la revisión del libro como cadena opaca; `revisionBase` de un cálculo compuesto identifica libro + datos de cada ejercicio consultado + revisión de benchmark cuando intervenga. No usar solo un timestamp de precisión insuficiente para detectar cambios. Escritura SQL externa no soportada por la aplicación no recibe garantía de concurrencia mediante estas revisiones.
 - `BEGIN IMMEDIATE`; las operaciones internas se unen a la transacción exterior. Un error interno aborta toda la unidad; no se captura un fallo para confirmar cambios parciales. Registrar bitácora relevante en esa misma unidad.
 - SQL directo debe rechazar descuadres al registrar, inserción de asientos ya registrados, modificación de cabeceras/líneas registradas, imputación en padres y enlaces cruzados. En UPDATE de línea se protegen tanto asiento origen como destino.
-- `db/migraciones/` será fuente de verdad; `schema.sql` generado y comparación automática. Sin saldos materializados que compitan con el libro.
+- `drizzle/` contiene las migraciones versionadas generadas/revisadas con Drizzle Kit; `src/db/schema.ts` define el esquema ORM y se comprobará su correspondencia con la BD migrada. SQL de triggers/restricciones se incluye en migraciones revisadas. Sin saldos materializados que compitan con el libro.
 
 ## 4. HTTP y errores
 

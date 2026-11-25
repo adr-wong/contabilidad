@@ -1,6 +1,6 @@
 # SPEC-02 — Arranque, usuarios y seguridad
 
-**Estado:** para aprobación · **Fuentes:** diseño §§3.2, 4.2.1, 8; NF-06, T-06. **Depende de:** [01](01-fundaciones-contratos.md). **Hitos:** mínimo M1, completo M4.
+**Versión:** 1.1 · **Fecha:** 2026-11-24 · **Estado:** para aprobación · **Fuentes:** General_P3_V2 y diseño compatible §§3.2, 4.2.1, 8; NF-06, T-06. **Depende de:** [01](01-fundaciones-contratos.md). **Hitos:** mínimo M1, completo M4.
 
 ## 1. Objetivo y alcance
 
@@ -29,9 +29,9 @@ Estados visibles: asistente pendiente, credenciales inválidas, sesión expirada
 
 ## 4. Permisos canónicos
 
-`catalogo.ver`, `catalogo.editar`, `asiento.ver`, `asiento.editar`, `asiento.registrar`, `asiento.revertir`, `periodo.ver`, `periodo.crear`, `periodo.abrir`, `periodo.cerrar`, `periodo.reabrir`, `captura.editar`, `supuesto.editar`, `proyeccion.ver`, `reporte.ver`, `benchmark.editar`, `exportar`, `respaldo.admin`, `usuario.admin`, `bitacora.ver`.
+`catalogo.ver`, `catalogo.editar`, `asiento.ver`, `asiento.editar`, `asiento.registrar`, `asiento.revertir`, `periodo.ver`, `periodo.crear`, `periodo.abrir`, `periodo.cerrar`, `periodo.reabrir`, `captura.editar`, `reporte.ver`, `benchmark.editar`, `exportar`, `respaldo.admin`, `usuario.admin`, `bitacora.ver`. Actualización General_P3_V2 (2026-11-24): se retiran `supuesto.editar` y `proyeccion.ver`; indicadores y evaluaciones temporales requieren reporte.ver, persistir entradas requiere captura.editar.
 
-Admin recibe todos. Un rol lector puede recibir `catalogo.ver`, `asiento.ver`, `periodo.ver`, `reporte.ver`, `proyeccion.ver`; no obtiene escrituras implícitas. Exportación requiere además permiso para el reporte origen. Permisos desconocidos → VALIDACION; unión de permisos de roles, sin denegaciones explícitas en v1.
+Admin recibe todos. Un rol lector puede recibir `catalogo.ver`, `asiento.ver`, `periodo.ver`, `reporte.ver`; no obtiene escrituras implícitas por evaluar un cambio en memoria. Exportación requiere además permiso para el reporte origen. Permisos desconocidos → VALIDACION; unión de permisos de roles, sin denegaciones explícitas en v1.
 
 ## 5. Contratos y rutas
 

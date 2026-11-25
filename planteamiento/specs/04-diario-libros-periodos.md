@@ -1,6 +1,6 @@
 # SPEC-04 — Diario, libros y periodos
 
-**Estado:** para aprobación · **Fuentes:** diseño §§5–7; F-02/03/04, NF-05, T-01…05/07. **Depende de:** 01–03. **Hitos:** M1/M2.
+**Revisión V2:** 2026-11-24, se mantienen integridad e inmutabilidad. **Estado:** para aprobación · **Fuentes:** General_P3_V2 §2 y reglas; diseño compatible §§5–7; F-02/03/04, NF-05, T-01…05/07. **Depende de:** 01–03. **Hitos:** M1/M2.
 
 ## 1. Objetivo
 

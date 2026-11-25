@@ -1,6 +1,6 @@
 # SPEC-01 — Fundaciones y contratos comunes
 
-**Estado:** para aprobación · **Fuentes:** diseño v3.2 §§2–5, 9–10; General, reglas de cálculo automático. **Depende de:** ninguna. **Hitos:** M0 y transversal.
+**Versión:** 1.1 · **Fecha:** 2026-11-24 · **Estado:** para aprobación · **Fuentes:** General_P3_V2 y arquitectura compatible del diseño v3.2 §§2–5, 9–10. **Depende de:** ninguna. **Hitos:** M0 y transversal.
 
 ## 1. Objetivo y límites
 
@@ -34,8 +34,8 @@ Toda aritmética monetaria comprueba entrada y resultado. Multiplicación por ta
 - `user_version` solo cambia al crear/migrar. Versión futura → rechazo sin escrituras; anterior → respaldo previo y migraciones ordenadas/atómicas. No se sobrescribe `001_init.sql` después de publicar esa versión: cambios posteriores van en nuevas migraciones.
 - FK compuestas por empresa en todos los vínculos de negocio; `permisos` es referencia global. Una sola fila empresa operativa por archivo en v1.
 - Fechas en BD: `date(fecha) IS NOT NULL` y coincidencia canónica, además de validación de calendario en API; un CHECK que da NULL no basta.
-- Dinero almacenado en INTEGER; las suposiciones monetarias usan `importe_centavos`, nunca REAL. SQL parametrizado y repositorios como único emisor de SQL.
-- La empresa mantiene `revision_libro` entero que incrementa en la misma transacción de toda modificación que afecta saldos/cierres. Datos complementarios y supuestos tienen revisiones separadas. `versionLibro` es la revisión del libro como cadena opaca; `revisionBase` de un cálculo compuesto identifica libro + datos + supuestos efectivos. No usar solo un timestamp de precisión insuficiente para detectar cambios. Escritura SQL externa no soportada por la aplicación no recibe garantía de concurrencia mediante estas revisiones.
+- Dinero total, precios unitarios y cotizaciones se almacenan en INTEGER de centavos, nunca REAL. Los cocientes por acción son números fraccionales derivados, no saldos almacenados. SQL parametrizado y repositorios como único emisor de SQL. No implementar tabla/endpoints de supuestos de proyección de la norma anterior.
+- La empresa mantiene `revision_libro` entero que incrementa en la misma transacción de toda modificación que afecta saldos/cierres. Datos complementarios de cada periodo tienen revisiones separadas. `versionLibro` es la revisión del libro como cadena opaca; `revisionBase` de un cálculo compuesto identifica libro + datos de cada ejercicio consultado + revisión de benchmark cuando intervenga. No usar solo un timestamp de precisión insuficiente para detectar cambios. Escritura SQL externa no soportada por la aplicación no recibe garantía de concurrencia mediante estas revisiones.
 - `BEGIN IMMEDIATE`; las operaciones internas se unen a la transacción exterior. Un error interno aborta toda la unidad; no se captura un fallo para confirmar cambios parciales. Registrar bitácora relevante en esa misma unidad.
 - SQL directo debe rechazar descuadres al registrar, inserción de asientos ya registrados, modificación de cabeceras/líneas registradas, imputación en padres y enlaces cruzados. En UPDATE de línea se protegen tanto asiento origen como destino.
 - `db/migraciones/` será fuente de verdad; `schema.sql` generado y comparación automática. Sin saldos materializados que compitan con el libro.
@@ -44,7 +44,7 @@ Toda aritmética monetaria comprueba entrada y resultado. Multiplicación por ta
 
 Prefijo `/api/v1`. DTO de entrada cerrado: propiedades desconocidas → 400. JSON válido con tipos/forma inválidos → 400; negocio inválido → 422; conflicto de estado/duplicado → 409; sin sesión → 401; permiso insuficiente → 403; inexistente dentro del ámbito autorizado → 404; error técnico → 500. Nunca se revela que existe un registro de otra empresa. Errores usan `{ok:false,error}`; éxitos JSON `{ok:true,valor}`. Creación 201; lectura/acción 200; descargas según 11.
 
-Códigos públicos: los del diseño más `AUTENTICACION`, `SUPUESTOS_FALTANTES`; límites/errores numéricos usan `VALIDACION` o `DESBORDAMIENTO`. Errores de triggers se traducen sin filtrar SQL. Todas las rutas pasan por el mismo adaptador de errores. `GET /api/v1/sistema` entrega versión, versión de esquema y estado mínimo de arranque, sin rutas locales ni secretos.
+Códigos públicos: los del diseño, excepto `SUPUESTOS_FALTANTES` retirado del alcance activo, más `AUTENTICACION`; límites/errores numéricos usan `VALIDACION` o `DESBORDAMIENTO`. Dato analítico ausente produce null/motivo según 08, no cero inventado; no se exige cotización inexistente para consultar el resto de indicadores. Errores de triggers se traducen sin filtrar SQL. Todas las rutas pasan por el mismo adaptador de errores. `GET /api/v1/sistema` entrega versión, versión de esquema y estado mínimo de arranque, sin rutas locales ni secretos.
 
 Servidor enlazado solo a `127.0.0.1`, puerto disponible validado y Host propio. Peticiones mutadoras requieren Origin propio; se admite ausencia de Origin únicamente en GET/HEAD del navegador local. En desarrollo se admite solo el origen Vite configurado, sin `*` con credenciales. React escapa texto; SVG según 07. Listados usan `limite` 1–200 (default 50), `offset` ≥0 y orden estable por código o fecha/número/id según recurso; los reportes completos no se recortan silenciosamente.
 

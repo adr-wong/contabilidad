@@ -1,6 +1,6 @@
 # SPEC-07 — Razones y análisis comparativos
 
-**Estado:** para aprobación · **Fuentes:** General módulos 5–6/§3; diseño §§5.2.2, 7.3.1. **Depende de:** 06. **Hitos:** razones M6, análisis M7.
+**Versión:** 1.1 · **Fecha:** 2026-11-24 · **Estado:** para aprobación · **Fuente normativa:** General_P3_V2 módulos 5–6/§3 y preguntas 4–7; diseño §§5.2.2, 7.3.1 compatible. **Depende de:** 06. **Hitos:** razones M6, análisis M7.
 
 ## 1. Objetivo
 
@@ -28,11 +28,13 @@ Calcular 13 razones de 2024/2025, compararlas con industria, explicar DuPont y p
 
 La razón 6 aplica literalmente la nota del enunciado; no cambiar a costo sin registrar aclaración A-02. Porcentajes viajan como ratio, no como 4.5 para 4.5 %. DuPont: `ROA=(UN/VN)×(VN/AT)`; `ROE=ROA/(1−PT/AT)`. Comparar contra cálculo directo sin redondeos intermedios.
 
+Clasificación obligatoria en las cuatro categorías del libro: razones **1–3 rentabilidad**, **4–8 utilización de activos**, **9–10 liquidez** y **11–13 utilización de deudas**. Cada RazonOut incluye `categoria` con clave canónica `rentabilidad|utilizacion_activos|liquidez|utilizacion_deudas`; las etiquetas de comentarios usan estos nombres, no una quinta categoría inventada.
+
 ## 3. Semáforo e interpretación
 
 `d=(valor−benchmark)/abs(benchmark)`. Mayor es mejor: verde d>0.10, amarillo |d|≤0.10, rojo d<−0.10. Menor es mejor invierte rojo/verde; límites exactos son amarillos. Benchmark cero o divisor cero → valor/semáforo «no comparable», con explicación; nunca verde por ausencia de datos. Negativos conservan advertencia financiera.
 
-Comentarios por rentabilidad, actividad/productividad, liquidez y endeudamiento/cobertura: como mínimo citar un cambio entre años y una comparación con industria, con nombre, valor y unidad de la razón involucrada. Se generan desde los resultados, no diagnósticos fijos que ignoran los datos. Un semáforo es comparación mecánica, no prueba automática de salud financiera.
+Comentarios por las cuatro categorías anteriores: como mínimo citar un cambio entre años y una comparación con industria, con nombre, valor y unidad de la razón involucrada. Se generan desde los resultados, no diagnósticos fijos que ignoran los datos. Un semáforo es comparación mecánica, no prueba automática de salud financiera ni decisión bancaria. La valoración de categoría que empeoró más debe justificar el criterio y los datos, no sumar porcentajes, veces y días en un promedio sin sentido.
 
 ## 4. Análisis horizontal y vertical
 
@@ -43,7 +45,7 @@ Comentarios por rentabilidad, actividad/productividad, liquidez y endeudamiento/
 
 ## 5. DTO, API y rutas
 
-`RazonOut={clave,etiqueta,valor:number|null,unidad,benchmark:number,polaridad,semaforo:'verde'|'amarillo'|'rojo'|'no_comparable',advertencias}`. `RazonComparativaOut={clave,anioA:RazonOut,anioB:RazonOut}`. `RazonesComparativasOut` agrega `razones`, `duPont:{roaDirecto,roaDescompuesto,roeDirecto,roeDescompuesto}` por año y `comentarios:[{categoria,texto,clavesRazon:string[]}]`.
+`RazonOut={clave,etiqueta,categoria,valor:number|null,unidad,benchmark:number,polaridad,semaforo:'verde'|'amarillo'|'rojo'|'no_comparable',advertencias}`. `RazonComparativaOut={clave,anioA:RazonOut,anioB:RazonOut}`. `RazonesComparativasOut` agrega `razones`, `duPont:{roaDirecto,roaDescompuesto,roeDirecto,roeDescompuesto,factores:{margen,rotacionAT,multiplicadorPatrimonial}}` por año y `comentarios:[{categoria,texto,clavesRazon:string[]}]`. Los factores alimentan el puente de variación de 08, cuya metodología no se duplica aquí.
 
 `HorizontalOut={periodoA,periodoB,filas:[{cuentaId,estado,codigo,nombre,valorA,valorB,variacion,variacionRatio:number|null,motivo:null|string}],subtotales}`. `VerticalOut` contiene filas con clave/cuenta/estado, importeA/B, baseA/B y ratioA/B nullable.
 
@@ -53,11 +55,13 @@ Comentarios por rentabilidad, actividad/productividad, liquidez y endeudamiento/
 | razonesComparativas | GET `/reportes/razones-comparativas?periodoA&periodoB` | reporte.ver |
 | analisisHorizontal / Vertical | GET `/reportes/horizontal` / `/reportes/vertical?periodoA&periodoB` | reporte.ver |
 | benchmarkListar / Actualizar | GET / PUT `/benchmark` | reporte.ver / benchmark.editar |
-| graficoGenerar | POST `/graficos` `{id,params}` | reporte.ver; proyeccion.ver para 09 |
+| graficoGenerar | POST `/graficos` `{id,params}` | reporte.ver |
 
 Benchmark actualizar recibe `{valores:[{claveRazon,valor}]}`, claves únicas conocidas y valor finito >0; sustitución de los valores enviados en una transacción con bitácora. No cambia cifras históricas, solo comparación. `razonesComparativas` devuelve el agregado descrito, precisión sobre la lista simplificada del diseño.
 
 SVG retorna `Resultado<string>` en núcleo; HTTP gráfico entrega `image/svg+xml; charset=utf-8`. Solo elementos y atributos generados de una lista segura: svg/g/rect/line/path/circle/text/title/desc; nunca scripts, eventos, foreignObject, recursos externos ni HTML arbitrario. Escapar nombres de cuentas. Título, leyenda, unidades y texto alternativo; paleta no es único medio de distinguir series.
+
+`GraficoId` activo: balance_horizontal, balance_vertical, razones y flujo (render de 11 sobre DTO de 06). Se retiran sensibilidad/tornado_un/tornado_rnf de la versión anterior. Parámetros de periodos explícitos; no se exigen gráficos adicionales para 08/09 ni se trasladan sus antiguos mínimos al nuevo parcial.
 
 ## 6. Pantallas
 
@@ -76,5 +80,6 @@ Tabla de 13 filas con dos años, benchmark, semáforo textual y fórmula consult
 | 07-G | VN 2025 en análisis vertical del ER | Ratio 1; activo total 2025 en BG ratio 1 |
 | 07-H | Base 0 y etiqueta con `<script>` | Porcentaje null; SVG bien formado, texto escapado, sin ejecución |
 | 07-I | Cuentas contra y cierre completado | CxC neta 2025=1,295,000; gastos/ventas de análisis no se vuelven cero por cierre |
+| 07-J | Clasificación completa y reutilización en 08/09 | 3 razones de rentabilidad, 5 de utilización de activos, 2 de liquidez, 3 de utilización de deudas; mismos factores crudos de DuPont |
 
 **Terminado:** fórmulas, comentarios y gráficos verificados con valores fuente; XML parseable y series correctas, no una prueba superficial de que el archivo contiene `<svg>`.

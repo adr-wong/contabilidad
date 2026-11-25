@@ -1,10 +1,10 @@
 # SPEC-12 — Entrega y aceptación integral
 
-**Estado:** para aprobación · **Fuentes:** General, entregables/reglas; diseño §§3.4, 9–13. **Depende de:** specs 01–11. **Hitos:** spike M0, empaquetado M9, aceptación M10.
+**Versión:** 1.1 · **Fecha:** 2026-11-24 · **Estado:** para aprobación · **Fuente normativa:** General_P3_V2, entregables/reglas/§4; diseño §§3.4, 9–13 compatible. **Depende de:** 01–09 y 11; 10 es extensión no evaluada en V2. **Hitos:** spike M0, empaquetado M9, aceptación M10.
 
 ## 1. Objetivo y alcance final
 
-Entregar aplicativo local reproducible, menú completo, datos Altamira, manual y diagnóstico financiero. Demostrar funcionamiento sin instalar Node en la máquina destino. Se conserva TypeScript/Node + SQLite + React; no se implementa C, Pro-forma II, Estado de Cambios en Patrimonio ni notas NIIF completas. Esas exclusiones se declaran; no se confunde «estructura consistente» con un juego NIIF completo.
+Entregar aplicativo local reproducible, menú completo, datos Altamira, siete módulos de capítulos 2–3, manual y diagnóstico con respuestas a las siete preguntas de §4. Demostrar funcionamiento sin instalar Node en la máquina destino. Se conserva TypeScript/Node + SQLite + React. No se implementan por requisito V2 pro-forma/RNF, sensibilidad de proyecciones, tres escenarios/tornados, C, Estado de Cambios en Patrimonio ni notas NIIF completas. No se confunde «estructura consistente» con un juego NIIF completo.
 
 ## 2. Paquete y arranque
 
@@ -22,7 +22,7 @@ Si VFS falla, preferir assets SEA con `sea.getAsset()` y rutas explícitas para 
 
 ## 4. Menú y navegación
 
-Menú principal ofrece, con permisos de 02: Captura, Catálogo, Diario, Mayor/Cuenta T, Balanza, Periodos, Estados, Razones, Horizontal/Vertical, Proyección 2026, Sensibilidad, Herramientas, Exportación/Respaldos, Administración y Ayuda. Se permite agrupar opciones, no ocultar módulos evaluados a un admin.
+Menú principal ofrece, con permisos de 02: Captura, Catálogo, Diario, Mayor/Cuenta T, Balanza, Periodos, Estados, Razones, Horizontal/Vertical, **Indicadores complementarios**, **Probar cambios de entradas**, Exportación/Respaldos, Administración y Ayuda. Herramientas accesorias de 10 solo si se entrega la extensión. No hay enlaces obligatorios a Proyección 2026/Sensibilidad retiradas. Se permite agrupar opciones, no ocultar módulos evaluados a un admin.
 
 Siempre visibles empresa, ejercicio activo, usuario y estado de cuadre. No hay selección global de periodo en servidor: cada petición lleva su criterio. Accesos directos/recarga mantienen la misma vista o redirigen al login con destino seguro. Teclado, etiquetas de campos, mensajes de validación asociados y leyendas de gráficos; color no es único indicador.
 
@@ -34,11 +34,11 @@ Los nombres siguientes son **scripts requeridos para la futura implementación**
 |---|---|
 | `npm run typecheck` | TypeScript strict, noUncheckedIndexedAccess y exactOptionalPropertyTypes sin errores |
 | `npm run lint` | Límites de capas, SQL parametrizado, sin console en core/repo, sin promesas flotantes |
-| `npm run test:unit` | Dinero/fechas, cálculos puros, herramientas y límites numéricos |
+| `npm run test:unit` | Dinero/fechas, indicadores a–g, límites y herramientas si se incluyen |
 | `npm run test:api` | Cada función pública y cada permiso, incluyendo errores/rollback |
 | `npm run test:db` | Violaciones por SQL directo y migraciones, incluso UPDATE origen/destino |
 | `npm run test:propiedades` | Partida doble, corrección por reversión y A=P+C, con semilla de fallo reproducible |
-| `npm run test:golden` | Capas núcleo/escala/Altamira, filas reales y referencias independientes |
+| `npm run test:golden` | Capas núcleo/escala/Altamira, indicadores a–g y referencias independientes de V2 |
 | `npm run test:http` | Rutas/DTO, cookies, Host/Origin, errores y descargas |
 | `npm run test:e2e` | Pantallas reales sobre caso, cambios en vivo y resultados mostrados |
 | `npm run schema:check` | Migración → dump generado sin drift |
@@ -54,27 +54,41 @@ El plan de implementación deberá crear estos scripts y comandos específicos p
 4. Verificar Mayor, Balanza y Cuenta T; ciclo cierre → reapertura → corrección → cierre con valores reconstruidos.
 5. Mostrar 13 razones de dos años, industria, semáforos, comentarios y DuPont con tolerancia relativa 1e−9 sin redondear.
 6. Analizar cada cuenta y cada partida de ambos estados y mostrar dos SVG de análisis.
-7. Ejecutar pro-forma exacta de dos capacidades: RNF US$551,250 y US$56,490, documentos iniciales+RNF y balances cuadrados.
-8. Ejecutar tres escenarios publicados, ocho indicadores, gráfico comparativo, 14 perturbaciones y dos tornados; cambiar supuestos en vivo sin reiniciar ni guardar el libro.
+7. Ejecutar los siete bloques complementarios de 08: escudo US$106,500, UN contrafactual US$528,000, FEO contrafactual US$88,000; costos netos de ISR; VL/UPA/DPA, P/U null sin cotización y calculable con precio de prueba; productos conciliados, puente UN/FEO, variación ROE y costo de crédito US$131,125.
+8. Antes de revelar resultados, explicar las razones afectadas por cambios de CxC e intereses. Ejecutar 09-A/C para ver alertas del cambio aislado y luego 09-B/D con contrapartidas explícitas para recálculo completo; comprobar reversibilidad de la vista previa y fuente intacta. No se sustituyen por cambios de supuestos 2026.
 9. Exportar reportes; crear/verificar respaldo, restaurarlo en directorio nuevo y cotejar cifras. Comprobar permisos con un lector y un admin.
 10. Abrir ayuda/manual e informe. No usar respuestas precargadas en lugar de fórmulas: al cambiar datos fuente debe cambiar el resultado y conservar las identidades.
 
 ## 7. Manual, informe y sustentación
 
-**Manual, máximo 3 páginas:** arranque sin runtime, acceso/asistente, captura y alerta, menú y estados, supuestos/escenarios y exportación, respaldo/restauración y limitaciones. Capturas legibles y pasos mínimos del recorrido; no intentar documentar todas las pantallas con detalle enciclopédico.
+**Manual, máximo 3 páginas:** arranque sin runtime, acceso/asistente, captura/alerta, menú/estados, indicadores a–g, precio de mercado opcional, evaluación de entradas sin guardar, exportación y recuperación. Capturas legibles y pasos mínimos del recorrido; no intentar documentar todas las pantallas con detalle enciclopédico.
 
-**Informe ejecutivo, máximo 6 páginas:** diagnóstico 2025 vs 2024 e industria; ventas/márgenes, cobranza/inventarios, liquidez/endeudamiento, flujo/FCL y necesidades 2026; recomendaciones concretas a gerencia/banco y variables dominantes en UN/RNF. Cifras y supuestos rastreables al aplicativo; separar datos, interpretación y recomendaciones. Mostrar RNF histórico/ajustado y aclaraciones docentes aplicables, sin ocultar ambigüedades.
+**Informe ejecutivo, máximo 6 páginas:** diagnóstico 2025 vs 2024 e industria; ventas/márgenes, cobranza/inventarios, liquidez/endeudamiento, flujo/FCL e indicadores complementarios; recomendaciones concretas a gerencia/banco y respuestas explícitas a las **siete preguntas de §4**, dentro del límite de seis páginas (no anexos que oculten respuestas requeridas). Cifras rastreables al aplicativo; separar evidencia, interpretación y recomendaciones. No sustituir preguntas nuevas por necesidades de fondos 2026.
 
-**Sustentación:** grupo 3–4; exposición ≤10 minutos y preguntas ≤7; cualquier integrante debe operar y explicar fórmulas. Ensayo con selección aleatoria de quien cambia un supuesto, verifica cuadre e interpreta una razón. Aplicativo e informe propios; registrar autoría y fuentes, no copiar entregables de otro grupo.
+**Sustentación:** grupo 3–4; exposición ≤10 minutos y preguntas ≤7; cualquier integrante debe operar y explicar fórmulas. Ensayo con selección aleatoria de quien responde una pregunta §4 y predice dirección de razones al editar una cuenta **antes** de mostrar resultados. Distinguir cambio aislado desbalanceado de edición coherente con contrapartidas. Aplicativo e informe propios; registrar autoría y fuentes, no copiar entregables de otro grupo.
+
+### 7.1 Matriz de preguntas del informe y evidencia
+
+| Pregunta V2 | Evidencia mínima del aplicativo / interpretación a redactar |
+|---|---|
+| 1. Maquinaria, préstamos y FCL | 06 inversión por compras AF separada de financiamiento por deuda; FCL 2025 **−US$669,500** y dividendos pagados US$89,000. Explicar limitación de autofinanciar inversión/dividendos, sin inferir asignaciones de cada préstamo no detalladas |
+| 2. Libros frente a mercado de terrenos/edificios | BG a costo histórico/depreciación, política contable y explicación de limitación ante banco. No inventar tasación de activos ni confundir cotización de acciones con valor de mercado de inmuebles |
+| 3. Calidad operativa del efectivo | UN US$208,500, FEO US$194,500 y puente 08-e con no monetarios +426,000 y capital de trabajo −440,000; CxC/inventarios/proveedores. Explicar política de crédito y acumulación de inventarios según evidencia, sin afirmar que una sola partida explica todo |
+| 4. Categorías y deterioro | 07 clasifica 13 razones en cuatro categorías; comparar evolución y benchmark, justificar cuál empeora más con criterio explícito, sin sumar unidades incompatibles |
+| 5. Calidad de utilidades | Pérdida extraordinaria US$38,000, CxC netas, cobros y al menos **dos razones concretas** con valores 2024/2025; justificar opinión, no una etiqueta fija |
+| 6. Renovación de crédito | Cobertura interés=518000/214000 y cargos fijos=674000/370000 frente a 4.5/3.0; incorporar liquidez, flujo y condiciones recomendadas. Decisión argumentada del grupo, no aprobación bancaria automática |
+| 7. Explicación de ROE | Puente 08-f en puntos porcentuales, distinguiendo operación (margen/rotación) de financiación (multiplicador), y recomendaciones coherentes con magnitud/signos. El mayor endeudamiento puede elevar ROE algebraico mientras empeora riesgo |
+
+La matriz define cobertura, no respuestas memorizadas: las cifras deben cambiar si cambian entradas. El informe lo redacta el equipo y puede utilizar tablas/exportaciones; no se exige un generador automático de opiniones. En la aceptación se revisa presencia de respuestas 1–7, fuentes, coherencia con datos y límites de páginas.
 
 **Fecha documental:** 2026-11-30 antes de las 18:00. Confirmar segundo bloque de sustentación: el enunciado contiene una fecha/mes incompatible; no cambiarla unilateralmente. Redactar manual/informe desde M3; terminar interfaz no equivale a haber terminado el entregable académico.
 
 ## 8. Condición de terminado
 
-- Los ocho módulos evaluados pasan el recorrido y sus criterios específicos, no solo arranca el ejecutable.
+- Los **siete módulos evaluados** pasan el recorrido y sus criterios específicos, incluidos indicadores a–g y reglas de cambios de datos, no solo arranca el ejecutable.
 - Todas las pruebas previstas existen, se ejecutan y mantienen verdes las anteriores; respaldos se restauran realmente.
-- Precisión de importes: centavos exactos; ratios crudos tolerancia 1e−9; ajustes de RNF documentados y sin tolerancia en identidad del balance.
-- Ambigüedades A-02/A-03/A-04 se muestran con decisión vigente y evidencia de aclaración si existe; no se anuncia confirmación académica inexistente.
-- Manual/informe cumplen límites; paquete ejecutado en entorno limpio documentado.
+- Precisión de importes totales: centavos exactos; ratios/cocientes crudos tolerancia 1e−9; puente ROE absoluto 1e−9; balance y puentes monetarios al centavo, sin tapar descuadres con tolerancia.
+- Rotación de inventario según nota literal, P/U sin precio y metodología del contrafactual/puente ROE se explican honestamente; no se inventa confirmación académica ni dato de mercado. Interpretaciones antiguas de RNF ya no bloquean V2.
+- Manual/informe cumplen límites y las siete preguntas se responden; paquete ejecutado en entorno limpio documentado.
 
 **Fuera de esta etapa:** estos specs no crean código, migraciones, fixtures ejecutables, pruebas implementadas, binarios ni informes con conclusiones ya validadas. Su siguiente paso es aprobación y, después, planes de implementación por módulo/hito.

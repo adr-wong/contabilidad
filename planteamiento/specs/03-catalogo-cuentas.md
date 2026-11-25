@@ -1,6 +1,6 @@
 # SPEC-03 — Catálogo de cuentas
 
-**Estado:** para aprobación · **Fuentes:** diseño §§5.2–5.6; F-01, NF-01/02/04, R-01, T-08. **Depende de:** 01 y sesión mínima de 02. **Hito:** M1.
+**Revisión V2:** 2026-11-24, sin cambios de clasificación. **Estado:** para aprobación · **Fuentes:** General_P3_V2 §2 y diseño compatible §§5.2–5.6; F-01, NF-01/02/04, R-01, T-08. **Depende de:** 01 y sesión mínima de 02. **Hito:** M1.
 
 ## 1. Alcance
 

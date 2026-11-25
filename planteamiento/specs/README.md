@@ -1,10 +1,10 @@
 # Specs de desarrollo — Altamira
 
-**Versión:** 1.0 · **Fecha:** 2026-11-22 · **Estado:** redactados para revisión y aprobación; no implementados.
+**Versión:** 1.1 · **Fecha:** 2026-11-24 · **Estado:** adaptados a General_P3_V2 para revisión y aprobación; no implementados.
 
 ## 1. Propósito y autoridad
 
-Convertir el [diseño v3.2](../diseno-v3.md) en doce contratos funcionales/técnicos construibles. Fuente normativa: [General_P3.md](../General_P3.md). Los [requisitos históricos](../requisitos.md) complementan, pero no sustituyen, el caso del parcial. En contradicciones prevalece General_P3; no se altera el enunciado para acomodar el software.
+Concretar **[General_P3_V2.md](../General_P3_V2.md)** en doce contratos funcionales/técnicos construibles. Esta es la fuente normativa vigente: capítulos **2 y 3**, **siete módulos** y siete preguntas de análisis. [General_P3.md](../General_P3.md) es histórico. El [diseño v3.2](../diseno-v3.md) conserva arquitectura/modelo compatibles, pero sus disposiciones de capítulo 4, proyección/RNF/sensibilidad quedan superadas por V2. Los [requisitos históricos](../requisitos.md) complementan, no reintroducen automáticamente alcance retirado.
 
 Estos archivos especifican comportamiento, contratos y aceptación; **no son planes de implementación ni evidencia de pruebas ejecutadas**. Las tablas de resultados son oráculos para pruebas futuras, nunca respuestas codificadas en producción. La aprobación de estos specs no implica autorizar programación automáticamente.
 
@@ -21,46 +21,50 @@ Estos archivos especifican comportamiento, contratos y aceptación; **no son pla
 | [05 Captura Altamira](05-captura-altamira.md) | Entrada y conciliación del caso real | 01–04 |
 | [06 Estados históricos](06-estados-financieros.md) | ER, BG, flujo y FCL | 03–05 |
 | [07 Razones y análisis](07-razones-analisis.md) | Razones, DuPont, horizontal/vertical y sus SVG | 06 |
-| [08 Proyección](08-proyeccion-rnf.md) | ER/BG 2026 y RNF base exacto | 05–06 |
-| [09 Sensibilidad](09-sensibilidad-escenarios.md) | Escenarios, políticas y análisis univariable | 07–08 |
-| [10 Herramientas](10-herramientas-independientes.md) | VAN/TIR e intereses, sin libro | Tipos de 01 |
+| [08 Indicadores complementarios](08-indicadores-complementarios.md) | Siete bloques a–g: escudo, gastos netos ISR, por acción/P-U, productos, UN/FEO, puente ROE y crédito | 05–07 |
+| [09 Variaciones de entradas](09-variaciones-entrada.md) | Copias temporales, predicción y recálculo de cambios en vivo; alertas sin alterar el libro | 05–08 |
+| [10 Herramientas](10-herramientas-independientes.md) | Extensión previa de VAN/TIR e intereses, no requisito del parcial V2 | Tipos de 01 |
 | [11 Exportación y respaldos](11-exportacion-respaldos.md) | Archivos, impresión y recuperación | 01–02 y reportes disponibles |
-| [12 Entrega](12-entrega-aceptacion.md) | Integración, empaquetado, aceptación y documentos | Todos |
+| [12 Entrega](12-entrega-aceptacion.md) | Integración, empaquetado, aceptación, respuestas de §4 y documentos | 01–09, 11; 10 solo si se entrega la extensión |
 
-No existe un módulo web con fórmulas propias: cada spec describe conjuntamente núcleo, contrato HTTP y pantalla. Los tipos comunes pertenecen a 01; cada DTO específico pertenece al spec que lo produce. Gráficos financieros: 07/09; transporte/descarga: 11; ejecución empaquetada: 12.
+No existe un módulo web con fórmulas propias: cada spec describe conjuntamente núcleo, contrato HTTP y pantalla. Los tipos comunes pertenecen a 01; cada DTO específico pertenece al spec que lo produce. Dos gráficos obligatorios: 07; indicadores nuevos: 08; transporte/descarga: 11; ejecución empaquetada: 12. 09 soporta las reglas de sustentación, no constituye un octavo módulo académico.
+
+**Histórico no implementable en V2:** [08 proyección v1](archivo/08-proyeccion-rnf-v1.md) y [09 sensibilidad v1](archivo/09-sensibilidad-escenarios-v1.md). Se archivan, no se pierden ni se mezclan sus pruebas/rutas con la aceptación vigente.
 
 ## 3. Orden y correspondencia con hitos
 
-| Hito del diseño | Specs utilizados / entrega verificable |
+| Hito actualizado para V2 | Specs utilizados / entrega verificable |
 |---|---|
 | M0 | 01 y spike mínimo de 12: conexión, migración, HTTP y ejecutable |
 | M1 | Sesión/empresa de 02 + 03 + parte de 04: catálogo, asiento, Mayor/Balanza y menú |
 | M2 | Completar 04: apertura, ajustes, reversión y ciclos de cierre/reapertura |
 | M3 | 05 + ER/BG de 06 + HTML de 11: caso real y retenidas |
 | M4 | Completar 02: administración y bitácora |
-| M5 | Completar captura 05, flujo/FCL de 06 y proyección 08 |
+| M5 | Completar captura/datos por ejercicio 05 y flujo/FCL de 06 |
 | M6 | Razones de 07 |
-| M7 | Análisis de 07 y sensibilidad 09 |
-| M8 | 10 y completar 11 |
+| M7 | Análisis de 07, indicadores complementarios 08 y variaciones de entrada 09 |
+| M8 | Completar 11; 10 solo como extensión sin retrasar el parcial |
 | M9 | Empaquetado de 12 |
 | M10 | Aceptación y documentos de 12, redactados incrementalmente desde M3 |
 
-Los specs no obligan a terminar toda la administración de usuarios antes del corte M1: primero se entrega bootstrap/login/admin mínimo. Las dependencias son de comportamiento, no una secuencia que retrase los ocho módulos evaluados.
+Los specs no obligan a terminar toda la administración de usuarios antes del corte M1: primero se entrega bootstrap/login/admin mínimo. Las dependencias son de comportamiento, no una secuencia que retrase los **siete módulos evaluados**. La tabla sustituye las tareas de capítulo 4 de M5/M7 del diseño anterior.
 
 ## 4. Matriz de cobertura
 
 | Requisito | Spec propietario |
 |---|---|
-| General, módulo 1; F-11; NF-03 captura | 05 |
-| General, módulos 2–4; F-05/06/07; R-02 | 06 |
-| General, módulos 5–6; F-08; T-11/12 | 07 |
-| General, módulo 7; F-12 | 08 |
-| General, módulo 8 y §5; F-13 | 09 |
+| General_P3_V2 módulo 1; captura y NF-03 | 05 |
+| General_P3_V2 módulos 2–4; F-05/06/07; R-02 | 06 |
+| General_P3_V2 módulos 5–6; F-08; T-11/12 | 07 |
+| General_P3_V2 módulo 7 a–g | 08, datos de 05 |
+| Regla de cambios de entradas y explicación antes de calcular | 09 y ensayo de 12 |
+| General_P3_V2 §4, preguntas 1–7 e informe | Matriz pregunta/evidencia de 12 |
+| F-12/F-13 antiguos, capítulo 4 | Retirados; archivos históricos, no obligaciones activas |
 | F-01; R-01; NF-01/02; T-08 | 03 y defensas 04 |
 | F-02/03/04; NF-05; T-01/02/03/04/05/07 | 04 |
 | NF-04 y calidad/datos numéricos | 01 |
 | NF-06; T-06 | 02 |
-| F-09/10 | 10 |
+| F-09/10 previos, fuera del parcial V2 | 10 como extensión identificada |
 | T-09; respaldo/restauración | 11 |
 | T-13/14; aplicativo, manual, informe y sustentación | 12 |
 | T-10 | Extensión excluida, documentada en 12 |
@@ -77,9 +81,11 @@ No se incorporan silenciosamente a `diseno-v3.md`. Antes de programar, sincroniz
 | C-04 | Identidad de sesión por petición, no un usuario mutable global de proceso | Evita que dos navegadores compartan identidad accidentalmente; 01/02 |
 | C-05 | DDL y API reales comprobados en M0 contra la versión fijada de Node | Los fragmentos de diseño no sustituyen comprobar nombres/opciones del driver, transacciones y SEA; 01/12 |
 | C-06 | Previsualización explícita de captura y guardia de revisión al aplicarla | Validar solo el libro persistido no valida entradas aún no aplicadas; `capturaPrevisualizar` y `versionLibro`, 05 |
-| C-07 | Datos complementarios/supuestos por periodo base y modo; parámetros de ejercicio explícitos | Evita sobrescribir histórico o mezclar base exacta y sensibilidad; refina tablas/DTO abreviados del diseño, 05/09 |
-| C-08 | DTO comparativo de razones agregado y exportación de todos los reportes académicos | Concreta DuPont/comentarios y amplía ReporteId para comparativos/proyecciones; 07/11 |
+| C-07 | Datos complementarios por ejercicio y cotización opcional; se retira persistencia de supuestos 2026 | Evita sobrescribir 2024 al editar 2025 y permite P/U sin inventar precio; 05/08 |
+| C-08 | DTO comparativo de razones e indicadores complementarios exportables | Concreta DuPont/comentarios y ReporteId vigente; 07/08/11 |
 | C-09 | Transición terminal explícita a periodo histórico `referencia` | Permite cargar BG 2023 sin inventar ER/cierre vacío y cerrar 2024 con antecedente válido; API/guardas en 04 |
+| C-10 | Métodos explícitos para a–g, puente ROE por sustitución encadenada y precio de mercado nullable | V2 añade cálculos y una cotización no suministrada; no se confunde valor nominal con mercado; 08 |
+| C-11 | Evaluación temporal, sin contrapartidas ni propagación entre años automáticas; override analítico permitido al lector, persistencia protegida | V2 pide cambios en vivo sin anular integridad; continuidad 2024→2025 explícita, ajustes relacionados voluntarios y permisos separados; 09 |
 
 Estas precisiones no cambian TypeScript/Node + SQLite + React ni las fórmulas normativas. El estado «para aprobación» permite revisarlas antes de convertirlas en código.
 
@@ -88,32 +94,33 @@ Estas precisiones no cambian TypeScript/Node + SQLite + React ni las fórmulas n
 | ID | Decisión vigente en los specs | Confirmación pendiente / impacto |
 |---|---|---|
 | A-01 | USD, ISR 25 %, cobranza 360 días, saldos finales y CxC netas | Requisitos explícitos, no provisionales |
-| A-02 | Rotación de inventario = ventas netas / inventario | Nota literal de General §3; una aclaración docente afectaría 07–09 y referencias |
-| A-03 | Base exacta de §4.1 separada de base redondeada de §5 | Confirmar solo si el profesor exige una única base; 08/09 |
-| A-04 | RNF histórico más ajustes de políticas en sensibilidad, ambos visibles | Interpretación docente pendiente; coeficiente efectivo no se presenta como saldo histórico; 09 |
+| A-02 | Rotación de inventario = ventas netas / inventario | Nota literal de V2 §3; una aclaración afectaría 07 y comparativos de 09 |
+| A-03 / A-04 | Retiradas las interpretaciones de RNF y bases de sensibilidad | Eran exclusivas de General_P3 v1; no bloquean la entrega V2 |
 | A-05 | Códigos de siete caracteres y mapa 1=A, 2=P, 3=C, 4=I, 5=K, 6=G | Confirmar catálogo del curso antes de migración inicial; 03 |
 | A-06 | Herramientas accesorias según definición provisional del diseño | No condicionan estados Altamira; 10 |
 | A-07 | Entrega 2026-11-30 antes de 18:00 | Confirmar sustentación del segundo bloque; fecha fuente contradictoria, 12 |
+| A-08 | P/U null hasta aportar cotización por ejercicio; fórmula y entrada disponibles | El enunciado no da precio de mercado; no completar con nominal/libros |
+| A-09 | Puente ROE con orden margen → rotación → deuda; análisis fiscal manteniendo capital de trabajo | Decisiones metodológicas explícitas en 08; identificar su alcance, no atribuirlas al profesor |
 
-Pro-forma II, notas NIIF completas, módulos operativos de inventarios/CxC/CxP, nómina y multimoneda no se añaden por inferencia.
+Ninguna pro-forma, RNF, sensibilidad de crecimiento, tres escenarios ni tornado forman parte del parcial V2. Notas NIIF completas, módulos operativos de inventarios/CxC/CxP, nómina y multimoneda tampoco se añaden por inferencia. Cambios en vivo de cuentas históricas sí son obligatorios como soporte de sustentación.
 
 ## 7. Lista de control de redacción
 
-- [x] Doce specs y un índice, sin código de producto.
+- [x] Doce specs activos y un índice, dos specs antiguos archivados, sin código de producto.
 - [x] Propietario único por contrato y dependencias entre módulos.
 - [x] Reglas, entradas/salidas, pantallas y aceptación con resultados concretos.
 - [x] Datos fuente y decisiones pendientes separados de resultados calculados.
-- [x] Revisión de construcción y consistencia documental cerrada; se concretaron referencia histórica, alcance de supuestos, altas asíncronas, destino de retenidas, fecha de reversión y exportaciones comparativas.
-- [ ] Aprobación del responsable, incluidas C-01…C-09.
+- [x] Revisión de construcción, coherencia de V2 y nuevas referencias numéricas cerrada; continuidad entre años y permisos de overrides temporales explícitos.
+- [ ] Aprobación del responsable, incluidas C-01…C-11.
 - [ ] Planes de implementación posteriores; no se redactan ni ejecutan en esta etapa.
 
 ## 8. Verificación documental realizada
 
-Se comprobaron los 13 archivos, numeración 01–12, enlaces locales, cierre de bloques Markdown y secciones de contratos/pantallas/aceptación. Las tablas de sensibilidad y RNF exacto se cotejaron mediante 25 comparaciones numéricas independientes, leyendo las 50 filas fuente de General_P3. La revisión de construcción no dejó preguntas importantes fuera de las propuestas/ambigüedades ya registradas. Esta evidencia verifica documentos y oráculos, **no pruebas de una aplicación todavía no implementada**.
+La verificación v1 cotejó 25 valores de proyección/sensibilidad; queda como antecedente, no como evidencia de V2. El 2026-11-24 se comprobaron **12 specs activos + índice, 2 archivos históricos preservados, 34 enlaces locales, siete bloques a–g y siete preguntas del informe**. Se verificaron **46 resultados numéricos** de indicadores y cambios de entradas, incluidos cierre del puente ROE y continuidad. Se compararon las **50 cuentas 2025 y 84 filas financieras 2024** entre V1/V2: sus cifras no cambian; diferencias de escape Markdown no son cambios de valores. Revisión de construcción sin preguntas importantes pendientes fuera de decisiones ya registradas. Esto verifica documentos y oráculos, **no una aplicación todavía no implementada**.
 
 ## 9. Seguimiento en GitHub
 
-Rama documental: `dev/specs-v3.2`. Una issue por spec, con dependencias y lista de aceptación. Crear una tarea no aprueba automáticamente las precisiones C-01…C-09 ni significa que su implementación esté terminada.
+Rama documental: `dev/specs-v3.2`. Estas issues se crearon para la versión anterior. **No se han editado remotamente en esta adaptación**: las de captura, exportación/entrega y especialmente #9/#10 requieren realinear alcance/dependencias con V2. No confundir existencia de una issue con aprobación de contrato o ejecución completada.
 
 | Spec | Tarea |
 |---|---|
@@ -124,10 +131,14 @@ Rama documental: `dev/specs-v3.2`. Una issue por spec, con dependencias y lista 
 | 05 Captura Altamira | [#6](https://github.com/adr-wong/contabilidad/issues/6) |
 | 06 Estados históricos | [#7](https://github.com/adr-wong/contabilidad/issues/7) |
 | 07 Razones y análisis | [#8](https://github.com/adr-wong/contabilidad/issues/8) |
-| 08 Proyección | [#9](https://github.com/adr-wong/contabilidad/issues/9) |
-| 09 Sensibilidad | [#10](https://github.com/adr-wong/contabilidad/issues/10) |
+| 08 Indicadores complementarios | [#9 anterior, reemplazo de alcance pendiente](https://github.com/adr-wong/contabilidad/issues/9) |
+| 09 Variaciones de entrada | [#10 anterior, reemplazo de alcance pendiente](https://github.com/adr-wong/contabilidad/issues/10) |
 | 10 Herramientas | [#11](https://github.com/adr-wong/contabilidad/issues/11) |
 | 11 Exportación y respaldos | [#12](https://github.com/adr-wong/contabilidad/issues/12) |
 | 12 Entrega | [#13](https://github.com/adr-wong/contabilidad/issues/13) |
 
 **Tablero:** asociación pendiente por falta del permiso `project` en el token de GitHub CLI. Tras autorizarlo, añadir estas issues al proyecto existente del repositorio; no crear un tablero nuevo sin confirmar su necesidad.
+
+## 10. Cambios de alcance v1.1
+
+2026-11-24: General_P3_V2 reemplaza la norma; las 50 cuentas 2025 no cambian. Se conservan captura, ER/BG/flujo, razones y análisis. Se retiran capítulo 4 y sus datos/rutas/pruebas activas, se archivan los contratos antiguos 08/09 y se sustituyen por indicadores a–g y evaluación de cambios. Se añaden cotización opcional y productos por ejercicio, descomposición ROE/UN-FEO, exportación y aceptación nuevas, y matriz de las siete preguntas del informe. No se altera el stack ni se autorizan commits, implementación o modificaciones de GitHub mediante esta revisión documental.

@@ -1,5 +1,7 @@
 # SPEC-09 — Sensibilidad y escenarios
 
+> **ARCHIVADO el 2026-11-24. No implementar para General_P3_V2.** Conserva el contrato anterior por trazabilidad; el SPEC-09 activo trata cambios de entradas históricas en vivo, no sensibilidad de proyecciones. Todas las obligaciones, dependencias y rutas de este archivo son históricas.
+
 **Estado:** para aprobación · **Fuentes:** General módulo 8/§5; diseño §7.2.1. **Depende de:** 07–08. **Hito:** M7.
 
 ## 1. Objetivo

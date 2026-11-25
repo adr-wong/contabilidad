@@ -1,10 +1,12 @@
 # SPEC-10 — Herramientas independientes
 
+> **Revisión General_P3_V2, 2026-11-24:** extensión conservada por trazabilidad del proyecto; no es uno de los siete módulos ni condición para aprobar el parcial V2. No implementar antes de los indicadores/cambios de entradas si pone en riesgo la entrega. No contiene ni sustituye proyección/RNF retirados.
+
 **Estado:** para aprobación; interpretación académica A-06 provisional · **Fuentes:** requisitos F-09/10; diseño §7.5. **Depende de:** tipos/validaciones de 01, sin BD ni sesión. **Hito:** M8, construible en paralelo desde M0.
 
 ## 1. Alcance y aislamiento
 
-Evaluar un plan por flujos descontados y calcular interés simple/compuesto entre periodos. No leer ni escribir catálogo, diario, empresa o proyección. Disponibles desde pantalla pública local; solo API pura, sin conexión SQL. No son requisitos financieros adicionales de General_P3 ni deben retrasar sus ocho módulos.
+Evaluar un plan por flujos descontados y calcular interés simple/compuesto entre periodos. No leer ni escribir catálogo, diario o empresa. Disponibles desde pantalla pública local; solo API pura, sin conexión SQL. No son requisitos financieros de General_P3_V2 ni deben retrasar sus siete módulos.
 
 ## 2. Sostenibilidad: entradas y reglas
 

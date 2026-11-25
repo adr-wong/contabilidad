@@ -1,5 +1,7 @@
 # Documento de Diseño — Sistema Contable (v3)
 
+> **Actualización de alcance — 2026-11-24:** la norma vigente es [`General_P3_V2.md`](General_P3_V2.md) y su adaptación está en los [specs v1.1](specs/README.md). Se conservan arquitectura/modelo compatibles de este documento v3.2; sus disposiciones de capítulo 4 (proyección, RNF, supuestos y sensibilidad), hitos y pruebas asociadas quedan **superadas**, no obligatorias. V2 exige indicadores complementarios a–g y cambios de entradas en vivo. El texto siguiente se conserva como antecedente, no como fuente para reintroducir alcance retirado.
+
 > Fuente normativa del Parcial 3: **`General_P3.md`**. Ante discrepancias, prevalece sobre `requisitos.md`, `validacion-requisitos.md` y `diseno-c--v2.md`, que se conservan como antecedentes.
 > Estado: **vigente (v3.2), corregido contra General_P3**. **El stack está decidido: TypeScript sobre Node + SQLite embebido + React. No se implementa nada en C.** El enunciado admite expresamente soluciones web. La conformidad de la implementación se comprobará con §10; este documento no certifica software construido.
 > Convención: **[Fuente]** = práctica respaldada por documentación; **[Decisión]** = criterio propio del diseño; **[Provisional]** = valor por defecto vigente, con una verificación pendiente y un radio de impacto acotado (§12.2).

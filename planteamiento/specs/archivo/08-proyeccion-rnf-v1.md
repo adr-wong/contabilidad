@@ -1,5 +1,7 @@
 # SPEC-08 — Proyección 2026 y RNF
 
+> **ARCHIVADO el 2026-11-24. No implementar para General_P3_V2.** Conserva el contrato anterior por trazabilidad; lo sustituye el SPEC-08 activo de indicadores complementarios. Todas las obligaciones, dependencias y rutas de este archivo son históricas.
+
 **Estado:** para aprobación · **Fuentes:** General módulo 7/§4.1; diseño §7.2. **Depende de:** 05–06. **Hito:** M5.
 
 ## 1. Objetivo y modos

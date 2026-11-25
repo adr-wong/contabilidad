@@ -1,6 +1,6 @@
 # SPEC-06 — Estados financieros históricos
 
-**Estado:** para aprobación · **Fuentes:** General módulos 2–4/§§1–2; diseño §7. **Depende de:** 03–05. **Hitos:** ER/BG M3, flujo M5.
+**Versión:** 1.1 · **Fecha:** 2026-11-24 · **Estado:** para aprobación · **Fuente normativa:** General_P3_V2 módulos 2–4/§§1–2; diseño §7 compatible. **Depende de:** 03–05. **Hitos:** ER/BG M3, flujo M5.
 
 ## 1. Alcance y fuentes
 
@@ -21,7 +21,7 @@ Orden fijo, con detalle individual y subtotales:
 7. ISR histórico contabilizado, validado contra 25 % de UAI = impuesto del periodo.
 8. UN = UAI − ISR; UPA cruda = UN / acciones; presentación dos decimales.
 
-Una diferencia de impuesto se muestra como inconsistencia de fuente: no reescribir el libro automáticamente ni cambiar la tasa histórica al editar proyecciones. Si faltan acciones, UPA null con advertencia, no dividir por cero. Para Altamira los datos obligatorios deben estar completos antes de aceptación.
+Una diferencia de impuesto se muestra como inconsistencia de fuente: no reescribir el libro automáticamente ni modificar la cuenta ISR silenciosamente al probar otra cuenta. Si faltan acciones, UPA null con advertencia, no dividir por cero. Para Altamira los datos obligatorios deben estar completos antes de aceptación. Datos de cotización ausentes solo afectan P/U de 08, no UPA ni los estados.
 
 ## 3. Balance y retenidas
 
@@ -67,6 +67,8 @@ Comprobar al centavo: FEO+FEF+FINF = caja final−inicial y caja inicial+Δ = ca
 
 Todas requieren `reporte.ver`; parámetros de ejercicio/rango validados. Snapshot coherente de lectura para reportes compuestos: dos partes de un mismo resultado no pueden proceder de revisiones distintas del libro.
 
+El evaluador de entradas de 09 puede usar los mismos cálculos con una copia coherente de saldos pre-cierre. Es una fuente de solo lectura distinta del libro, no un mecanismo para editar asientos cerrados. El puente UN/FEO y el contrafactual fiscal de 08 consumen los renglones del mismo FlujoOut; no calculan flujos con una fórmula alternativa.
+
 ## 6. Pantallas
 
 Selector de ejercicio, cabecera empresa/USD/fecha y estado de cierre. ER con renglones y UPA; BG comparativo con dos columnas y panel retenidas; flujo con tres actividades, caja inicial/final y FCL. Indicador global de cuadre siempre visible, texto además de color. Exportar/Imprimir delega a 11 sin recalcular.
@@ -94,4 +96,4 @@ Selector de ejercicio, cabecera empresa/USD/fecha y estado de cierre. ER con ren
 
 **06-A:** reproducir cada renglón publicado 2024, no solo tabla anterior. **06-B:** 2025 retenidas = 1,976,250+208,500−83,000. **06-C:** ER antes de cierre = ER desde cierre activo, incluso tras segundo ciclo. **06-D:** consultar BG antes de la fecha de cierre conserva utilidad no transferida correcta. **06-E:** mover documentos CP a operación debe fallar comparación de actividades aunque caja total cuadre. **06-F:** acciones ausentes/denominadores cero devuelven advertencia, no números ficticios.
 
-**Terminado:** valores históricos y detalle comprobados por núcleo y pantalla; cierre no destruye la capacidad de consultar ER y flujo; modificar una proyección no modifica estos resultados.
+**Terminado:** valores históricos y detalle comprobados por núcleo y pantalla; cierre no destruye la capacidad de consultar ER y flujo; probar cambios de entradas o un contrafactual de 08 no modifica el libro. El FCL negativo 2025 debe conservar su signo y permitir sustentar la pregunta 1 de V2.

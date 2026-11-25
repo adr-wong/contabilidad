@@ -1,4 +1,6 @@
 import type { AdminIn, EmpresaIn, EmpresaOut, LoginIn, Resultado, Sesion } from '../shared/auth-contracts';
+import type { CuentaCambios, CuentaIn, CuentaOut } from '../shared/catalog-contracts';
+import { queryCuentas, type Filtros } from './catalogo-helpers';
 
 type ErrorPublico = { codigo: string; mensaje: string; campo?: string };
 export class ApiError extends Error {
@@ -28,4 +30,8 @@ export const api = {
   sesion: (signal: AbortSignal) => solicitar<Sesion>('/sesion', signal),
   empresa: (signal: AbortSignal) => solicitar<EmpresaOut>('/empresa', signal),
   salir: (signal: AbortSignal) => solicitar<null>('/sesion', signal, 'DELETE'),
+  cuentas: (filtros: Filtros, signal: AbortSignal) => solicitar<CuentaOut[]>(`/cuentas?${queryCuentas(filtros)}`, signal),
+  cuenta: (id: number, signal: AbortSignal) => solicitar<CuentaOut>(`/cuentas/${id}`, signal),
+  crearCuenta: (input: CuentaIn, signal: AbortSignal) => solicitar<CuentaOut>('/cuentas', signal, 'POST', input),
+  editarCuenta: (id: number, input: CuentaCambios, signal: AbortSignal) => solicitar<CuentaOut>(`/cuentas/${id}`, signal, 'PATCH', input),
 };

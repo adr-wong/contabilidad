@@ -5,6 +5,7 @@
 
 # Artefactos locales de coordinación de agentes.
 /.superpowers/
+/docs/superpowers/
 
 /node_modules/
 /dist/

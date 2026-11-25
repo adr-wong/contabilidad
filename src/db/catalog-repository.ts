@@ -4,7 +4,7 @@ import { bitacora, catalogoCuentas, empresa, usuarios } from './schema';
 import { cuentaCambiosSchema, cuentaInSchema, type CuentaCambios, type CuentaIn, type CuentaOut, type TipoCuenta } from '../shared/catalog-contracts';
 
 export class CatalogError extends Error {
-  constructor(public codigo: 'CODIGO_INVALIDO' | 'DUPLICADO' | 'CUENTA_INEXISTENTE' | 'VALIDACION' | 'DESBORDAMIENTO', mensaje: string, public campo?: string) { super(mensaje); }
+  constructor(public codigo: 'CODIGO_INVALIDO' | 'DUPLICADO' | 'CUENTA_INEXISTENTE' | 'VALIDACION' | 'DESBORDAMIENTO' | 'INMUTABLE', mensaje: string, public campo?: string) { super(mensaje); }
 }
 export type CatalogFiltros = { tipo?: TipoCuenta; padreId?: number | null; texto?: string; soloImputables?: boolean; limite?: number; offset?: number };
 
@@ -43,7 +43,8 @@ export function createCatalogRepository(db: ReturnType<typeof openDatabase>) {
       const message = error instanceof Error ? error.message : '';
       if (message.includes('UNIQUE constraint failed: catalogo_cuentas.empresa_id, catalogo_cuentas.codigo')) throw new CatalogError('DUPLICADO', 'Código duplicado', 'codigo');
       if (message.includes('catalogo_orden')) throw new CatalogError('CODIGO_INVALIDO', 'Código fuera de orden', 'codigo');
-      if (/catalogo_padre_invalido|catalogo_grupo|catalogo_inmutable|CHECK constraint failed: catalogo_/.test(message)) throw new CatalogError('VALIDACION', 'Cuenta inválida');
+      if (message.includes('catalogo_grupo')) throw new CatalogError('INMUTABLE', 'Clasificación inmutable', 'clasificacion');
+      if (/catalogo_padre_invalido|catalogo_inmutable|CHECK constraint failed: catalogo_/.test(message)) throw new CatalogError('VALIDACION', 'Cuenta inválida');
       throw new Error('No se pudo guardar la cuenta');
     }
   };

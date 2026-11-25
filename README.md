@@ -30,9 +30,8 @@ La fuente normativa es `General_P3_V2.md`: **capítulos 2 y 3, siete módulos**.
 | [`diseno-v3.md`](planteamiento/diseno-v3.md) | Arquitectura/modelo v3.2; alcance de capítulo 4 sustituido por V2/specs v1.1 |
 | [`specs/README.md`](planteamiento/specs/README.md) | **Índice de 12 specs activos**, cobertura V2, decisiones y archivos históricos |
 | [`requisitos.md`](planteamiento/requisitos.md) | Requisitos funcionales y no funcionales de origen; consultar prioridades del diseño/specs |
-| [`validacion-requisitos.md`](planteamiento/validacion-requisitos.md) | Antecedente de validación contra práctica contable |
-| [`diseno-c--v2.md`](planteamiento/diseno-c--v2.md) | Diseño anterior (C11 + SQLite), **superado**; se conserva por trazabilidad |
-| [`diseno-c.md`](planteamiento/diseno-c.md) | Diseño v1 (C11), **superado**; se conserva por trazabilidad |
+
+Los diseños anteriores en C y `validacion-requisitos.md` no forman parte de esta rama. Sus versiones publicadas permanecen en el [historial de Git](https://github.com/adr-wong/contabilidad/tree/c36951d6026b5be4eeafa64bdd2efb3dfb87f37f/planteamiento); si existen copias locales, `.gitignore` evita volver a incluirlas. Se conservan `requisitos.md`, el enunciado anterior y los specs archivados porque los documentos vigentes todavía los referencian como antecedentes.
 
 **Reglas del caso:** USD, ISR 25 %, cobranza con 360 días, 50 cuentas 2025 y reproducción exacta de 2024. P/U se calcula solo cuando se aporta cotización por ejercicio; no se inventa precio de mercado. La evaluación de una cuenta desbalanceada mantiene la alerta y no agrega contrapartidas automáticamente.
 

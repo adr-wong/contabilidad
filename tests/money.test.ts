@@ -1,5 +1,19 @@
 import { describe, expect, test } from 'bun:test';
-import { multiplicarCentavosPorTasa, restarCentavos, sumarCentavos } from '../src/core/money';
+import { formatearCentavosUSD, multiplicarCentavosPorTasa, restarCentavos, sumarCentavos } from '../src/core/money';
+
+describe('formatearCentavosUSD', () => {
+  test('muestra centavos como USD con exactamente dos decimales', () => {
+    expect(formatearCentavosUSD(12345)).toBe('US$123.45');
+    expect(formatearCentavosUSD(0)).toBe('US$0.00');
+    expect(formatearCentavosUSD(-5)).toBe('-US$0.05');
+  });
+
+  test('rechaza valores que no son centavos enteros seguros', () => {
+    for (const importe of [1.5, Number.NaN, Infinity, Number.MAX_SAFE_INTEGER + 1]) {
+      expect(() => formatearCentavosUSD(importe)).toThrow(RangeError);
+    }
+  });
+});
 
 describe('sumarCentavos', () => {
   test('suma valores negativos y cero', () => {

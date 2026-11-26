@@ -10,6 +10,16 @@ const desbordamiento = (): Resultado<number> => ({
   error: { codigo: 'DESBORDAMIENTO', mensaje: 'Importe fuera de rango' },
 });
 
+export function formatearCentavosUSD(centavos: number): string {
+  if (!Number.isSafeInteger(centavos)) throw new RangeError('Los centavos deben ser un entero seguro');
+  const valor = BigInt(centavos);
+  const negativo = valor < 0n;
+  const absoluto = negativo ? -valor : valor;
+  const dolares = absoluto / 100n;
+  const fraccion = String(absoluto % 100n).padStart(2, '0');
+  return `${negativo ? '-' : ''}US$${dolares}.${fraccion}`;
+}
+
 function operarCentavos(a: number, b: number, operacion: (a: number, b: number) => number): Resultado<number> {
   if (!Number.isSafeInteger(a) || !Number.isSafeInteger(b)) {
     return importeInvalido();

@@ -107,3 +107,12 @@ test('periodo siguiente no admite apertura, heredando saldo solamente desde el l
     expect(db.sqlite.query('SELECT count(*) AS n FROM asientos WHERE tipo=\'apertura\'').get()).toEqual({n:1});
   } finally { db.close(); rmSync(dir,{recursive:true,force:true}); }
 });
+
+test('SQL permite registrar apertura con saldos iniciales todos en cero y sin líneas',()=>{
+  const {dir,db,repo}=setup();
+  try {
+    expect(repo.saldosInicialesCargar(1,[{cuentaId:1,debito:0,credito:0},{cuentaId:2,debito:0,credito:0}]).ok).toBe(true);
+    expect(repo.periodoAbrir(1,1).ok).toBe(true);
+    expect(db.sqlite.query('SELECT count(*) AS n FROM lineas_asiento').get()).toEqual({n:0});
+  } finally {db.close();rmSync(dir,{recursive:true,force:true});}
+});

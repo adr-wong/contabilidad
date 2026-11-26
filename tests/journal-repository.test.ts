@@ -133,3 +133,62 @@ test('rechaza agregado que excede entero seguro y preserva el borrador', () => {
     expect(db.sqlite.query('SELECT estado,numero FROM asientos WHERE id=?').get(id)).toEqual({ estado:'borrador',numero:null });
   } finally { db.close(); rmSync(dir, { recursive:true, force:true }); }
 });
+
+test('04-D/E/L revierte asiento normal con fecha opcional, conserva original y rechaza duplicado', () => {
+  const {dir,db,repo}=setup();
+  try {
+    const made=repo.crearBorrador({periodoId:1,fecha:'2026-02-01',descripcion:'Aporte',lineas:[{cuentaId:1,debito:100,credito:0},{cuentaId:2,debito:0,credito:100}]},1);
+    const original=made.ok?made.valor:0;
+    expect(repo.registrar(original,1)).toEqual({ok:true,valor:1});
+    const reverted=repo.asientoRevertir(original,{motivo:'Corrección',fecha:'2026-03-01'},1);
+    expect(reverted.ok).toBe(true);
+    const reversalId=reverted.ok?reverted.valor:0;
+    expect(db.sqlite.query('SELECT fecha,tipo,estado,revierte_id,numero FROM asientos WHERE id=?').get(reversalId)).toEqual({fecha:'2026-03-01',tipo:'reversion',estado:'registrado',revierte_id:original,numero:2});
+    expect(db.sqlite.query('SELECT debito,credito FROM lineas_asiento WHERE asiento_id=? ORDER BY id').all(reversalId)).toEqual([{debito:0,credito:100},{debito:100,credito:0}]);
+    expect(db.sqlite.query('SELECT estado,numero FROM asientos WHERE id=?').get(original)).toEqual({estado:'registrado',numero:1});
+    expect(repo.asientoRevertir(original,{motivo:'Duplicada'},1)).toMatchObject({ok:false,error:{codigo:'DUPLICADO'}});
+    expect(repo.asientoRevertir(original,{motivo:'Fuera',fecha:'2027-01-01'},1)).toMatchObject({ok:false,error:{codigo:'FECHA_INVALIDA'}});
+    expect(db.sqlite.query('SELECT revision_libro FROM empresa').get()).toEqual({revision_libro:2});
+  } finally {db.close();rmSync(dir,{recursive:true,force:true});}
+});
+
+test('reversión por defecto usa fecha original y rollback de bitácora conserva borrador y correlativo',()=>{
+  const {dir,db,repo}=setup();
+  try {
+    const made=repo.crearBorrador({periodoId:1,fecha:'2026-02-01',descripcion:'Aporte',lineas:[{cuentaId:1,debito:10,credito:0},{cuentaId:2,debito:0,credito:10}]},1);
+    const original=made.ok?made.valor:0;
+    repo.registrar(original,1);
+    db.sqlite.run("CREATE TRIGGER fail_reversal_audit BEFORE INSERT ON bitacora WHEN NEW.accion='asiento_revertir' BEGIN SELECT RAISE(ABORT,'fallo_bitacora'); END");
+    expect(repo.asientoRevertir(original,{motivo:'Rollback'},1).ok).toBe(false);
+    expect(db.sqlite.query("SELECT count(*) AS n FROM asientos WHERE tipo='reversion'").get()).toEqual({n:0});
+    expect(db.sqlite.query('SELECT revision_libro FROM empresa').get()).toEqual({revision_libro:1});
+    db.sqlite.run('DROP TRIGGER fail_reversal_audit');
+    const result=repo.asientoRevertir(original,{motivo:'Normal'},1);
+    const id=result.ok?result.valor:0;
+    expect(db.sqlite.query('SELECT fecha,numero FROM asientos WHERE id=?').get(id)).toEqual({fecha:'2026-02-01',numero:2});
+  } finally {db.close();rmSync(dir,{recursive:true,force:true});}
+});
+
+test('04-G reversión normal rechazada si el periodo está cerrado',()=>{
+  const {dir,db,repo}=setup();
+  try {
+    const made=repo.crearBorrador({periodoId:1,fecha:'2026-02-01',descripcion:'Aporte',lineas:[{cuentaId:1,debito:10,credito:0},{cuentaId:2,debito:0,credito:10}]},1);
+    const original=made.ok?made.valor:0;
+    repo.registrar(original,1);
+    db.sqlite.run("UPDATE periodos SET estado='cerrado' WHERE id=1");
+    expect(repo.asientoRevertir(original,{motivo:'No permitido'},1)).toMatchObject({ok:false,error:{codigo:'PERIODO_CERRADO'}});
+    expect(db.sqlite.query("SELECT count(*) AS n FROM asientos WHERE tipo='reversion'").get()).toEqual({n:0});
+  } finally {db.close();rmSync(dir,{recursive:true,force:true});}
+});
+
+test('SQL reversión compara el multiconjunto exacto de líneas incluyendo descripción',()=>{
+  const {dir,db,repo}=setup();
+  try {
+    const made=repo.crearBorrador({periodoId:1,fecha:'2026-02-01',descripcion:'Original',lineas:[{cuentaId:1,debito:10,credito:0,descripcion:'x'},{cuentaId:2,debito:0,credito:10,descripcion:'y'}]},1);
+    const original=made.ok?made.valor:0;
+    repo.registrar(original,1);
+    const reversal=db.sqlite.query("INSERT INTO asientos(empresa_id,periodo_id,fecha,tipo,estado,descripcion,usuario_id,revierte_id) VALUES(1,1,'2026-02-02','reversion','borrador','Reversión',1,?) RETURNING id").get(original) as {id:number};
+    db.sqlite.query("INSERT INTO lineas_asiento(empresa_id,asiento_id,cuenta_id,debito,credito,descripcion) VALUES(1,?,1,0,10,'x'),(1,?,1,0,10,'x'),(1,?,2,10,0,'y'),(1,?,2,10,0,'y')").run(reversal.id,reversal.id,reversal.id,reversal.id);
+    expect(()=>db.sqlite.query("UPDATE asientos SET estado='registrado',numero=2 WHERE id=?").run(reversal.id)).toThrow(/reversion_invalida/);
+  } finally {db.close();rmSync(dir,{recursive:true,force:true});}
+});

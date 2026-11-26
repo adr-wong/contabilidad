@@ -30,6 +30,39 @@ test('registro asigna número y aumenta revisión y deja asientos/líneas inmuta
   } finally { db.close(); rmSync(dir, { recursive:true, force:true }); }
 });
 
+test('registrar descuadre 10000/9999 conserva borrador sin número ni bitácora parcial', () => {
+  const { dir, db, repo } = setup();
+  try {
+    const created = repo.crearBorrador({ periodoId:1, fecha:'2026-02-01', descripcion:'Descuadre', lineas:[{cuentaId:1,debito:10000,credito:0},{cuentaId:2,debito:0,credito:9999}] },1);
+    expect(created.ok).toBe(true);
+    const id = created.ok ? created.valor : 0;
+    const before = db.sqlite.query('SELECT count(*) AS n FROM bitacora').get();
+    expect(repo.registrar(id,1)).toMatchObject({ ok:false, error:{ codigo:'DESCUADRE' } });
+    expect(db.sqlite.query('SELECT estado,numero FROM asientos WHERE id=?').get(id)).toEqual({ estado:'borrador', numero:null });
+    expect(db.sqlite.query('SELECT count(*) AS n FROM bitacora').get()).toEqual(before);
+  } finally { db.close(); rmSync(dir, { recursive:true, force:true }); }
+});
+
+test('cuenta inexistente devuelve VALIDACION y revierte asiento y líneas del borrador', () => {
+  const { dir, db, repo } = setup();
+  try {
+    const result = repo.crearBorrador({ periodoId:1, fecha:'2026-02-01', descripcion:'Cuenta inexistente', lineas:[{cuentaId:999,debito:10000,credito:0},{cuentaId:2,debito:0,credito:10000}] },1);
+    expect(result).toMatchObject({ ok:false, error:{ codigo:'VALIDACION' } });
+    expect(db.sqlite.query('SELECT count(*) AS n FROM asientos').get()).toEqual({ n:0 });
+    expect(db.sqlite.query('SELECT count(*) AS n FROM lineas_asiento').get()).toEqual({ n:0 });
+  } finally { db.close(); rmSync(dir, { recursive:true, force:true }); }
+});
+
+test('validación de borrador mal formado devuelve VALIDACION y revierte asiento y líneas', () => {
+  const { dir, db, repo } = setup();
+  try {
+    const result = repo.crearBorrador({ periodoId:1, fecha:'2026-02-01', descripcion:'Línea inválida', lineas:[{cuentaId:1,debito:10000,credito:9999},{cuentaId:2,debito:0,credito:10000}] },1);
+    expect(result).toMatchObject({ ok:false, error:{ codigo:'VALIDACION' } });
+    expect(db.sqlite.query('SELECT count(*) AS n FROM asientos').get()).toEqual({ n:0 });
+    expect(db.sqlite.query('SELECT count(*) AS n FROM lineas_asiento').get()).toEqual({ n:0 });
+  } finally { db.close(); rmSync(dir, { recursive:true, force:true }); }
+});
+
 test('fallo de bitácora revierte registro y no consume correlativo (01-E)', () => {
   const { dir, db, repo } = setup();
   try {

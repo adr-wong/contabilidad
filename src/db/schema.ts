@@ -40,6 +40,11 @@ export const catalogoCuentas = sqliteTable('catalogo_cuentas', {
   check('catalogo_clasificacion', sql.raw(`rubro IS NULL OR COALESCE((${patrones}), 0)`)),
 ]);
 
+export const altamiraMapeo = sqliteTable('altamira_mapeo', {
+  empresaId: integer('empresa_id').notNull(), ejercicio: integer('ejercicio').notNull(), filaFuente: text('fila_fuente').notNull(),
+  cuentaId: integer('cuenta_id').notNull(), detalleFuente: text('detalle_fuente').notNull(),
+}, t => [primaryKey({ columns: [t.empresaId, t.ejercicio, t.filaFuente] }), foreignKey({ columns: [t.empresaId, t.cuentaId], foreignColumns: [catalogoCuentas.empresaId, catalogoCuentas.id] })]);
+
 export const periodos = sqliteTable('periodos', {
   id: integer('id').primaryKey(), empresaId: integer('empresa_id').notNull(), ejercicio: integer('ejercicio').notNull(),
   fechaIni: text('fecha_ini').notNull(), fechaFin: text('fecha_fin').notNull(), estado: text('estado').notNull().default('abierto'),

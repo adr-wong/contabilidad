@@ -36,6 +36,13 @@
       "when": 1795800000000,
       "tag": "0004_brave_account",
       "breakpoints": true
+    },
+    {
+      "idx": 5,
+      "version": "6",
+      "when": 1795900000000,
+      "tag": "0005_altamira_mapping",
+      "breakpoints": true
     }
   ]
 }

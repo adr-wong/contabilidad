@@ -30,3 +30,35 @@ export function sumarCentavos(a: number, b: number): Resultado<number> {
 export function restarCentavos(a: number, b: number): Resultado<number> {
   return operarCentavos(a, b, (izquierda, derecha) => izquierda - derecha);
 }
+
+export function multiplicarCentavosPorTasa(centavos: number, tasa: number | string): Resultado<number> {
+  if (!Number.isSafeInteger(centavos)) return importeInvalido();
+  if (typeof tasa === 'number' && !Number.isFinite(tasa)) return importeInvalido();
+  const texto = typeof tasa === 'number' ? String(tasa) : tasa;
+  const match = /^([+-]?)(?:(\d+)(?:\.(\d*))?|\.(\d+))(?:[eE]([+-]?\d+))?$/.exec(texto);
+  if (!match) return importeInvalido();
+  const signo = match[1] === '-' ? -1n : 1n;
+  const entero = match[2] ?? '';
+  const decimal = match[3] ?? match[4] ?? '';
+  const exponente = Number(match[5] ?? '0');
+  // Bound decimal shifts to avoid constructing enormous BigInts from untrusted input.
+  if (!Number.isSafeInteger(exponente) || Math.abs(exponente) > 10000 || entero.length + decimal.length > 10000) return importeInvalido();
+  const digitos = `${entero}${decimal}`;
+  let numerador = BigInt(centavos) * BigInt(digitos || '0') * signo;
+  const escala = decimal.length - exponente;
+  let redondeado: bigint;
+  if (escala <= 0) {
+    redondeado = numerador * (10n ** BigInt(-escala));
+  } else {
+    const divisor = 10n ** BigInt(escala);
+    const magnitud = numerador < 0n ? -numerador : numerador;
+    const cociente = magnitud / divisor;
+    const resto = magnitud % divisor;
+    const absoluto = cociente + (resto * 2n >= divisor ? 1n : 0n);
+    redondeado = numerador < 0n ? -absoluto : absoluto;
+  }
+
+  if (redondeado > BigInt(Number.MAX_SAFE_INTEGER) || redondeado < BigInt(Number.MIN_SAFE_INTEGER)) return desbordamiento();
+  const valor = Number(redondeado);
+  return { ok: true, valor };
+}

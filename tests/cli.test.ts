@@ -23,3 +23,9 @@ test('CLI rechaza opciones incompletas o con valor de opción y acepta un par v�
     expect(() => parseArgs(['--port', value])).toThrow('Puerto inválido');
   }
 });
+
+test('CLI acepta el comando explícito seed-altamira combinado con una base seleccionada', () => {
+  expect(parseArgs(['seed-altamira', '--db', 'datos.sqlite'])).toEqual({ dbPath: 'datos.sqlite', port: 3210, command: 'seed-altamira' });
+  expect(() => parseArgs(['seed-altamira', '--port', '3210'])).toThrow(USAGE);
+  expect(() => parseArgs(['--db', 'datos.sqlite', 'seed-altamira'])).toThrow(USAGE);
+});

@@ -1,4 +1,5 @@
 import { openDatabase } from '../db/database';
+import { seedAltamira } from '../db/altamira-seed';
 import { createSecurityRepository } from '../db/security-repository';
 import { createAuthService } from '../core/auth';
 import { createCatalogService } from '../core/catalog';
@@ -11,8 +12,12 @@ import { createJournalRepository } from '../db/journal-repository';
 import { createLedgerRepository } from '../db/ledger-repository';
 import { createBooksService } from '../core/books';
 
-const { dbPath, port } = parseArgs(process.argv.slice(2));
+const { dbPath, port, command } = parseArgs(process.argv.slice(2));
 const db = openDatabase(dbPath);
+if (command === 'seed-altamira') {
+  try { seedAltamira(db); console.log('Catálogo Altamira cargado/verificado.'); }
+  finally { db.close(); }
+} else {
 try {
   const auth = createAuthService(createSecurityRepository(db));
   const catalog = createCatalogService(createCatalogRepository(db), auth);
@@ -23,3 +28,4 @@ try {
   const stop = () => { server.stop(true); db.close(); process.exit(0); };
   process.on('SIGINT', stop); process.on('SIGTERM', stop);
 } catch (error) { db.close(); throw error; }
+}

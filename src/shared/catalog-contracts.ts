@@ -15,6 +15,7 @@ export const RUBROS = [
 export type Rubro = typeof RUBROS[number];
 export type TipoCuenta = 'A' | 'P' | 'C' | 'I' | 'K' | 'G';
 export type Naturaleza = 'D' | 'A';
+export const PREFIJO_CODIGO: Readonly<Record<TipoCuenta, string>> = { A:'1', P:'2', C:'3', I:'4', K:'5', G:'6' };
 
 type Patron = { tipo: TipoCuenta; naturaleza: Naturaleza; circulante: 'corriente' | 'no_corriente' | null; contra: boolean };
 type Metadata = { etiqueta: string; efecto: string; patrones: readonly Patron[] };
@@ -64,7 +65,7 @@ const circulanteSchema = z.enum(['corriente', 'no_corriente']).nullable();
 const rubroSchema = z.enum(RUBROS).nullable();
 
 const clasificacion = (value: { codigo: string; tipo: TipoCuenta; naturaleza: Naturaleza; circulante: Patron['circulante']; rubro: Rubro | null; contra: boolean }, ctx: z.RefinementCtx) => {
-  const codeType: Record<string, TipoCuenta> = { '1': 'A', '2': 'P', '3': 'C', '4': 'I', '5': 'K', '6': 'G' };
+  const codeType = Object.fromEntries(Object.entries(PREFIJO_CODIGO).map(([tipo, prefix]) => [prefix, tipo])) as Record<string, TipoCuenta>;
   const prefix = value.codigo[0];
   if (prefix === undefined || codeType[prefix] !== value.tipo) ctx.addIssue({ code: 'custom', path: ['tipo'], message: 'El tipo no coincide con el prefijo del código' });
   if (value.rubro !== null && !CLASIFICACIONES[value.rubro].patrones.some(p => p.tipo === value.tipo && p.naturaleza === value.naturaleza && p.circulante === value.circulante && p.contra === value.contra)) {

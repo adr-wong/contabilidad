@@ -1,6 +1,6 @@
 import { and, asc, eq, getTableColumns, isNull, sql, type SQL } from 'drizzle-orm';
 import type { openDatabase } from './database';
-import { bitacora, catalogoCuentas, empresa, usuarios } from './schema';
+import { altamiraMapeo, bitacora, catalogoCuentas, empresa, usuarios } from './schema';
 import { cuentaCambiosSchema, cuentaInSchema, type CuentaCambios, type CuentaIn, type CuentaOut, type TipoCuenta } from '../shared/catalog-contracts';
 
 export class CatalogError extends Error {
@@ -72,5 +72,11 @@ export function createCatalogRepository(db: ReturnType<typeof openDatabase>) {
     orm.update(catalogoCuentas).set({ ...data, contra: Number(data.contra) }).where(and(eq(catalogoCuentas.empresaId, 1), eq(catalogoCuentas.id, id))).run();
     const despues = obtener(id)!; audit(id, actorId, antes, despues); return despues;
   });
-  return { listar, obtener, crear, actualizar };
+  const listarMapeo = (ejercicio: 2024 | 2025) => orm.select({ filaFuente:altamiraMapeo.filaFuente, ejercicio:altamiraMapeo.ejercicio, detalleFuente:altamiraMapeo.detalleFuente, cuentaId:altamiraMapeo.cuentaId, codigo:catalogoCuentas.codigo, nombre:catalogoCuentas.nombre, tipo:catalogoCuentas.tipo, naturaleza:catalogoCuentas.naturaleza, circulante:catalogoCuentas.circulante, rubro:catalogoCuentas.rubro, contra:catalogoCuentas.contra }).from(altamiraMapeo).innerJoin(catalogoCuentas, and(eq(altamiraMapeo.empresaId,catalogoCuentas.empresaId),eq(altamiraMapeo.cuentaId,catalogoCuentas.id))).where(and(eq(altamiraMapeo.empresaId,1),eq(altamiraMapeo.ejercicio,ejercicio))).orderBy(asc(altamiraMapeo.filaFuente)).all();
+  const resolverFilaAltamira = (ejercicio: 2024 | 2025, filaFuente: string) => {
+    const row = orm.select({ filaFuente:altamiraMapeo.filaFuente, ejercicio:altamiraMapeo.ejercicio, detalleFuente:altamiraMapeo.detalleFuente, cuentaId:altamiraMapeo.cuentaId, codigo:catalogoCuentas.codigo, nombre:catalogoCuentas.nombre, tipo:catalogoCuentas.tipo, naturaleza:catalogoCuentas.naturaleza, circulante:catalogoCuentas.circulante, rubro:catalogoCuentas.rubro, contra:catalogoCuentas.contra }).from(altamiraMapeo).innerJoin(catalogoCuentas, and(eq(altamiraMapeo.empresaId,catalogoCuentas.empresaId),eq(altamiraMapeo.cuentaId,catalogoCuentas.id))).where(and(eq(altamiraMapeo.empresaId,1),eq(altamiraMapeo.ejercicio,ejercicio),eq(altamiraMapeo.filaFuente,filaFuente))).get();
+    if (!row) throw new CatalogError('VALIDACION', `Fila Altamira sin mapeo: ${ejercicio}/${filaFuente}`, 'filaFuente');
+    return row;
+  };
+  return { listar, obtener, crear, actualizar, listarMapeo, resolverFilaAltamira };
 }

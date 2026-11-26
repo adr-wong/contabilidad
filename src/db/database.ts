@@ -5,6 +5,7 @@ import { dirname } from 'node:path';
 import { runMigrations } from './migrations';
 import { CURRENT_SCHEMA_VERSION } from './version';
 import { randomUUID } from 'node:crypto';
+import type { Resultado } from '../shared/auth-contracts';
 
 const APPLICATION_ID = 1095521362;
 const INCOMPATIBLE = 'Base de datos ajena o versión no compatible';
@@ -71,7 +72,30 @@ export function openDatabase(path: string, options: { backupPath?: string } = {}
     const finalIdentity = readIdentity(sqlite);
     if (finalIdentity.applicationId !== APPLICATION_ID || finalIdentity.version !== CURRENT_SCHEMA_VERSION) throw new Error(INCOMPATIBLE_VERSION);
     sqlite.run('PRAGMA journal_mode=WAL'); sqlite.run('PRAGMA synchronous=FULL');
-    return { sqlite, orm, schemaVersion: finalIdentity.version, close: () => sqlite.close(true) };
+    let depth = 0;
+    let failure: { error: unknown } | undefined;
+    const transaction = <T>(fn: () => T, classify: (error: unknown) => string = () => 'ERROR_INTERNO'): Resultado<T> => {
+      const execute = () => {
+        depth++;
+        try {
+          const value = fn();
+          if (depth === 1 && failure) throw failure.error;
+          return value;
+        } catch (error) {
+          failure ??= { error };
+          throw error;
+        } finally { depth--; }
+      };
+      const outer = depth === 0;
+      try {
+        const valor = outer ? orm.transaction(execute, { behavior: 'immediate' }) : execute();
+        return { ok: true, valor };
+      } catch (error) {
+        const codigo = classify(error);
+        return { ok: false, error: { codigo, mensaje: codigo === 'ERROR_INTERNO' ? 'No se pudo completar la operación' : 'Datos inválidos' } };
+      } finally { if (outer) failure = undefined; }
+    };
+    return { sqlite, orm, transaction, schemaVersion: finalIdentity.version, close: () => sqlite.close(true) };
   } catch (error) {
     sqlite.close(true);
     throw error;

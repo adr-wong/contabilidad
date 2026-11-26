@@ -37,6 +37,17 @@ export function sumarCentavos(a: number, b: number): Resultado<number> {
   return operarCentavos(a, b, (izquierda, derecha) => izquierda + derecha);
 }
 
+/** Suma un conjunto de importes sin perder precisión durante la acumulación. */
+export function sumarCentavosMuchos(importes: readonly number[]): Resultado<number> {
+  let total = 0n;
+  for (const importe of importes) {
+    if (!Number.isSafeInteger(importe)) return importeInvalido();
+    total += BigInt(importe);
+    if (total > BigInt(Number.MAX_SAFE_INTEGER) || total < BigInt(Number.MIN_SAFE_INTEGER)) return desbordamiento();
+  }
+  return { ok: true, valor: Number(total) };
+}
+
 export function restarCentavos(a: number, b: number): Resultado<number> {
   return operarCentavos(a, b, (izquierda, derecha) => izquierda - derecha);
 }

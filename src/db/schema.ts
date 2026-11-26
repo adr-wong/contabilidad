@@ -39,3 +39,19 @@ export const catalogoCuentas = sqliteTable('catalogo_cuentas', {
   check('catalogo_forma', sql`${t.naturaleza} IN ('D','A') AND (${t.circulante} IS NULL OR ${t.circulante} IN ('corriente','no_corriente')) AND ${t.contra} IN (0,1)`),
   check('catalogo_clasificacion', sql.raw(`rubro IS NULL OR COALESCE((${patrones}), 0)`)),
 ]);
+
+export const periodos = sqliteTable('periodos', {
+  id: integer('id').primaryKey(), empresaId: integer('empresa_id').notNull(), ejercicio: integer('ejercicio').notNull(),
+  fechaIni: text('fecha_ini').notNull(), fechaFin: text('fecha_fin').notNull(), estado: text('estado').notNull().default('abierto'),
+}, t => [unique('periodo_empresa_id').on(t.empresaId, t.id), foreignKey({ columns: [t.empresaId], foreignColumns: [empresa.id] }), check('periodo_ejercicio', sql`${t.ejercicio} BETWEEN 1900 AND 9999`), check('periodo_fechas', sql`date(${t.fechaIni}) IS NOT NULL AND date(${t.fechaIni})=${t.fechaIni} AND date(${t.fechaFin}) IS NOT NULL AND date(${t.fechaFin})=${t.fechaFin} AND ${t.fechaIni}<=${t.fechaFin} AND CAST(substr(${t.fechaIni},1,4) AS INTEGER)=${t.ejercicio} AND CAST(substr(${t.fechaFin},1,4) AS INTEGER)=${t.ejercicio}`), check('periodo_estado', sql`${t.estado} IN ('abierto','cerrado','referencia')`)]);
+
+export const asientos = sqliteTable('asientos', {
+  id: integer('id').primaryKey(), empresaId: integer('empresa_id').notNull(), periodoId: integer('periodo_id').notNull(), fecha: text('fecha').notNull(),
+  tipo: text('tipo').notNull().default('normal'), estado: text('estado').notNull().default('borrador'), numero: integer('numero'), descripcion: text('descripcion').notNull(),
+  usuarioId: integer('usuario_id').notNull(), revierteId: integer('revierte_id'),
+}, t => [unique('asiento_empresa_id').on(t.empresaId, t.id), foreignKey({ columns: [t.empresaId, t.periodoId], foreignColumns: [periodos.empresaId, periodos.id] }), foreignKey({ columns: [t.empresaId, t.usuarioId], foreignColumns: [usuarios.empresaId, usuarios.id] }), foreignKey({ columns: [t.empresaId, t.revierteId], foreignColumns: [t.empresaId, t.id] }), check('asiento_estado', sql`${t.estado} IN ('borrador','registrado')`), check('asiento_tipo', sql`${t.tipo} IN ('normal','apertura','cierre','reversion')`), check('asiento_numero', sql`(${t.estado}='borrador' AND ${t.numero} IS NULL) OR (${t.estado}='registrado' AND ${t.numero} BETWEEN 1 AND 9007199254740991)`), check('asiento_descripcion', sql`length(trim(${t.descripcion})) BETWEEN 1 AND 500 AND ${t.descripcion}=trim(${t.descripcion})`), check('asiento_fecha', sql`date(${t.fecha}) IS NOT NULL AND date(${t.fecha})=${t.fecha}`)]);
+
+export const lineasAsiento = sqliteTable('lineas_asiento', {
+  id: integer('id').primaryKey(), empresaId: integer('empresa_id').notNull(), asientoId: integer('asiento_id').notNull(), cuentaId: integer('cuenta_id').notNull(),
+  debito: integer('debito').notNull(), credito: integer('credito').notNull(), descripcion: text('descripcion'),
+}, t => [foreignKey({ columns: [t.empresaId, t.asientoId], foreignColumns: [asientos.empresaId, asientos.id] }), foreignKey({ columns: [t.empresaId, t.cuentaId], foreignColumns: [catalogoCuentas.empresaId, catalogoCuentas.id] }), check('linea_id', sql`${t.id} BETWEEN 1 AND 9007199254740991`), check('linea_monto', sql`${t.debito} BETWEEN 0 AND 9007199254740991 AND ${t.credito} BETWEEN 0 AND 9007199254740991 AND ((${t.debito}>0 AND ${t.credito}=0) OR (${t.credito}>0 AND ${t.debito}=0))`), check('linea_descripcion', sql`${t.descripcion} IS NULL OR length(${t.descripcion})<=500`)]);

@@ -118,7 +118,7 @@ test('migra v2 en WAL y conserva autenticación en respaldo y destino', () => {
     writer.run("INSERT INTO usuarios(id,empresa_id,usuario,hash) VALUES(1,1,'admin','secreto')");
     writer.run("INSERT INTO metadata VALUES('wal_v2','preservado')");
     const db = openDatabase(path);
-    expect(db.schemaVersion).toBe(3);
+    expect(db.schemaVersion).toBe(CURRENT_SCHEMA_VERSION);
     expect(db.sqlite.query('SELECT usuario,hash FROM usuarios').get()).toEqual({ usuario:'admin', hash:'secreto' });
     db.close();
     const backup = readdirSync(dir).find(n => n.startsWith('empresa.db.backup-'))!;
@@ -142,8 +142,10 @@ test('si falla respaldo o sufijo inválido v1 permanece intacta', () => {
   const second = journal.entries[1].tag as string;
   writeFileSync(join(folder, `${first}.sql`), readFileSync(join(import.meta.dir, `../drizzle/${first}.sql`)));
   writeFileSync(join(folder, `${second}.sql`), 'CREATE TABLE parcial(id INTEGER) STRICT;\n--> statement-breakpoint\nINVALID SQL;');
-  const third = journal.entries[2].tag as string;
-  writeFileSync(join(folder, `${third}.sql`), readFileSync(join(import.meta.dir, `../drizzle/${third}.sql`)));
+  for (const entry of journal.entries.slice(2)) {
+    const tag = entry.tag as string;
+    writeFileSync(join(folder, `${tag}.sql`), readFileSync(join(import.meta.dir, `../drizzle/${tag}.sql`)));
+  }
   const migrations = readMigrationFiles({ migrationsFolder: folder });
   const sqlite = new Database(path);
   try {

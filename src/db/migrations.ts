@@ -7,6 +7,7 @@ import { readMigrationFiles, type MigrationMeta } from 'drizzle-orm/migrator';
 import migrationSql from '../../drizzle/0000_volatile_boomer.sql' with { type: 'text' };
 import migrationV2 from '../../drizzle/0001_blue_thing.sql' with { type: 'text' };
 import migrationV3 from '../../drizzle/0002_young_sumo.sql' with { type: 'text' };
+import migrationV4 from '../../drizzle/0003_rapid_butterfly.sql' with { type: 'text' };
 import journal from '../../drizzle/meta/_journal.json';
 
 const MIGRATIONS_TABLE = '__drizzle_migrations';
@@ -26,7 +27,8 @@ function readEmbeddedMigrations(): MigrationMeta[] {
     writeFileSync(join(dir, 'meta', '_journal.json'), JSON.stringify(journal));
     writeFileSync(join(dir, '0000_volatile_boomer.sql'), migrationSql);
     writeFileSync(join(dir, '0001_blue_thing.sql'), migrationV2);
-    writeFileSync(join(dir, '0002_young_sumo.sql'), migrationV3);
+  writeFileSync(join(dir, '0002_young_sumo.sql'), migrationV3);
+  writeFileSync(join(dir, '0003_rapid_butterfly.sql'), migrationV4);
     return readMigrationFiles({ migrationsFolder: dir });
   } finally { rmSync(dir, { recursive: true, force: true }); }
 }

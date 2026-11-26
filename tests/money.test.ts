@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'bun:test';
-import { formatearCentavosUSD, multiplicarCentavosPorTasa, restarCentavos, sumarCentavos } from '../src/core/money';
+import { formatearCentavosUSD, multiplicarCentavosPorTasa, restarCentavos, sumarCentavos, sumarCentavosMuchos } from '../src/core/money';
 
 describe('formatearCentavosUSD', () => {
   test('muestra centavos como USD con exactamente dos decimales', () => {
@@ -39,6 +39,18 @@ describe('sumarCentavos', () => {
       ok: false,
       error: { codigo: 'DESBORDAMIENTO', mensaje: 'Importe fuera de rango' },
     });
+  });
+});
+
+describe('sumarCentavosMuchos', () => {
+  test('acumula con precisión entera y rechaza overflow sin pasar por un número impreciso', () => {
+    expect(sumarCentavosMuchos([Number.MAX_SAFE_INTEGER, 1, -1])).toEqual({ ok: false, error: { codigo: 'DESBORDAMIENTO', mensaje: 'Importe fuera de rango' } });
+    expect(sumarCentavosMuchos([Number.MAX_SAFE_INTEGER, -Number.MAX_SAFE_INTEGER, 42])).toEqual({ ok: true, valor: 42 });
+    expect(sumarCentavosMuchos([])).toEqual({ ok: true, valor: 0 });
+  });
+
+  test('rechaza un componente que no sea centavos enteros seguros', () => {
+    expect(sumarCentavosMuchos([10, 1.5, 20])).toEqual({ ok: false, error: { codigo: 'VALIDACION', mensaje: 'Importe inválido' } });
   });
 });
 

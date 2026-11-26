@@ -17,6 +17,10 @@ dl { display: grid; grid-template-columns: repeat(auto-fit, minmax(9rem, 1fr)); 
 .estado { padding: 1rem; background: #f4f7f6; border-radius: .4rem; }
 @media (max-width: 480px) { main { margin: 1rem auto; } button { width: 100%; } }
 main:has(.tabla-scroll), main:has(#titulo-cuenta) { width: min(100% - 2rem, 75rem); }
+.libros { width: 100%; }
+.libros form { margin: 1.25rem 0 2rem; padding: 1rem; border: 1px solid #d9e6e1; border-radius: .6rem; }
+.libros fieldset { display: grid; grid-template-columns: repeat(auto-fit, minmax(12rem, 1fr)); gap: .75rem; margin: 1rem 0; border: 1px solid #d9e6e1; border-radius: .5rem; }
+.libros fieldset .campo { min-width: 0; }
 select { width: 100%; padding: .7rem; border: 1px solid #829a91; border-radius: .4rem; font: inherit; background: white; }
 select:focus-visible { outline: 3px solid #70b7a0; outline-offset: 2px; }
 select[aria-invalid="true"] { border-color: #ac3232; }

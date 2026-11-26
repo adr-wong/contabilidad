@@ -5,6 +5,7 @@ import { AdminForm, EmpresaForm, LoginForm } from './forms';
 import type { Errores } from './validation';
 import { Catalogo } from './Catalogo';
 import { reconciliarBloqueoCatalogo } from './catalogo-helpers';
+import { Libros } from './Libros';
 
 type Pantalla = 'cargando' | 'empresa' | 'admin' | 'login' | 'panel' | 'error';
 type Privado = { sesion: Sesion; empresa: EmpresaOut };
@@ -14,7 +15,7 @@ export function App() {
   const [privado, setPrivado] = useState<Privado | null>(null);
   const [mensaje, setMensaje] = useState(''); const [errores, setErrores] = useState<Errores>({});
   const [pending, setPending] = useState(false);
-  const [seccion, setSeccion] = useState<'inicio' | 'catalogo'>('inicio');
+  const [seccion, setSeccion] = useState<'inicio' | 'catalogo' | 'periodos' | 'diario' | 'mayor' | 'balanza'>('inicio');
   const [escrituraBloqueada, setEscrituraBloqueada] = useState(false);
   const controller = useRef<AbortController | null>(null); const ocupado = useRef(false);
 
@@ -85,6 +86,6 @@ export function App() {
     {pantalla === 'empresa' && <EmpresaForm pending={pending} errores={errores} onSubmit={crearEmpresa} />}
     {pantalla === 'admin' && <AdminForm pending={pending} errores={errores} onSubmit={crearAdmin} />}
     {pantalla === 'login' && <LoginForm pending={pending} errores={errores} onSubmit={entrar} />}
-    {pantalla === 'panel' && privado && <><nav aria-label="Navegación principal" className="acciones"><button onClick={() => setSeccion('inicio')} aria-current={seccion === 'inicio' ? 'page' : undefined}>Inicio</button>{privado.sesion.permisos.includes('catalogo.ver') && <button onClick={() => setSeccion('catalogo')} aria-current={seccion === 'catalogo' ? 'page' : undefined}>Catálogo</button>}<button disabled={pending} onClick={salir}>{pending ? 'Cerrando…' : 'Cerrar sesión'}</button></nav>{seccion === 'catalogo' && privado.sesion.permisos.includes('catalogo.ver') ? <Catalogo puedeEditar={!escrituraBloqueada && privado.sesion.permisos.includes('catalogo.editar')} actividad={actividad} fallo={falloPrivado} /> : <section><h2>{privado.empresa.nombre}</h2><dl><div><dt>Moneda</dt><dd>{privado.empresa.moneda}</dd></div><div><dt>Ejercicio inicial</dt><dd>{privado.empresa.ejercicioInicial}</dd></div><div><dt>Usuario</dt><dd>{privado.sesion.usuario}</dd></div></dl><p className="estado">Sin libro todavía</p></section>}</>}
+    {pantalla === 'panel' && privado && <><nav aria-label="Navegación principal" className="acciones"><button onClick={() => setSeccion('inicio')}>Inicio</button>{privado.sesion.permisos.includes('catalogo.ver') && <button onClick={() => setSeccion('catalogo')}>Catálogo</button>}{privado.sesion.permisos.includes('periodo.ver') && <button onClick={() => setSeccion('periodos')}>Periodos</button>}{privado.sesion.permisos.includes('asiento.ver') && <button onClick={() => setSeccion('diario')}>Diario</button>}{privado.sesion.permisos.includes('reporte.ver') && <><button onClick={() => setSeccion('mayor')}>Mayor</button><button onClick={() => setSeccion('balanza')}>Balanza</button></>}<button disabled={pending} onClick={salir}>{pending ? 'Cerrando…' : 'Cerrar sesión'}</button></nav>{seccion === 'catalogo' && privado.sesion.permisos.includes('catalogo.ver') ? <Catalogo puedeEditar={!escrituraBloqueada && privado.sesion.permisos.includes('catalogo.editar')} actividad={actividad} fallo={falloPrivado} /> : seccion === 'inicio' ? <section><h2>{privado.empresa.nombre}</h2><dl><div><dt>Moneda</dt><dd>{privado.empresa.moneda}</dd></div><div><dt>Ejercicio inicial</dt><dd>{privado.empresa.ejercicioInicial}</dd></div><div><dt>Usuario</dt><dd>{privado.sesion.usuario}</dd></div></dl><p className="estado">Libro contable</p></section> : seccion === 'catalogo' ? null : <Libros seccion={seccion} permisos={privado.sesion.permisos} actividad={actividad} fallo={falloPrivado} />}</>}
   </main>;
 }

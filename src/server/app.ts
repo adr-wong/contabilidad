@@ -3,7 +3,9 @@ import type { AuthService } from '../core/auth';
 import { authRoutes } from './auth-routes';
 import type { CatalogService } from '../core/catalog';
 import { catalogRoutes } from './catalog-routes';
-export type AppContext = { port: number; schemaVersion: number; assets?: Record<string, { body: string; type: string }>; auth?: AuthService; catalog?: CatalogService; developmentOrigin?: string };
+import type { createBooksService } from '../core/books';
+import { bookRoutes } from './book-routes';
+export type AppContext = { port: number; schemaVersion: number; assets?: Record<string, { body: string; type: string }>; auth?: AuthService; catalog?: CatalogService; books?: ReturnType<typeof createBooksService>; developmentOrigin?: string };
 const error = (status: number) => Response.json({ ok: false, error: { codigo: status === 403 ? 'PROHIBIDO' : 'NO_ENCONTRADO', mensaje: status === 403 ? 'Acceso denegado' : 'Recurso no encontrado' } }, { status });
 const internalError = () => Response.json({ ok: false, error: { codigo: 'INTERNO', mensaje: 'Error interno' } }, { status: 500 });
 export function createApp(context: AppContext) {
@@ -15,6 +17,7 @@ export function createApp(context: AppContext) {
     if (url.pathname === '/api/v1/sistema' && request.method === 'GET') return Response.json(sistemaSchema.parse({ ok: true, valor: { version: '0.1.0', schemaVersion: context.schemaVersion, estado: 'listo' } }));
     if (context.auth) { const response = await authRoutes(request, context.auth, ip); if (response) return response; }
     if (context.catalog) { const response = await catalogRoutes(request, context.catalog); if (response) return response; }
+    if (context.books) { const response = await bookRoutes(request, context.books); if (response) return response; }
     if (url.pathname === '/api' || url.pathname.startsWith('/api/')) return error(404);
     if (!['GET', 'HEAD'].includes(request.method)) return error(404);
     const asset = context.assets?.[url.pathname];
@@ -26,7 +29,7 @@ export function createApp(context: AppContext) {
   return async (request: Request, ip = '127.0.0.1'): Promise<Response> => {
     try { return await handle(request, ip); } catch {
       const response = internalError();
-      if (/^\/api\/v1\/(?:arranque(?:\/|$)|sesion$|empresa$|cuentas(?:\/|$))/.test(new URL(request.url).pathname)) response.headers.set('Cache-Control', 'no-store');
+      if (/^\/api\/v1\/(?:arranque(?:\/|$)|sesion$|empresa$|cuentas(?:\/|$)|periodos(?:\/|$)|asientos(?:\/|$)|reportes(?:\/|$))/.test(new URL(request.url).pathname)) response.headers.set('Cache-Control', 'no-store');
       return response;
     }
   };

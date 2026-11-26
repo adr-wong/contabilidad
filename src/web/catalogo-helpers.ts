@@ -1,10 +1,11 @@
 import { CLASIFICACIONES, type CuentaIn, type Rubro, type TipoCuenta } from '../shared/catalog-contracts';
 
-export type Filtros = { texto?: string; tipo?: TipoCuenta | ''; limite: number; offset: number };
+export type Filtros = { texto?: string; tipo?: TipoCuenta | ''; soloImputables?: boolean; limite: number; offset: number };
 export function queryCuentas(filtros: Filtros): string {
   const q = new URLSearchParams();
   if (filtros.texto) q.set('texto', filtros.texto);
   if (filtros.tipo) q.set('tipo', filtros.tipo);
+  if (filtros.soloImputables) q.set('soloImputables', 'true');
   q.set('limite', String(filtros.limite)); q.set('offset', String(filtros.offset));
   return q.toString();
 }

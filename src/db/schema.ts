@@ -60,3 +60,8 @@ export const lineasAsiento = sqliteTable('lineas_asiento', {
   id: integer('id').primaryKey(), empresaId: integer('empresa_id').notNull(), asientoId: integer('asiento_id').notNull(), cuentaId: integer('cuenta_id').notNull(),
   debito: integer('debito').notNull(), credito: integer('credito').notNull(), descripcion: text('descripcion'),
 }, t => [foreignKey({ columns: [t.empresaId, t.asientoId], foreignColumns: [asientos.empresaId, asientos.id] }), foreignKey({ columns: [t.empresaId, t.cuentaId], foreignColumns: [catalogoCuentas.empresaId, catalogoCuentas.id] }), check('linea_id', sql`${t.id} BETWEEN 1 AND 9007199254740991`), check('linea_monto', sql`${t.debito} BETWEEN 0 AND 9007199254740991 AND ${t.credito} BETWEEN 0 AND 9007199254740991 AND ((${t.debito}>0 AND ${t.credito}=0) OR (${t.credito}>0 AND ${t.debito}=0))`), check('linea_descripcion', sql`${t.descripcion} IS NULL OR length(${t.descripcion})<=500`)]);
+
+export const saldosIniciales = sqliteTable('saldos_iniciales', {
+  id: integer('id').primaryKey(), empresaId: integer('empresa_id').notNull(), periodoId: integer('periodo_id').notNull(), cuentaId: integer('cuenta_id').notNull(),
+  debito: integer('debito').notNull().default(0), credito: integer('credito').notNull().default(0),
+}, t => [unique('saldo_inicial_empresa_id').on(t.empresaId,t.id), unique('saldo_inicial_unico').on(t.empresaId,t.periodoId,t.cuentaId), foreignKey({columns:[t.empresaId,t.periodoId],foreignColumns:[periodos.empresaId,periodos.id]}), foreignKey({columns:[t.empresaId,t.cuentaId],foreignColumns:[catalogoCuentas.empresaId,catalogoCuentas.id]}), check('saldo_inicial_monto',sql`${t.debito} BETWEEN 0 AND 9007199254740991 AND ${t.credito} BETWEEN 0 AND 9007199254740991 AND (${t.debito}=0 OR ${t.credito}=0)`)]);

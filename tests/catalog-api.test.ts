@@ -5,15 +5,19 @@ import { join } from 'node:path';
 import { openDatabase } from '../src/db/database';
 import { createSecurityRepository } from '../src/db/security-repository';
 import { createCatalogRepository } from '../src/db/catalog-repository';
+import { createPeriodRepository } from '../src/db/period-repository';
+import { createJournalRepository } from '../src/db/journal-repository';
+import { createLedgerRepository } from '../src/db/ledger-repository';
 import { createAuthService } from '../src/core/auth';
 import { createCatalogService } from '../src/core/catalog';
+import { createBooksService } from '../src/core/books';
 import { createApp } from '../src/server/app';
 
 test('catálogo HTTP autorizado, validado y auditado con revocación inmediata', async () => {
   const dir = mkdtempSync(join(tmpdir(), 'catalog-http-')); const db = openDatabase(join(dir, 'db.sqlite'));
   try {
     const auth = createAuthService(createSecurityRepository(db));
-    const app = createApp({ port: 3210, schemaVersion: db.schemaVersion, auth, catalog: createCatalogService(createCatalogRepository(db), auth) });
+    const app = createApp({ port: 3210, schemaVersion: db.schemaVersion, auth, catalog: createCatalogService(createCatalogRepository(db), auth), books: createBooksService(createPeriodRepository(db), createJournalRepository(db), createLedgerRepository(db), auth) });
     const request = (path: string, method = 'GET', data?: unknown, cookie = '') => app(new Request(`http://127.0.0.1:3210/api/v1${path}`, { method, headers: { origin: 'http://127.0.0.1:3210', 'content-type': 'application/json', cookie }, ...(data === undefined ? {} : { body: JSON.stringify(data) }) }));
     const post = (path: string, data: unknown, cookie = '') => request(path, 'POST', data, cookie);
     expect((await post('/arranque/empresa', { nombre: 'Empresa', moneda: 'USD', ejercicioInicial: 2026 })).status).toBe(201);
@@ -43,6 +47,12 @@ test('catálogo HTTP autorizado, validado y auditado con revocación inmediata',
     const immutable = await request(`/cuentas/${rootId}`, 'PATCH', { naturaleza: 'A' }, cookie); expect(immutable.status).toBe(409); expect((await immutable.json()).error.codigo).toBe('VALIDACION');
     expect((await request(`/cuentas/${childId}`, 'PATCH', { codigo: '1000002' }, cookie)).status).toBe(400);
     expect((await request(`/cuentas/${childId}`, 'PATCH', { padreId: null }, cookie)).status).toBe(400);
+    expect((await post('/periodos', { ejercicio: 2026, fechaIni: '2026-01-01', fechaFin: '2026-12-31' }, cookie)).status).toBe(201);
+    expect((await post('/asientos', { periodoId: 1, fecha: '2026-01-01', descripcion: 'Borrador', lineas: [{ cuentaId: childId, debito: 100, credito: 0 }, { cuentaId: childId, debito: 0, credito: 100 }] }, cookie)).status).toBe(201);
+    const usedChild = await post('/cuentas', { ...leaf, codigo: '1000002', padreId: childId }, cookie);
+    expect(usedChild.status).toBe(409); expect(await usedChild.json()).toEqual({ ok: false, error: { codigo: 'VALIDACION', mensaje: 'Datos inválidos', campo: 'padreId' } });
+    const usedClassification = await request(`/cuentas/${childId}`, 'PATCH', { rubro: 'valores_negociables' }, cookie);
+    expect(usedClassification.status).toBe(409); expect(await usedClassification.json()).toEqual({ ok: false, error: { codigo: 'VALIDACION', mensaje: 'Datos inválidos', campo: 'clasificacion' } });
     expect((await request('/cuentas/99999', 'GET', undefined, cookie)).status).toBe(404);
     expect(db.sqlite.query("SELECT usuario_id FROM bitacora WHERE accion LIKE 'catalogo_%' ORDER BY id").all()).toEqual([{ usuario_id: 1 }, { usuario_id: 1 }, { usuario_id: 1 }]);
     expect(db.sqlite.query('SELECT revision_libro FROM empresa').get()).toEqual({ revision_libro: 3 });

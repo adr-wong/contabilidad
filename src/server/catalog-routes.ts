@@ -5,9 +5,9 @@ import { bodyJson } from './json';
 
 const fail = (codigo = 'VALIDACION'): Resultado<never> => ({ ok: false, error: { codigo, mensaje: 'Datos inválidos' } });
 function respond<T>(result: Resultado<T>, success = 200): Response {
-  const statuses: Record<string, number> = { VALIDACION: 400, CODIGO_INVALIDO: 400, NEGOCIO: 422, INMUTABLE: 409, ORDEN: 422, DUPLICADO: 409, CUENTA_INEXISTENTE: 404, PERMISO: 403, AUTENTICACION: 401, DESBORDAMIENTO: 422, ERROR_INTERNO: 500 };
+  const statuses: Record<string, number> = { VALIDACION: 400, CODIGO_INVALIDO: 400, NEGOCIO: 422, INMUTABLE: 409, CUENTA_USADA: 409, ORDEN: 422, DUPLICADO: 409, CUENTA_INEXISTENTE: 404, PERMISO: 403, AUTENTICACION: 401, DESBORDAMIENTO: 422, ERROR_INTERNO: 500 };
   const status = result.ok ? success : statuses[result.error.codigo] ?? 500;
-  if (!result.ok && (result.error.codigo === 'INMUTABLE' || result.error.codigo === 'NEGOCIO' || result.error.codigo === 'ORDEN')) result = { ...result, error: { ...result.error, codigo: result.error.codigo === 'ORDEN' ? 'CODIGO_INVALIDO' : 'VALIDACION' } };
+  if (!result.ok && (result.error.codigo === 'INMUTABLE' || result.error.codigo === 'CUENTA_USADA' || result.error.codigo === 'NEGOCIO' || result.error.codigo === 'ORDEN')) result = { ...result, error: { ...result.error, codigo: result.error.codigo === 'ORDEN' ? 'CODIGO_INVALIDO' : 'VALIDACION' } };
   return Response.json(result, { status, headers: { 'Cache-Control': 'no-store' } });
 }
 const decimal = (s: string): number | undefined => /^\d+$/.test(s) && Number.isSafeInteger(Number(s)) ? Number(s) : undefined;

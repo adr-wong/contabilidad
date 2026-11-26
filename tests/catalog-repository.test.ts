@@ -81,3 +81,38 @@ test('error de auditoría y desbordamiento revierten actualización y revisión'
     expect(repo.obtener(cuenta.id)?.nombre).toBe('Caja');
   } finally { db.close(); rmSync(dir, { recursive:true, force:true }); }
 });
+
+test('rechaza añadir hijos y reclasificar cuentas con líneas incluso borrador', () => {
+  const dir = mkdtempSync(join(tmpdir(), 'catalogo-usado-'));
+  const db = openDatabase(join(dir, 'db.sqlite'));
+  try {
+    db.sqlite.run("INSERT INTO empresa(id,nombre,moneda,ejercicio_inicial) VALUES(1,'Empresa','USD',2024)");
+    db.sqlite.run("INSERT INTO usuarios(id,empresa_id,usuario,hash) VALUES(1,1,'admin','hash')");
+    db.sqlite.run("INSERT INTO periodos(id,empresa_id,ejercicio,fecha_ini,fecha_fin) VALUES(1,1,2024,'2024-01-01','2024-12-31')");
+    const repo = createCatalogRepository(db);
+    const group = repo.crear({ codigo:'1000000', nombre:'Grupo', tipo:'A', naturaleza:'D', padreId:null, circulante:null, rubro:null, contra:false }, 1);
+    const used = repo.crear({ codigo:'1000001', nombre:'Caja', tipo:'A', naturaleza:'D', padreId:group.id, circulante:'corriente', rubro:'efectivo', contra:false }, 1);
+    db.sqlite.run("INSERT INTO asientos(id,empresa_id,periodo_id,fecha,descripcion,usuario_id) VALUES(1,1,1,'2024-01-01','Borrador',1)");
+    db.sqlite.run('INSERT INTO lineas_asiento(empresa_id,asiento_id,cuenta_id,debito,credito) VALUES(1,1,?,1,0)', [used.id]);
+    expect(() => repo.crear({ codigo:'1000002', nombre:'Hija', tipo:'A', naturaleza:'D', padreId:used.id, circulante:'corriente', rubro:'efectivo', contra:false }, 1)).toThrow('Cuenta con movimientos o saldo inicial no puede tener hijas');
+    expect(() => repo.actualizar(used.id, { rubro:'valores_negociables' }, 1)).toThrow('Clasificación inmutable: cuenta con movimientos o saldo inicial');
+  } finally { db.close(); rmSync(dir, { recursive:true, force:true }); }
+});
+
+test('triggers SQL impiden hijas y reclasificación de cuentas con movimientos', () => {
+  const dir = mkdtempSync(join(tmpdir(), 'catalogo-triggers-'));
+  const db = openDatabase(join(dir, 'db.sqlite'));
+  try {
+    const s = db.sqlite;
+    s.run("INSERT INTO empresa(id,nombre,moneda,ejercicio_inicial) VALUES(1,'Empresa','USD',2024)");
+    s.run("INSERT INTO usuarios(id,empresa_id,usuario,hash) VALUES(1,1,'admin','hash')");
+    s.run("INSERT INTO periodos(id,empresa_id,ejercicio,fecha_ini,fecha_fin) VALUES(1,1,2024,'2024-01-01','2024-12-31')");
+    s.run("INSERT INTO catalogo_cuentas(id,empresa_id,codigo,nombre,tipo,naturaleza,circulante,rubro,contra) VALUES(1,1,'1000001','Caja','A','D','corriente','efectivo',0),(2,1,'3000001','Capital','C','A',NULL,'capital_social',0)");
+    s.run("INSERT INTO asientos(id,empresa_id,periodo_id,fecha,descripcion,usuario_id) VALUES(1,1,1,'2024-01-01','Borrador',1)");
+    s.run('INSERT INTO lineas_asiento(empresa_id,asiento_id,cuenta_id,debito,credito) VALUES(1,1,1,1,0)');
+    expect(() => s.run("INSERT INTO catalogo_cuentas(empresa_id,codigo,nombre,tipo,naturaleza,padre_id,circulante,rubro,contra) VALUES(1,'1000002','Hija','A','D',1,'corriente','efectivo',0)")).toThrow('catalogo_cuenta_usada_hija');
+    expect(() => s.run("UPDATE catalogo_cuentas SET rubro='valores_negociables' WHERE id=1")).toThrow('catalogo_cuenta_usada_clasificacion');
+    expect(s.query('SELECT count(*) AS n FROM catalogo_cuentas').get()).toEqual({ n:2 });
+    expect(s.query("SELECT rubro FROM catalogo_cuentas WHERE id=1").get()).toEqual({ rubro:'efectivo' });
+  } finally { db.close(); rmSync(dir, { recursive:true, force:true }); }
+});

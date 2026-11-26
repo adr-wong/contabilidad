@@ -43,9 +43,9 @@ export function createJournalRepository(db: ReturnType<typeof openDatabase>) {
     });
   };
   const registrar = (id: number, actorId: number): Resultado<number> => inTransaction(() => {
-    const asiento = sqlite.query("SELECT a.*, p.estado AS periodo_estado, p.fecha_ini, p.fecha_fin FROM asientos a JOIN periodos p ON p.empresa_id=a.empresa_id AND p.id=a.periodo_id WHERE a.empresa_id=1 AND a.id=?").get(id) as { estado: string; fecha: string; periodo_estado: string; fecha_ini: string; fecha_fin: string } | null;
+    const asiento = sqlite.query("SELECT a.*, p.estado AS periodo_estado, p.fecha_ini, p.fecha_fin FROM asientos a JOIN periodos p ON p.empresa_id=a.empresa_id AND p.id=a.periodo_id WHERE a.empresa_id=1 AND a.id=?").get(id) as { estado: string; tipo:string; fecha: string; periodo_estado: string; fecha_ini: string; fecha_fin: string } | null;
     if (!asiento) throw new Error('ASIENTO_INEXISTENTE');
-    if (asiento.estado !== 'borrador') throw new Error('ASIENTO_INMUTABLE');
+    if (asiento.estado !== 'borrador' || asiento.tipo !== 'normal') throw new Error('ASIENTO_INMUTABLE');
     if (asiento.periodo_estado !== 'abierto') throw new Error('PERIODO_CERRADO');
     if (!fecha.safeParse(asiento.fecha).success || asiento.fecha < asiento.fecha_ini || asiento.fecha > asiento.fecha_fin) throw new Error('FECHA_INVALIDA');
     const lineas = sqlite.query('SELECT debito, credito FROM lineas_asiento WHERE empresa_id=1 AND asiento_id=?').all(id) as { debito: number; credito: number }[];

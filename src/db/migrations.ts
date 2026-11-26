@@ -12,6 +12,8 @@ import migrationV5 from '../../drizzle/0004_brave_account.sql' with { type: 'tex
 import migrationV6 from '../../drizzle/0005_altamira_mapping.sql' with { type: 'text' };
 import migrationV7 from '../../drizzle/0006_opening_balances.sql' with { type: 'text' };
 import migrationV8 from '../../drizzle/0007_reversals_reference.sql' with { type: 'text' };
+import migrationV9 from '../../drizzle/0008_period_closure.sql' with { type: 'text' };
+import migrationV10 from '../../drizzle/0009_atomic_closure_reversal.sql' with { type: 'text' };
 import journal from '../../drizzle/meta/_journal.json';
 
 const MIGRATIONS_TABLE = '__drizzle_migrations';
@@ -37,6 +39,8 @@ function readEmbeddedMigrations(): MigrationMeta[] {
     writeFileSync(join(dir, '0005_altamira_mapping.sql'), migrationV6);
     writeFileSync(join(dir, '0006_opening_balances.sql'), migrationV7);
     writeFileSync(join(dir, '0007_reversals_reference.sql'), migrationV8);
+    writeFileSync(join(dir, '0008_period_closure.sql'), migrationV9);
+    writeFileSync(join(dir, '0009_atomic_closure_reversal.sql'), migrationV10);
     return readMigrationFiles({ migrationsFolder: dir });
   } finally { rmSync(dir, { recursive: true, force: true }); }
 }

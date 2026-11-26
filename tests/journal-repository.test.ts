@@ -169,15 +169,16 @@ test('reversión por defecto usa fecha original y rollback de bitácora conserva
   } finally {db.close();rmSync(dir,{recursive:true,force:true});}
 });
 
-test('04-G reversión normal rechazada si el periodo está cerrado',()=>{
+test('SQL impide cerrar un periodo sin apuntar a un cierre registrado',()=>{
   const {dir,db,repo}=setup();
   try {
     const made=repo.crearBorrador({periodoId:1,fecha:'2026-02-01',descripcion:'Aporte',lineas:[{cuentaId:1,debito:10,credito:0},{cuentaId:2,debito:0,credito:10}]},1);
     const original=made.ok?made.valor:0;
     repo.registrar(original,1);
-    db.sqlite.run("UPDATE periodos SET estado='cerrado' WHERE id=1");
-    expect(repo.asientoRevertir(original,{motivo:'No permitido'},1)).toMatchObject({ok:false,error:{codigo:'PERIODO_CERRADO'}});
-    expect(db.sqlite.query("SELECT count(*) AS n FROM asientos WHERE tipo='reversion'").get()).toEqual({n:0});
+    expect(()=>db.sqlite.run("UPDATE periodos SET estado='cerrado' WHERE id=1")).toThrow(/periodo_sin_cierre/);
+    expect(db.sqlite.query('SELECT estado FROM periodos WHERE id=1').get()).toEqual({estado:'abierto'});
+    expect(repo.asientoRevertir(original,{motivo:'Permitido mientras abierto'},1).ok).toBe(true);
+    expect(db.sqlite.query("SELECT count(*) AS n FROM asientos WHERE tipo='reversion'").get()).toEqual({n:1});
   } finally {db.close();rmSync(dir,{recursive:true,force:true});}
 });
 

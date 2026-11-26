@@ -47,7 +47,7 @@ export const altamiraMapeo = sqliteTable('altamira_mapeo', {
 
 export const periodos = sqliteTable('periodos', {
   id: integer('id').primaryKey(), empresaId: integer('empresa_id').notNull(), ejercicio: integer('ejercicio').notNull(),
-  fechaIni: text('fecha_ini').notNull(), fechaFin: text('fecha_fin').notNull(), estado: text('estado').notNull().default('abierto'),
+  fechaIni: text('fecha_ini').notNull(), fechaFin: text('fecha_fin').notNull(), estado: text('estado').notNull().default('abierto'), cierreActivoId: integer('cierre_activo_id'),
 }, t => [unique('periodo_empresa_id').on(t.empresaId, t.id), foreignKey({ columns: [t.empresaId], foreignColumns: [empresa.id] }), check('periodo_ejercicio', sql`${t.ejercicio} BETWEEN 1900 AND 9999`), check('periodo_fechas', sql`date(${t.fechaIni}) IS NOT NULL AND date(${t.fechaIni})=${t.fechaIni} AND date(${t.fechaFin}) IS NOT NULL AND date(${t.fechaFin})=${t.fechaFin} AND ${t.fechaIni}<=${t.fechaFin} AND CAST(substr(${t.fechaIni},1,4) AS INTEGER)=${t.ejercicio} AND CAST(substr(${t.fechaFin},1,4) AS INTEGER)=${t.ejercicio}`), check('periodo_estado', sql`${t.estado} IN ('abierto','cerrado','referencia')`)]);
 
 export const asientos = sqliteTable('asientos', {

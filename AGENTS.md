@@ -81,10 +81,10 @@ El **Agente Principal** actúa como arquitecto, coordinador y revisor final. Tod
   - [x] Inicializar proyecto Bun, instalar dependencias (`react`, `react-dom`, `recharts`, `drizzle-orm`, `zod`, `vite`, `@vitejs/plugin-react`, `drizzle-kit`, `typescript`, `@types/*`).
   - [x] Crear estructura de carpetas (`src/db`, `src/domain`, `src/api`, `src/web`, `tests`) y configurar `tsconfig.json` con `"strict": true`.
 
-- [ ] **Fase 1 — Base de datos, esquema y seeds** (`GPT 6 Luna` + `Gemini 4 Argon`)
-  - [ ] Definir esquema Drizzle (`empresas`, `cuentas`, `productos`, `parametros`, `industria`, `linea_base`) y generar migraciones SQL.
-  - [ ] Implementar *seed* de **Altamira** (`anexo-B`) y del **Caso Genérico** (`anexo-E`).
-  - [ ] Validar inicialización automática de SQLite y migraciones desde Bun.
+- [x] **Fase 1 — Base de datos, esquema y seeds** (`GPT 6 Luna` + `Gemini 4 Argon`)
+  - [x] Definir esquema Drizzle (`empresas`, `cuentas`, `productos`, `parametros`, `industria`, `linea_base`) y generar migraciones SQL.
+  - [x] Implementar *seed* de **Altamira** (`anexo-B`) y del **Caso Genérico** (`anexo-E`).
+  - [x] Validar inicialización automática de SQLite y migraciones desde Bun.
 
 - [ ] **Fase 2 — Motor de cálculo financiero** (`DeepSeek V4`)
   - [ ] Implementar validaciones `VA-1` a `VA-9` y detección no bloqueante de descuadre.
@@ -97,6 +97,7 @@ El **Agente Principal** actúa como arquitecto, coordinador y revisor final. Tod
 - [ ] **Fase 3 — Validación contra Oráculos (`bun:test`)** (`Gemini 4 Argon` + `DeepSeek V4`)
   - [ ] Crear pruebas unitarias verificando **0 diferencias** contra `anexo-A-valores-referencia.md` (Altamira 2024 y 2025).
   - [ ] Crear pruebas unitarias verificando **0 diferencias** contra `anexo-E-caso-prueba-generico.md` (empresa genérica).
+  - _Estado:_ los **datos de entrada** ya se verifican sin diferencias contra `anexo-B` y `anexo-E` §E.1 (`tests/seed-fixtures.test.ts`; 20 pruebas en verde). Las **cifras calculadas** de `anexo-A` §A.1–A.6 y `anexo-E` §E.2–E.4 siguen pendientes: dependen del motor de cálculo de la Fase 2, que aún no existe.
 
 - [ ] **Fase 4 — API Backend (`Bun.serve` + Zod)** (`GPT 6 Luna` + `Pro DeepSeek V4.1 Flash 1017`)
   - [ ] Exponer endpoints REST validados con Zod para lectura/edición en vivo de cuentas, parámetros, productos, industria, carga de empresas y línea base.

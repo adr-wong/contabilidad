@@ -18,13 +18,13 @@ El **Agente Principal** actúa como arquitecto, coordinador y revisor final. Tod
 
 | Modelo | Rol | Criterio |
 | :--- | :--- | :--- |
+| **MiniMax M3.1 Flash** | Coding / formato / exportación / testing | Ultra rápido para tareas de mis preferidos |
 | **Qwen4 Max** | Debug / revisión crítica | Máximo razonamiento (solo casos difíciles o discrepancias con oráculos) |
 | **DeepSeek V4 Pro** | Motor financiero / SQL / testing crítico | Alto razonamiento y precisión contable |
-| **GPT 6 Luna** | Módulos / API / UI / Recharts | Razonamiento sólido para arquitectura y vistas |
-| **Gemini 4 Argon** | Lectura de specs / análisis / testing | Contexto amplio y lectura ágil |
-| **DeepSeek V4.1 Flash 1017** | Coding / testing / | Rápido y ágil para desarrollo diario |
-| **MiniMax M3.1 Flash** | Coding / formato / | Ultra rápido para tareas puntuales |
-
+| **GPT 6 Luna** *(OpenAI(PREFERIBLE) o OpenCode Go)* | Módulos / API / UI / Recharts | Razonamiento sólido para arquitectura y vistas |
+| **DeepSeek V4.1 Flash 1017** | Coding / testing / lectura de specs | Rápido y ágil para desarrollo diario y extracción de reglas |
+| **GPT 6.1 Sol Low** | Coding / módulos estándar / testing | Equilibrado y ligero para lógica acotada y pruebas |
+| **GPT 6.1 Terra Low** | Coding operativo / UI / integración | Ligero y rápido para componentes y vistas |
 ---
 
 ## 3. Reglas Innegociables del Dominio

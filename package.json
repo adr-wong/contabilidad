@@ -1,0 +1,36 @@
+{
+  "name": "analisis-financiero-p3",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Aplicativo generico de analisis financiero (React + Vite + Recharts / Bun + Drizzle ORM + SQLite).",
+  "engines": {
+    "bun": ">=1.1.0"
+  },
+  "scripts": {
+    "dev": "bun --hot src/index.ts",
+    "start": "bun src/index.ts",
+    "typecheck": "tsc --noEmit",
+    "test": "bun test",
+    "build:web": "vite build",
+    "build": "bun run build:web && bun build --compile src/index.ts --outfile dist/analisis-financiero",
+    "db:generate": "drizzle-kit generate",
+    "db:migrate": "bun run src/db/migrate.ts"
+  },
+  "dependencies": {
+    "drizzle-orm": "^0.45.4",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "recharts": "^3.11.1",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@types/bun": "^1.4.5",
+    "@types/react": "^19.3.3",
+    "@types/react-dom": "^19.3.0",
+    "@vitejs/plugin-react": "^6.3.0",
+    "drizzle-kit": "^0.31.11",
+    "typescript": "^7.0.2",
+    "vite": "^8.4.0"
+  }
+}

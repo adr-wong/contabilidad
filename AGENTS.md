@@ -1,87 +1,118 @@
 # Guía Central de Desarrollo — Aplicativo de Análisis Financiero (Parcial N.º 3)
 
-Este documento es el punto de entrada obligatorio para el agente orquestador y los subagentes. Coordina la implementación técnica (`stack.md`), el diseño de interfaz (`prompt_diseno_aplicativo_P3.md`), los requisitos del caso (`General_P3_V2.md`) y las especificaciones funcionales (`specsGuide.md` y archivos `00` a `anexo-E`).
+Este documento (`AGENTS.md`) es el punto de entrada obligatorio para el agente orquestador y todos los subagentes. Coordina la arquitectura técnica (`stack.md`), el diseño visual (`prompt_diseno_aplicativo_P3.md`), los requisitos del caso (`General_P3_V2.md`) y las especificaciones v3 (`specsGuide.md` y archivos `00` a `anexo-E`).
 
 ---
 
-## 1. Misión y Reglas Innegociables del Dominio
+## 1. Reglas Operativas Estrictas (Orquestación, Ahorro y Limpieza)
 
-1. **Aplicativo 100 % genérico:** Ninguna fórmula, etiqueta o componente puede depender de nombres fijos como *"Altamira"*, *"garrafones"*, *"cubetas"* o años quemados (`2024`/`2025`). El sistema opera por **catálogo de rubros** (`01-captura-y-mapeo.md`) y soporta $N$ cuentas y $N$ productos.
-2. **Cero valores digitados a mano:** Todos los estados financieros, razones, variaciones y tarjetas se calculan dinámicamente desde la base de datos. Al modificar una cuenta en vivo, todo debe recalcularse de inmediato.
-3. **Alertas no bloqueantes:** Si $\text{Activos} \neq \text{Pasivos} + \text{Capital}$ (o hay descuadre en balanza), se muestra un banner rojo persistente con la diferencia en US\$, **pero todas las pantallas y gráficos siguen operando y mostrando resultados**.
-4. **Autocontenido / Sin internet:** El entregable final (`bun build --compile`) debe funcionar offline en proyector (1366×768 y 1920×1080), sin depender de CDN, Google Fonts ni servicios externos.
-5. **Fuera de alcance:** No construir login, roles, libro diario, mayor, cuentas T, cierres contables complejos, VAN/TIR ni pantallas de predicción.
+1. **Prohibido crear archivos `.md` nuevos sin solicitud explícita:** No generes resúmenes, reportes de avance, changelogs ni documentación extra en Markdown. El único archivo de seguimiento que se actualiza durante el desarrollo es la **Sección 6 (Estado de Fases)** de este mismo `AGENTS.md`.
+2. **Subagentes con tareas cortas y atómicas:** Divide el trabajo en encargos pequeños y bien delimitados (ej. *"implementar esquema Drizzle y migración"*, *"codificar cálculo de razones 1–13"*, *"crear pantalla 5.2 Estado de Resultados"*). Evita prompts gigantes que desperdicien contexto.
+3. **Respeto estricto a las especificaciones:** No inventes fórmulas ni nombres de rubros. Lee únicamente los archivos de `specs/` necesarios para la tarea actual.
+4. **Cero código atado a Altamira:** Todo debe funcionar por catálogo de rubros (`01-captura-y-mapeo.md`) con $N$ cuentas y $N$ productos.
 
 ---
 
-## 2. Mapa de Documentación (Fuente de Verdad)
+## 2. Modelos y Criterio de Uso
+El **Agente Principal** actúa como arquitecto, coordinador y revisor final. Toda ejecución operativa se delega exclusivamente a estos modelos según el tipo de tarea:
 
-Consulta cada archivo según el área en la que estés trabajando; no dupliques reglas ni inventes fórmulas:
+| Modelo | Rol | Criterio |
+| :--- | :--- | :--- |
+| **Qwen4 Max** | Debug / revisión crítica | Máximo razonamiento (solo casos difíciles o discrepancias con oráculos) |
+| **DeepSeek V4 Pro** | Motor financiero / SQL / testing crítico | Alto razonamiento y precisión contable |
+| **GPT 6 Luna** | Módulos / API / UI / Recharts | Razonamiento sólido para arquitectura y vistas |
+| **Gemini 4 Argon** | Lectura de specs / análisis / testing | Contexto amplio y lectura ágil |
+| **DeepSeek V4.1 Flash 1017** | Coding / testing / | Rápido y ágil para desarrollo diario |
+| **MiniMax M3.1 Flash** | Coding / formato / | Ultra rápido para tareas puntuales |
 
-| Archivo | Propósito y cuándo consultarlo |
+---
+
+## 3. Reglas Innegociables del Dominio
+
+1. **Aplicativo 100 % genérico:** Ningún texto fijo, etiqueta ni fórmula menciona *"Altamira"*, *"resina"*, *"garrafones"*, *"cubetas"* o años quemados (`2024`/`2025`).
+2. **Cero valores digitados a mano:** Todos los estados, razones, variaciones y tarjetas se calculan desde la base de datos en tiempo real.
+3. **Alertas no bloqueantes:** Si $\text{Activos} \neq \text{Pasivos} + \text{Capital}$ o hay descuadre, mostrar banner rojo persistente con la diferencia en US\$, **pero mantener visibles y calculadas todas las pantallas y gráficos**.
+4. **Autocontenido / Sin internet:** Funciona offline en proyector (1366×768 y 1920×1080), sin CDN, Google Fonts ni iconos externos.
+5. **Fuera de alcance:** Sin login, roles, diario, mayor, cuentas T, cierres complejos, VAN/TIR ni pantalla de predicción.
+
+---
+
+## 4. Mapa de Documentación (Fuente de Verdad)
+
+| Archivo | Contenido |
 | :--- | :--- |
-| `stack.md` | **Stack obligatorio y reglas de ejecución/ahorro.** Leer antes de crear carpetas, instalar paquetes o lanzar subagentes. |
-| `General_P3_V2.md` | **Enunciado oficial del caso.** Contiene los datos de entrada de *Industrias Plásticas Altamira, S.A.* (50 cuentas, estados 2024, promedios de industria y preguntas de análisis). |
-| `prompt_diseno_aplicativo_P3.md` | **Diseño visual, UI/UX y estados.** Define tipografía para proyector, semáforos, navegación, las 10 pantallas (menú + 7 módulos + validación $t-1$ + antes/después) y los 5 estados visuales. |
-| `specsGuide.md` | **Índice maestro de especificaciones v3** y criterios de "Definición de terminado". |
-| `00-alcance-y-principios.md` | Límites del sistema, supuestos base y principios de arquitectura. |
-| `01-captura-y-mapeo.md` | Modelo de datos genérico, catálogo fijo de rubros, validaciones `VA-1` a `VA-9` y carga de juegos de datos. |
-| `02-estados-financieros.md` | Reglas exactas de Estado de Resultados, Balance General, Flujo de Efectivo (indirecto) y Flujo de Efectivo Libre (FEL). |
-| `03-razones-y-dupont.md` | Fórmulas de las 13 razones financieras, lógica de semáforo, sistema Du Pont y textos dinámicos de interpretación. |
-| `04-horizontal-vertical.md` | Cálculos de análisis horizontal, vertical y especificaciones de los gráficos (implementados con **Recharts** o SVG propio según `stack.md`). |
-| `05-indicadores-complementarios.md` | Fórmulas y desgloses de los incisos **a** al **g** del módulo 7. |
-| `06-menu-y-cambios-en-vivo.md` | Comportamiento del menú principal, línea base (*Antes vs. Después*) y flujo de sustentación en vivo. |
-| `07-entregables-y-plan.md` | Plan de entrega, pruebas de aceptación y documentación final (manual $\le 3$ págs. e informe $\le 6$ págs.). |
-| `anexo-A-valores-referencia.md` | **Oráculo de pruebas #1:** Cifras exactas esperadas para Altamira 2024 y 2025. |
-| `anexo-B-mapeo-cuentas.md` | **Seed inicial:** Las 50 cuentas de Altamira mapeadas a su rubro con saldos 2025, 2024 y 2023. |
-| `anexo-C-preguntas-informe.md` | Mapeo de preguntas del caso $\rightarrow$ evidencia del aplicativo para el informe ejecutivo. |
-| `anexo-D-supuestos-y-dudas.md` | Supuestos contables/financieros aplicados (`S1`–`S14`). |
-| `anexo-E-caso-prueba-generico.md` | **Oráculo de pruebas #2:** Empresa ficticia (27 cuentas, ISR 30%, 3 productos) para validar que nada esté atado a Altamira. |
+| `stack.md` | Stack obligatorio: TypeScript (`tsc --strict`), React, Vite, Recharts, Bun (`Bun.serve`), SQLite (`bun:sqlite`), Drizzle ORM/Kit, Zod, `bun:test`, `bun build --compile`. |
+| `General_P3_V2.md` | Enunciado oficial, datos de Altamira (50 cuentas, estados 2024, promedios industria) y preguntas de análisis. |
+| `prompt_diseno_aplicativo_P3.md` | Diseño UI/UX, semáforos, las 10 pantallas (menú + 7 módulos + validación $t-1$ + antes/después) y los 5 estados visuales. |
+| `specsGuide.md` | Índice de especificaciones v3 y definición de terminado. |
+| `00-alcance-y-principios.md` | Alcance, límites y principios de arquitectura. |
+| `01-captura-y-mapeo.md` | Entradas genéricas, catálogo fijo de rubros y validaciones `VA-1`–`VA-9`. |
+| `02-estados-financieros.md` | Estado de resultados, balance general, flujo indirecto y flujo de efectivo libre. |
+| `03-razones-y-dupont.md` | 13 razones, semáforos, Du Pont y comentarios dinámicos. |
+| `04-horizontal-vertical.md` | Análisis horizontal, vertical y gráficos (Recharts / SVG). |
+| `05-indicadores-complementarios.md` | Fórmulas y desgloses de los incisos **a** al **g**. |
+| `06-menu-y-cambios-en-vivo.md` | Menú principal, línea base (*Antes vs. Después*) y sustentación en vivo. |
+| `07-entregables-y-plan.md` | Plan de entrega y criterios de aceptación. |
+| `anexo-A-valores-referencia.md` | Cifras esperadas exactas de Altamira 2024 y 2025. |
+| `anexo-B-mapeo-cuentas.md` | Las 50 cuentas de Altamira con rubro y saldos 2025/2024/2023. |
+| `anexo-C-preguntas-informe.md` | Preguntas del caso mapeadas a resultados del aplicativo. |
+| `anexo-D-supuestos-y-dudas.md` | Supuestos contables/financieros (`S1`–`S14`). |
+| `anexo-E-caso-prueba-generico.md` | Empresa ficticia (27 cuentas, ISR 30%, 3 productos) para probar genericidad. |
 
 ---
 
-## 3. Arquitectura Técnica (`stack.md`)
+## 5. Arquitectura Técnica Resumen
 
-* **Runtime y Servidor:** Bun + `Bun.serve` (sirve la API REST/JSON y los archivos estáticos compilados de Vite).
-* **Frontend:** React + TypeScript (`tsc --strict`) + Vite + **Recharts** para visualización de datos.
+* **Backend y Runtime:** Bun + `Bun.serve` (sirve API REST/JSON y frontend compilado).
 * **Base de datos:** SQLite vía `bun:sqlite`.
-* **ORM vs. SQL directo:**
-  * **Drizzle ORM + Drizzle Kit:** Esquema de tablas, migraciones SQL, CRUD de empresas, cuentas, productos, parámetros y líneas base.
-  * **SQL explícito parametrizado / TypeScript puro:** Motor de cálculo financiero, agregaciones por rubro, validaciones `VA-1`–`VA-9` y comparativas históricas.
-* **Validación:** Zod en entradas de API y carga de casos de prueba.
-* **Pruebas:** `bun:test` enfocado exclusivamente en validar motores de cálculo contra `anexo-A` y `anexo-E` y endpoints críticos (sin E2E ni suites pesadas).
-* **Empaquetado:** `bun build --compile` (verificar desde fases tempranas que las migraciones SQL y el frontend compilado queden embebidos o accesibles desde el binario).
+* **Datos y Migraciones:** Drizzle ORM + Drizzle Kit para esquema, migraciones SQL y CRUD; SQL explícito parametrizado y funciones puras TS para cálculos contables y reportes.
+* **Frontend:** React + Vite + TypeScript (`tsc --strict`) + Recharts.
+* **Validación:** Zod en contratos de API e importación de datos.
+* **Pruebas:** `bun:test` únicamente para validar motor financiero contra `anexo-A` y `anexo-E` y endpoints esenciales.
 
 ---
 
-## 4. Estrategia de Orquestación y Subagentes
+## 6. Estado de Fases (Actualizar aquí al completar cada hito)
 
-El **Agente Principal** actúa exclusivamente como arquitecto, coordinador y revisor de calidad. Toda ejecución operativa se delega siguiendo estas reglas de ahorro de consumo:
+> **Instrucción para el agente:** Marca con `[x]` cada tarea/fase al terminarla y verificarla. No crees otros `.md` para reportar avances.
 
-* **Modelos permitidos para subagentes:** Únicamente **GPT Terra**, **GPT Luna**, o los modelos gratuitos de OpenCode (**MiMo** y **DeepSeek**).
-* **División del trabajo:**
-  1. **Subagente de Exploración / Specs:** Lee los archivos `00`–`07` y `anexo-A`–`E` bajo demanda para extraer fórmulas y estructuras exactas sin saturar el contexto principal.
-  2. **Subagente de Backend y Datos:** Implementa esquema Drizzle, migraciones, *seed* de Altamira (`anexo-B`) y caso genérico (`anexo-E`), y endpoints en `Bun.serve`.
-  3. **Subagente de Motor Financiero:** Implementa las funciones puras y consultas SQL de cálculos (Módulos 1–7, validaciones y comparador Antes/Después) + tests unitarios en `bun:test` contra `anexo-A` y `anexo-E`.
-  4. **Subagente de Frontend / UI:** Implementa las 10 pantallas y estados visuales definidos en `prompt_diseno_aplicativo_P3.md` usando React, TypeScript estricto y Recharts.
+- [x] **Fase 0 — Inicialización y estructura base** (`MiniMax M3.1 Flash` / `Pro DeepSeek V4.1 Flash 1017`)
+  - [x] Verificar estado de Git y estructura actual del repositorio.
+  - [x] Inicializar proyecto Bun, instalar dependencias (`react`, `react-dom`, `recharts`, `drizzle-orm`, `zod`, `vite`, `@vitejs/plugin-react`, `drizzle-kit`, `typescript`, `@types/*`).
+  - [x] Crear estructura de carpetas (`src/db`, `src/domain`, `src/api`, `src/web`, `tests`) y configurar `tsconfig.json` con `"strict": true`.
 
----
+- [ ] **Fase 1 — Base de datos, esquema y seeds** (`GPT 6 Luna` + `Gemini 4 Argon`)
+  - [ ] Definir esquema Drizzle (`empresas`, `cuentas`, `productos`, `parametros`, `industria`, `linea_base`) y generar migraciones SQL.
+  - [ ] Implementar *seed* de **Altamira** (`anexo-B`) y del **Caso Genérico** (`anexo-E`).
+  - [ ] Validar inicialización automática de SQLite y migraciones desde Bun.
 
-## 5. Orden de Ejecución Recomendado (Hitos)
+- [ ] **Fase 2 — Motor de cálculo financiero** (`DeepSeek V4`)
+  - [ ] Implementar validaciones `VA-1` a `VA-9` y detección no bloqueante de descuadre.
+  - [ ] Implementar cálculos de Módulo 2 (Estado de Resultados) y Módulo 3 (Balance Comparativo + conciliación utilidades retenidas).
+  - [ ] Implementar cálculos de Módulo 4 (Flujo de Efectivo Indirecto + conciliación caja + FEL).
+  - [ ] Implementar Módulo 5 (13 razones, semáforo, Du Pont y comentarios dinámicos).
+  - [ ] Implementar Módulo 6 (Análisis Horizontal y Vertical) y Módulo 7 (Indicadores complementarios `a`–`g`).
+  - [ ] Implementar comparador *Antes vs. Después* (línea base).
 
-1. **Hito 0 — Inicialización y estructura:** Verificar estado de Git, crear estructura de carpetas (`src/db`, `src/domain`, `src/api`, `src/web`, `tests`), instalar dependencias con `bun add` y configurar `tsconfig.json` en modo `strict`.
-2. **Hito 1 — Base de datos y Seeds:** Definir esquema en Drizzle (`empresas`, `cuentas`, `productos`, `parametros`, `industria`, `linea_base`), generar migraciones e insertar datos iniciales de **Altamira** (`anexo-B`) y **Caso Genérico** (`anexo-E`).
-3. **Hito 2 — Motor de cálculo y Validación contra Oráculos:** Implementar cálculos de estados financieros, 13 razones, Du Pont, análisis horizontal/vertical e indicadores a–g. Ejecutar `bun test` verificando **0 diferencias** frente a `anexo-A` y `anexo-E`.
-4. **Hito 3 — Interfaz completa y modo proyector:** Construir las 10 pantallas de `prompt_diseno_aplicativo_P3.md`, barra superior fija, banner de descuadre no bloqueante, gráficos con Recharts y vista *Antes vs. Después*.
-5. **Hito 4 — Exportación y Compilación Final:** Implementar exportación de reportes (`HTML`, `CSV`, `TXT`, `SVG`) y validar el ejecutable autocontenido con `bun build --compile`.
+- [ ] **Fase 3 — Validación contra Oráculos (`bun:test`)** (`Gemini 4 Argon` + `DeepSeek V4`)
+  - [ ] Crear pruebas unitarias verificando **0 diferencias** contra `anexo-A-valores-referencia.md` (Altamira 2024 y 2025).
+  - [ ] Crear pruebas unitarias verificando **0 diferencias** contra `anexo-E-caso-prueba-generico.md` (empresa genérica).
 
----
+- [ ] **Fase 4 — API Backend (`Bun.serve` + Zod)** (`GPT 6 Luna` + `Pro DeepSeek V4.1 Flash 1017`)
+  - [ ] Exponer endpoints REST validados con Zod para lectura/edición en vivo de cuentas, parámetros, productos, industria, carga de empresas y línea base.
+  - [ ] Implementar endpoints/utilidades de exportación (`HTML`, `CSV`, `TXT`, `SVG`).
 
-## 6. Criterios de Aceptación (Checklist antes de cerrar)
+- [ ] **Fase 5 — Frontend React + Recharts (10 Pantallas)** (`GPT 6 Luna` + `Pro DeepSeek V4.1 Flash 1017`)
+  - [ ] Barra superior fija, navegación y banner de descuadre rojo no bloqueante.
+  - [ ] Pantalla 5.0 Menú principal + tarjetas KPI + acciones de datos.
+  - [ ] Pantalla 5.1 Captura de datos y panel `VA-1`–`VA-9`.
+  - [ ] Pantallas 5.2 Estado de Resultados, 5.3 Balance General y 5.4 Flujo de Efectivo.
+  - [ ] Pantalla 5.5 Razones financieras, semáforo y diagrama visual Du Pont.
+  - [ ] Pantalla 5.6 Análisis Horizontal/Vertical y gráficos con Recharts.
+  - [ ] Pantalla 5.7 Indicadores complementarios (`a`–`g`, incluyendo puente/waterfall y barras Du Pont).
+  - [ ] Pantallas 5.8 Prueba de validación $t-1$ y 5.9 Antes vs. Después (en vivo).
 
-- [ ] `tsc --strict` pasa sin errores en frontend y backend.
-- [ ] `bun test` confirma coincidencia exacta (0 diferencias) con `anexo-A-valores-referencia.md` (Altamira 2024 y 2025).
-- [ ] `bun test` confirma coincidencia exacta (0 diferencias) con `anexo-E-caso-prueba-generico.md` (empresa genérica de 27 cuentas).
-- [ ] Cambiar una cuenta en vivo actualiza instantáneamente todos los módulos y marca los cambios en *Antes vs. Después*.
-- [ ] Provocar un descuadre muestra el banner rojo sin ocultar cálculos ni gráficos.
-- [ ] El binario generado por `bun build --compile` arranca, sirve la interfaz y opera con SQLite de forma autónoma.
+- [ ] **Fase 6 — Integración, `tsc --strict` y Compilación Final** (`MiniMax M3.1 Flash` + `GPT 6 Luna`)
+  - [ ] Verificar `tsc --strict` sin errores y ejecución completa de `bun test`.
+  - [ ] Validar empaquetado final con `bun build --compile` (frontend embebido + SQLite persistente + funcionamiento offline).
+  - [ ] Commit final en Git y push a GitHub.

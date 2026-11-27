@@ -94,10 +94,12 @@ El **Agente Principal** actúa como arquitecto, coordinador y revisor final. Tod
   - [x] Implementar y corregir Módulo 6 (Análisis Horizontal y Vertical) y Módulo 7 (Indicadores complementarios `a`–`g`).
   - [x] Implementar comparador *Antes vs. Después* (línea base) y persistencia.
 
-- [ ] **Fase 3 — Validación contra Oráculos (`bun:test`)** (`Gemini 4 Argon` + `DeepSeek V4`)
-  - [ ] Crear pruebas unitarias verificando **0 diferencias** contra `anexo-A-valores-referencia.md` (Altamira 2024 y 2025).
-  - [ ] Crear pruebas unitarias verificando **0 diferencias** contra `anexo-E-caso-prueba-generico.md` (empresa genérica).
-  - _Estado:_ el motor de cálculo ya está implementado; queda pendiente la verificación exhaustiva de cifras calculadas contra `anexo-A` §A.1–A.6 y `anexo-E` §E.2–E.4. Esta fase sigue pendiente.
+- [x] **Fase 3 — Validación contra Oráculos (`bun:test`)** (`Gemini 4 Argon` + `DeepSeek V4`)
+  - [x] Crear pruebas unitarias verificando **0 diferencias** contra `anexo-A-valores-referencia.md` (Altamira 2024 y 2025).
+  - [x] Crear pruebas unitarias verificando **0 diferencias** contra `anexo-E-caso-prueba-generico.md` (empresa genérica).
+  - _Estado:_ completada con cobertura `anexo-A` §A.1–A.6 y `anexo-E` §E.2–E.4 (0 diferencias). 168 pruebas nuevas (919 `expect()`), suite total 362 pruebas / 2299 `expect()` / 21 archivos, todas en verde. `bun run typecheck` (`tsc --noEmit`) sin errores y `git diff --check` limpio.
+  - _Limitaciones de cobertura:_ el promedio del cambio favorable por categoría y la razón rápida alternativa se componen dentro del test porque el motor no expone API propia para ellos; la UPA de Altamira 2024 se verifica contra el valor mostrado 2.29 y contra el cociente exacto 2.29125.
+  - _Convención E.2:_ E.2 publica "Dividendos pagados" como magnitud positiva (30,000 / 40,000), mientras que el flujo firmado los expone negativos (`−30000` / `−40000`, spec 02 §3). `tests/oraculo-e.test.ts` compara la magnitud contra `−flujoEfectivo.*.dividendosPagados` y verifica aparte el signo, la composición del financiamiento y la suma de secciones.
 
 - [ ] **Fase 4 — API Backend (`Bun.serve` + Zod)** (`GPT 6 Luna` + `Pro DeepSeek V4.1 Flash 1017`)
   - [ ] Exponer endpoints REST validados con Zod para lectura/edición en vivo de cuentas, parámetros, productos, industria, carga de empresas y línea base.

@@ -21,6 +21,8 @@ export type CasoFixture = {
     valorNominal: number | null;
     precioMercado: number | null;
     umbralAmarillo: number;
+    /** Cifras publicadas del año t−1 (entrada opcional E7) para la prueba VA-9. */
+    cifrasPublicadasT1?: Record<string, number> | null;
   };
   industria: IndustriaFixture[];
 };
@@ -83,7 +85,27 @@ export const altamiraFixture: CasoFixture = {
     { nombre: "Garrafones 5 gal", unidadesT: 1160000, precioT: 4.5 },
     { nombre: "Cubetas industriales", unidadesT: 480000, precioT: 9 },
   ],
-  parametros: { tasaIsr: 0.25, diasAnio: 360, accionesT: 200000, accionesT1: 200000, valorNominal: 5, precioMercado: null, umbralAmarillo: 0.1 },
+  parametros: {
+    tasaIsr: 0.25,
+    diasAnio: 360,
+    accionesT: 200000,
+    accionesT1: 200000,
+    valorNominal: 5,
+    precioMercado: null,
+    umbralAmarillo: 0.1,
+    // Cifras publicadas del año t−1 (2024) de la prueba de validación oficial
+    // (SPECS/07 §2 V-2024 y SPECS/01 §4 VA-9): documentadas, no inventadas.
+    cifrasPublicadasT1: {
+      utilidadNeta: 458_250,
+      utilidadPorAccion: 2.29,
+      flujoOperacion: 734_250,
+      flujoInversion: -330_000,
+      flujoFinanciamiento: -277_000,
+      variacionNetaEfectivo: 127_250,
+      flujoEfectivoLibre: 227_250,
+      totalActivos: 6_985_250,
+    },
+  },
   industria: [
     { indicador: "margenUtilidad", valor: 0.045 }, { indicador: "roa", valor: 0.055 },
     { indicador: "roe", valor: 0.115 }, { indicador: "rotacionCxc", valor: 8 },

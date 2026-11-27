@@ -19,12 +19,12 @@ El **Agente Principal** actúa como arquitecto, coordinador y revisor final. Tod
 | Modelo | Rol | Criterio |
 | :--- | :--- | :--- |
 | **MiniMax M3.1 Flash** | Coding / formato / exportación / testing | Ultra rápido para tareas de mis preferidos |
-| **Qwen4 Max** | Debug / revisión crítica | Máximo razonamiento (solo casos difíciles o discrepancias con oráculos) |
-| **DeepSeek V4 Pro** | Motor financiero / SQL / testing crítico | Alto razonamiento y precisión contable |
-| **GPT 6 Luna** *(OpenAI(PREFERIBLE) o OpenCode Go)* | Módulos / API / UI / Recharts | Razonamiento sólido para arquitectura y vistas |
-| **DeepSeek V4.1 Flash 1017** | Coding / testing / lectura de specs | Rápido y ágil para desarrollo diario y extracción de reglas |
-| **GPT 6.1 Sol Low** | Coding / módulos estándar / testing | Equilibrado y ligero para lógica acotada y pruebas |
-| **GPT 6.1 Terra Low** | Coding operativo / UI / integración | Ligero y rápido para componentes y vistas |
+| **DeepSeek V4.1 Flash 1017** | Coding / testing / lectura de specs | Rápido y ágil; opción principal para desarrollo diario y pruebas |
+| **GPT 6 Luna** *(OpenAI o OpenCode Go)* | Módulos / API / UI / Recharts | Razonamiento sólido para arquitectura, endpoints y vistas |
+| **GPT 6.1 Terra Low** | Coding operativo / UI / integración | Ligero y rápido para componentes y pantallas |
+| **GPT 6.1 Sol Low** *(Solo reserva)* | Coding / lógica acotada / testing | Equilibrado y ligero para sub-módulos y pruebas |
+| **DeepSeek V4 Pro** *(Solo reserva)* | Debug financiero / SQL crítico | Alto razonamiento; usar **solo** ante bloqueos contables o de precisión |
+| **Qwen4 Max** *(Solo reserva)* | Debug / revisión crítica | Máximo razonamiento; usar **solo** si un fallo con oráculos persiste tras 2 intentos |
 ---
 
 ## 3. Reglas Innegociables del Dominio
@@ -86,18 +86,18 @@ El **Agente Principal** actúa como arquitecto, coordinador y revisor final. Tod
   - [x] Implementar *seed* de **Altamira** (`anexo-B`) y del **Caso Genérico** (`anexo-E`).
   - [x] Validar inicialización automática de SQLite y migraciones desde Bun.
 
-- [ ] **Fase 2 — Motor de cálculo financiero** (`DeepSeek V4`)
-  - [ ] Implementar validaciones `VA-1` a `VA-9` y detección no bloqueante de descuadre.
-  - [ ] Implementar cálculos de Módulo 2 (Estado de Resultados) y Módulo 3 (Balance Comparativo + conciliación utilidades retenidas).
-  - [ ] Implementar cálculos de Módulo 4 (Flujo de Efectivo Indirecto + conciliación caja + FEL).
-  - [ ] Implementar Módulo 5 (13 razones, semáforo, Du Pont y comentarios dinámicos).
-  - [ ] Implementar Módulo 6 (Análisis Horizontal y Vertical) y Módulo 7 (Indicadores complementarios `a`–`g`).
-  - [ ] Implementar comparador *Antes vs. Después* (línea base).
+- [x] **Fase 2 — Motor de cálculo financiero** (`DeepSeek V4`)
+  - [x] Implementar validaciones `VA-1` a `VA-9` y detección no bloqueante de descuadre.
+  - [x] Implementar cálculos de Módulo 2 (Estado de Resultados) y Módulo 3 (Balance Comparativo + conciliación utilidades retenidas).
+  - [x] Implementar cálculos de Módulo 4 (Flujo de Efectivo Indirecto + conciliación caja + FEL).
+  - [x] Implementar y revisar Módulo 5 (13 razones, semáforo, Du Pont y comentarios dinámicos).
+  - [x] Implementar y corregir Módulo 6 (Análisis Horizontal y Vertical) y Módulo 7 (Indicadores complementarios `a`–`g`).
+  - [x] Implementar comparador *Antes vs. Después* (línea base) y persistencia.
 
 - [ ] **Fase 3 — Validación contra Oráculos (`bun:test`)** (`Gemini 4 Argon` + `DeepSeek V4`)
   - [ ] Crear pruebas unitarias verificando **0 diferencias** contra `anexo-A-valores-referencia.md` (Altamira 2024 y 2025).
   - [ ] Crear pruebas unitarias verificando **0 diferencias** contra `anexo-E-caso-prueba-generico.md` (empresa genérica).
-  - _Estado:_ los **datos de entrada** ya se verifican sin diferencias contra `anexo-B` y `anexo-E` §E.1 (`tests/seed-fixtures.test.ts`; 20 pruebas en verde). Las **cifras calculadas** de `anexo-A` §A.1–A.6 y `anexo-E` §E.2–E.4 siguen pendientes: dependen del motor de cálculo de la Fase 2, que aún no existe.
+  - _Estado:_ el motor de cálculo ya está implementado; queda pendiente la verificación exhaustiva de cifras calculadas contra `anexo-A` §A.1–A.6 y `anexo-E` §E.2–E.4. Esta fase sigue pendiente.
 
 - [ ] **Fase 4 — API Backend (`Bun.serve` + Zod)** (`GPT 6 Luna` + `Pro DeepSeek V4.1 Flash 1017`)
   - [ ] Exponer endpoints REST validados con Zod para lectura/edición en vivo de cuentas, parámetros, productos, industria, carga de empresas y línea base.

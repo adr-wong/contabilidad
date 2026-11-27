@@ -70,7 +70,7 @@ export const lineaBase = sqliteTable(
       .notNull()
       .references(() => empresas.id, { onDelete: "cascade" }),
     indicador: text("indicador").notNull(),
-    valor: real("valor").notNull(),
+    valor: real("valor"),
   },
   (table) => [uniqueIndex("linea_base_empresa_indicador_unique").on(table.empresaId, table.indicador)],
 );

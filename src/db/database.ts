@@ -1,13 +1,53 @@
-import { mkdirSync } from "node:fs";
+import { existsSync, mkdirSync, mkdtempSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { Database } from "bun:sqlite";
 import { drizzle } from "drizzle-orm/bun-sqlite";
 import { migrate } from "drizzle-orm/bun-sqlite/migrator";
 import * as schema from "./schema";
 import { initializeFixtures } from "./seed-loader";
+import { MIGRACIONES_EMBEBIDAS } from "./migraciones.generado";
 
-const migrationsFolder = join(import.meta.dir, "../../drizzle");
 const defaultDatabasePath = join(import.meta.dir, "../../data/analisis-financiero.sqlite");
+
+/**
+ * Escribe las migraciones embebidas en una carpeta temporal y devuelve su
+ * ruta. Se usa cuando el binario se compiló con las migraciones dentro: el
+ * migrador de Drizzle las lee del disco, así que se materializan una sola vez
+ * por proceso.
+ */
+function extraerMigraciones(): string {
+  const carpeta = mkdtempSync(join(tmpdir(), "analisis-financiero-migraciones-"));
+  for (const [relativo, contenido] of Object.entries(MIGRACIONES_EMBEBIDAS)) {
+    const destino = join(carpeta, relativo);
+    mkdirSync(dirname(destino), { recursive: true });
+    writeFileSync(destino, contenido, "utf8");
+  }
+  return carpeta;
+}
+
+/**
+ * Carpeta con las migraciones de Drizzle.
+ *
+ * Prioridad: migraciones embebidas en el binario → carpeta `drizzle` junto al
+ * ejecutable → carpeta `drizzle` del directorio de trabajo → carpeta
+ * `drizzle` del repositorio (desarrollo desde el código fuente).
+ */
+function carpetaMigraciones(): string {
+  if (Object.keys(MIGRACIONES_EMBEBIDAS).length > 0) return extraerMigraciones();
+
+  const candidatas = [
+    join(import.meta.dir, "../../drizzle"),
+    join(dirname(process.execPath), "drizzle"),
+    join(process.cwd(), "drizzle"),
+  ];
+  for (const carpeta of candidatas) {
+    if (existsSync(carpeta)) return carpeta;
+  }
+  return candidatas[0]!;
+}
+
+const migrationsFolder = carpetaMigraciones();
 
 export function openDatabase(filename = defaultDatabasePath) {
   if (filename !== ":memory:") mkdirSync(dirname(filename), { recursive: true });

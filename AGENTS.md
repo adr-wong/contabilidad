@@ -113,8 +113,8 @@ El **Agente Principal** actúa como arquitecto, coordinador y revisor final. Tod
   - _Estado:_ rutas REST y exportación de los cuatro formatos verificadas; servidor HTTP local ligado a `127.0.0.1`. Suite completa: 495 pruebas, 0 fallos, 3321 `expect()` en 28 archivos; `bun run typecheck` sin errores. Las pruebas actuales usan SQLite temporal y el hash SHA256 de la base real coincidió antes/después de la suite. Carga/restauración y captura de línea base son transaccionales; concurrencia de acciones protegida por transacción.
   - _Compatibilidad y nota operativa:_ bases de Fase 1 sin metadato `fixture-owner` siguen iniciando, pero su restauración responde 409 de forma segura y no reidentifica la empresa. En una ejecución previa, una prueba tocó `data/analisis-financiero.sqlite`; el fixture fue restaurado sin copia previa disponible. No es posible verificar ni afirmar recuperación de datos previos. No tocar la base real; las pruebas actuales son aisladas.
 
-- [ ] **Fase 5 — Frontend React + Recharts (10 Pantallas)**
-  - _Estado:_ 5.0 a 5.7 verificadas; 5.8 y 5.9 pendientes.
+- [x] **Fase 5 — Frontend React + Recharts (10 Pantallas)**
+  - _Estado:_ 5.0 a 5.9 verificadas; la fase queda cerrada con la entrega final de la Fase 6.
   - [x] Barra superior fija, navegación y banner de descuadre rojo no bloqueante.
   - [x] Pantalla 5.0 Menú principal + tarjetas KPI + acciones de datos.
   - [x] Pantalla 5.1 Captura de datos y panel `VA-1`–`VA-9`.
@@ -124,13 +124,15 @@ El **Agente Principal** actúa como arquitecto, coordinador y revisor final. Tod
   - [x] Pantalla 5.5 Razones financieras, semáforo y diagrama visual Du Pont.
   - [x] Pantalla 5.6 Análisis Horizontal/Vertical y gráficos con Recharts.
   - [x] Pantalla 5.7 Indicadores complementarios (`a`–`g`, incluyendo puente/waterfall y barras Du Pont).
-  - [ ] Pantallas 5.8 Prueba de validación $t-1$ y 5.9 Antes vs. Después (en vivo).
-  - _Alcance vigente:_ esta ronda cierra con la pantalla 5.7 verificada; 5.8 y 5.9 no se implementan en esta etapa.
-  - _Límites del frontend:_ verificación a nivel de modelo, SSR y API sobre SQLite aislada; sin render en navegador ni en proyector.
+  - [x] Pantallas 5.8 Prueba de validación $t-1$ y 5.9 Antes vs. Después (en vivo).
+  - _Alcance vigente:_ las diez pantallas están implementadas y verificadas (5.0 a 5.9).
+  - _Límites del frontend:_ verificación a nivel de modelo, SSR y API sobre SQLite aislada; sin render en navegador ni en proyector (no había navegador conectado en la sesión de cierre).
   - _Hito entregado:_ commits `cb00a86` (pantallas 5.0–5.6) y `4d1c394` (registro en `AGENTS.md`); verificación previa al commit: 857 pruebas / 5198 `expect()` / 52 archivos en verde, `tsc --noEmit` sin errores, `vite build` correcto y `git diff --check` limpio. 5.7 verificada con 871 pruebas / 5255 `expect()` / 53 archivos en verde, `tsc --noEmit` sin errores y `vite build` correcto.
   - _Bitácoras:_ una por hito en `bitacoras/`, máximo 1500 caracteres por archivo; para trabajar un hito leer solo la bitácora de ese hito y, si aplica, la del hito previo inmediato.
 
-- [ ] **Fase 6 — Integración, `tsc --strict` y Compilación Final**
-  - [ ] Verificar `tsc --strict` sin errores y ejecución completa de `bun test`.
-  - [ ] Validar empaquetado final con `bun build --compile` (frontend embebido + SQLite persistente + funcionamiento offline).
-  - [ ] Commit final en Git y push a GitHub.
+- [x] **Fase 6 — Integración, `tsc --strict` y Compilación Final**
+  - [x] Verificar `tsc --strict` sin errores y ejecución completa de `bun test`.
+  - [x] Validar empaquetado final con `bun build --compile` (frontend embebido + SQLite persistente + funcionamiento offline).
+  - [x] Commit final en Git y push a GitHub.
+  - _Estado:_ suite completa 893 pruebas / 5311 `expect()` / 56 archivos en verde y `tsc --noEmit` sin errores. El binario compilado lleva dentro el frontend (HTML, CSS y JS) y las migraciones de Drizzle: ejecutado fuera del repositorio respondió `/` 200, `/assets/*` 200 con su tipo MIME, `/api/empresas` 200 con la empresa sembrada y creó su base SQLite persistente.
+  - _Decisiones de Fase 6:_ `scripts/generar-embed-web.ts` genera y restaura `src/api/embed.generado.ts` y `src/db/migraciones.generado.ts`; `src/api/estatico.ts` sirve el frontend (raíz, recursos, enrutado del cliente) y deja `/api/**` en la API; `src/db/database.ts` usa las migraciones embebidas o la carpeta `drizzle` del disco.

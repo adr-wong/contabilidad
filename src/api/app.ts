@@ -97,11 +97,23 @@ function listarEmpresas(conexion: Conexion): EmpresaLeida[] {
  * - `/api/empresas/:id/resultados` → motor financiero completo.
  * - `/api/empresas/:id/exportar/:formato` → reporte html, csv, txt o svg.
  */
-export function crearApi(conexion: Conexion): (request: Request) => Promise<Response> {
+export function crearApi(
+  conexion: Conexion,
+  opciones: {
+    /**
+     * Resolvedor de archivos estáticos del frontend (Fase 6). Cuando se
+     * entrega, las rutas que no son de la API se sirven desde ahí (con
+     * enrutado del lado del cliente); cuando no, esas rutas devuelven 404.
+     */
+    readonly estatico?: ((ruta: string) => Promise<Response | null>) | null;
+  } = {},
+): (request: Request) => Promise<Response> {
+  const estatico = opciones.estatico ?? null;
   return async (request: Request): Promise<Response> => {
     try {
       const { pathname } = new URL(request.url);
       const ruta = pathname.replace(/\/+$/, "") || "/";
+      const esRutaApi = ruta === "/api" || ruta.startsWith("/api/");
 
       // Las mutaciones (Fase 4) se atienden antes del handler de solo lectura.
       const respuestaEdicion = await manejarEdicion(conexion, request, ruta);
@@ -120,7 +132,18 @@ export function crearApi(conexion: Conexion): (request: Request) => Promise<Resp
         ruta === "/api/catalogos" ||
         coincidencia !== null;
 
-      if (!rutaConocida) return noEncontrado();
+      if (!rutaConocida) {
+        // Las rutas que no son de la API las sirve el frontend compilado
+        // (Fase 6): enrutado del lado del cliente con `index.html`.
+        if (!esRutaApi && estatico !== null) {
+          if (request.method !== "GET" && request.method !== "HEAD") {
+            return metodoNoPermitido();
+          }
+          const respuestaEstatica = await estatico(ruta);
+          if (respuestaEstatica) return respuestaEstatica;
+        }
+        return noEncontrado();
+      }
       if (request.method !== "GET") return metodoNoPermitido();
 
       if (ruta === "/api/empresas") {

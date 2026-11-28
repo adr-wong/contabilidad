@@ -11,12 +11,33 @@
  * función.
  */
 
+import { existsSync } from "node:fs";
+import { dirname, join } from "node:path";
 import { openDatabase } from "../db/database";
 import { crearApi } from "./app";
+import { crearServicioEstatico } from "./estatico";
 import type { Conexion } from "./consultas";
 
 /** Hostname fijo: el aplicativo nunca escucha en la red local. */
 const HOSTNAME = "127.0.0.1";
+
+/**
+ * Carpeta con el frontend compilado, usada solo cuando el binario **no**
+ * lleva los archivos embebidos (al ejecutar desde el código fuente).
+ *
+ * Se busca primero junto al ejecutable (`dist/web` cuando el binario vive en
+ * `dist/`) y después en el directorio de trabajo.
+ */
+function carpetaFrontend(): string | null {
+  const candidatas = [
+    join(dirname(process.execPath), "web"),
+    join(process.cwd(), "dist", "web"),
+  ];
+  for (const carpeta of candidatas) {
+    if (existsSync(carpeta)) return carpeta;
+  }
+  return null;
+}
 
 /** Puerto por defecto cuando no se especifica otro. */
 const PUERTO_POR_DEFECTO = 3000;
@@ -73,7 +94,9 @@ export function iniciarServidor(
   if (opciones.rutaDb !== undefined) validarRutaDb(opciones.rutaDb);
 
   const conexion = openDatabase(opciones.rutaDb);
-  const api = crearApi(conexion);
+  const api = crearApi(conexion, {
+    estatico: crearServicioEstatico({ carpetaDisco: carpetaFrontend() }),
+  });
 
   let servidor: ReturnType<typeof Bun.serve>;
   try {

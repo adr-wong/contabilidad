@@ -13,7 +13,8 @@
     "typecheck": "tsc --noEmit",
     "test": "bun test",
     "build:web": "vite build",
-    "build": "bun run build:web && bun build --compile src/index.ts --outfile dist/analisis-financiero",
+    "build:embed": "bun run scripts/generar-embed-web.ts",
+    "build": "bun run build:web && bun run build:embed && bun build --compile src/index.ts --outfile dist/analisis-financiero && bun run scripts/generar-embed-web.ts --restaurar",
     "db:generate": "drizzle-kit generate",
     "db:migrate": "bun run src/db/migrate.ts"
   },

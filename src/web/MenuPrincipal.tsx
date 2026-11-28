@@ -1,6 +1,7 @@
 import { useState, type FormEvent } from "react";
 import type { ResultadoEmpresa } from "../api/consultas";
 import { vistas, type Vista } from "./navegacion";
+import { nombreValidacion } from "./nombre-validacion";
 
 export interface MenuPrincipalProps {
   resultado: ResultadoEmpresa | null;
@@ -70,7 +71,7 @@ export function MenuPrincipal({ resultado, onNavegar, onRestaurar, onCargarCaso,
         <p>Variación absoluta vs. {resultado ? resultado.empresa.anioT - 1 : "t−1"}: {diferencia(tarjeta.actual, tarjeta.anterior, !!tarjeta.esRoe)}</p>
         {tarjeta.esRoe && <p className={`semaforo-${colorRoe}`}>Semáforo {colorRoe}: {textoSemaforo[colorRoe]}</p>}
       </article>)}</div>
-      <p className="menu-chip badge">Validación t−1: {estadoVA9}</p>
+      <p className="menu-chip badge">{nombreValidacion("VA-9")} (t−1): {estadoVA9}</p>
     </section>
     <section aria-label="Accesos a módulos"><h2>Accesos</h2><div className="accesos">{vistas.slice(1).map((vista) => <button type="button" className="boton-acceso" key={vista.id} onClick={() => onNavegar(vista.id)}>{vista.nombre}</button>)}</div></section>
     <section className="menu-acciones" aria-label="Acciones de datos"><h2>Acciones de datos</h2>

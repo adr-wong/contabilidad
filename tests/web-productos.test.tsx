@@ -68,7 +68,7 @@ describe("tabla de productos E4", () => {
 
   test("vacío explica que VA-6 no aplica", () => {
     const html = renderToStaticMarkup(<TablaProductos productos={[]} {...props} conciliacion={null} />);
-    expect(html).toContain("VA-6 no aplica");
+    expect(html).toContain("la validación 6 no aplica");
   });
 });
 

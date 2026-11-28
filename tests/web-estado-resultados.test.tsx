@@ -236,21 +236,23 @@ describe("estado de resultados 5.2", () => {
 
   test("el bloque VA-5 toma calculado, balanza y diferencia del backend sin impedir la tabla", () => {
     const html = renderToStaticMarkup(<VistaEstadoResultados resultado={resultadoCon()} />);
-    expect(html).toContain("VA-5");
+    expect(html).toContain("Validación 5");
     expect(html).toContain("ISR calculado");
     expect(html).toContain("US$ 100");
     expect(html).toContain("US$ 90");
     expect(html).toContain("US$ 10");
     expect(html).toContain("tasa del parámetro");
     // El bloque solo publica las tres cifras de VA-5 y no inventa datos de t−1.
-    expect(html).toContain("ISR del año 2031 (VA-5)");
+    expect(html).toContain("ISR del año 2031 (Validación 5)");
     expect(html).not.toContain("ISR del año 2030");
+    // El nombre accesible del bloque incluye el año visible.
+    expect(html).toContain('aria-label="ISR del año 2031: Validación 5"');
     expect(html).toContain("<table");
   });
 
   test("sin VA-5 la tabla sigue visible", () => {
     const html = renderToStaticMarkup(<VistaEstadoResultados resultado={resultadoCon(filasBase, [])} />);
-    expect(html).not.toContain("VA-5");
+    expect(html).not.toContain("Validación 5");
     expect(html).toContain("<table");
   });
 

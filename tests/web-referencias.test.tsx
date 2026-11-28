@@ -383,7 +383,7 @@ describe("ReferenciasComparacion SSR", () => {
     }
     expect(html).toContain("2030");
     expect(html).toContain("claveRara");
-    expect(html).toContain("VA-9");
+    expect(html).toContain("La validación 9 las reporta como claves desconocidas");
     expect(html).toContain("Quitar");
     expect(html).toContain('value="458250"');
     expect(html).toContain('value="2.29"');

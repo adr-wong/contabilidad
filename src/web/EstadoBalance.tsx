@@ -23,6 +23,7 @@ import type {
   ResultadoVA3,
   ResultadoVA4,
 } from "../domain/validaciones-balance";
+import { nombreValidacion } from "./nombre-validacion";
 
 /** Texto exacto exigido por la especificación del banner. */
 export const TEXTO_RESULTADOS_SIGUEN = "Los resultados siguen calculándose.";
@@ -261,7 +262,7 @@ export function BannerBalance({ datos }: { datos: EstadoBalanceDatos }) {
       <ul className="banner-lista">
         {descuadres.map((descuadre) => (
           <li key={descuadre.id} title={tituloDiferencia(descuadre.diferencia)}>
-            {descuadre.id}: {descuadre.mensaje}
+            {nombreValidacion(descuadre.id)}: {descuadre.mensaje}
           </li>
         ))}
       </ul>

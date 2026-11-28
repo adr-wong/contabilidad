@@ -157,6 +157,9 @@ describe("banner rojo de descuadre", () => {
     expect(html).toContain("US$ 1,500");
     expect(html).toContain(TEXTO_RESULTADOS_SIGUEN);
     expect(html).toContain("Los resultados siguen calculándose.");
+    // El banner nombra la validación con la palabra completa, no con la sigla.
+    expect(html).toContain(`Validación 2: Balance descuadrado (año ${ANIO_T}, t): diferencia US$ 1,500`);
+    expect(html).not.toContain("VA-");
   });
 
   test("lista varias validaciones con su año dinámico y sin sumar diferencias", () => {

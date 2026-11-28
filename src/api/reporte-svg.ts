@@ -11,6 +11,10 @@
  * - Los valores porcentuales se etiquetan con dos decimales y `%`.
  * - Todo texto dinámico se escapa con entidades seguras para XML; el documento
  *   no incluye scripts, hojas externas ni recursos de red.
+ * - El gráfico solo publica el nombre de la empresa, los años y el ROE: no
+ *   incluye identificadores de validación, así que no publica la sigla `VA-`
+ *   (los reportes tabulares de `reportes.ts` sí la sustituyen por
+ *   "Validación <n>").
  * - Si el balance no cuadra en algún año se dibuja un banner rojo visible, sin
  *   ocultar el gráfico.
  */

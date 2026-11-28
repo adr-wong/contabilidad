@@ -3,6 +3,7 @@ import type { IndustriaLeida } from "../api/consultas";
 import type { IndustriaInput, ParametrosInput } from "../api/contratos";
 import type { CodigoRazon } from "../domain/razones";
 import { CampoEditable } from "./CampoEditable";
+import { nombreValidacion } from "./nombre-validacion";
 import { crearStoreCampos, type EstadoCampo } from "./store-campo";
 
 /**
@@ -383,7 +384,7 @@ export function ReferenciasComparacion({
           <div className="referencias-extras">
             <h3>Claves publicadas no reconocidas</h3>
             <p role="status">
-              Se conservan para no borrar datos. VA-9 las reporta como claves desconocidas
+              Se conservan para no borrar datos. La {nombreValidacion("VA-9").toLowerCase()} las reporta como claves desconocidas
               mientras permanezcan; puede corregirlas o quitarlas explícitamente.
             </p>
             {extras.map((clave, indice) => (

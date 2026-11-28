@@ -131,6 +131,46 @@ describe("filasReporte", () => {
     });
   });
 
+  test("humaniza el identificador de validación en la ruta y en el valor", () => {
+    conConexion((conexion) => {
+      const id = idAltamira(conexion);
+      // Un descuadre genera alertas: sus identificadores también se humanizan.
+      conexion.sqlite.run(
+        "UPDATE cuentas SET debe_t = debe_t + 5000 WHERE empresa_id = ? AND nombre = 'Caja y bancos'",
+        [id],
+      );
+      const filas = filasReporte(resultadoAltamira(conexion));
+
+      expect(filas).toContainEqual({
+        seccion: "Validaciones",
+        ruta: "[Validación 1].id",
+        valor: "Validación 1",
+      });
+      expect(filas).toContainEqual({
+        seccion: "Validaciones",
+        ruta: "[Validación 9].id",
+        valor: "Validación 9",
+      });
+
+      const alertas = filas.filter((fila) => fila.seccion === "Alertas");
+      expect(alertas.length).toBeGreaterThan(0);
+      for (const alerta of alertas) {
+        expect(alerta.ruta).not.toContain("VA-");
+        expect(String(alerta.valor)).not.toContain("VA-");
+      }
+      expect(alertas.some((fila) => fila.ruta === "[Validación 1].id")).toBe(true);
+
+      // La sigla interna es contrato con el backend: no aparece ni en rutas
+      // ni en valores publicados.
+      expect(filas.some((fila) => fila.ruta.includes("VA-"))).toBe(false);
+      expect(
+        filas.some(
+          (fila) => typeof fila.valor === "string" && /^VA-\d+$/.test(fila.valor),
+        ),
+      ).toBe(false);
+    });
+  });
+
   test("el caso genérico aporta la cifra 222600 y su FO 147600", () => {
     conConexion((conexion) => {
       const filas = filasReporte(resultadoGenerico(conexion));
@@ -241,6 +281,15 @@ describe("renderCsv", () => {
       expect(csv).toContain(`"'\rCR"`);
     });
   });
+
+  test("no publica la sigla interna de validación en ruta ni en valor", () => {
+    conConexion((conexion) => {
+      const csv = renderCsv(resultadoAltamira(conexion));
+
+      expect(csv).not.toContain("VA-");
+      expect(csv).toContain("Validaciones,[Validación 1].id,Validación 1");
+    });
+  });
 });
 
 describe("renderHtml", () => {
@@ -295,9 +344,20 @@ describe("renderHtml", () => {
       for (const seccion of SECCIONES) {
         expect(html).toContain(seccion);
       }
-      expect(html).toContain("VA-1");
+      expect(html).toContain("Validación 1");
       expect(html).toContain("208500");
       expect(html).toContain("194500");
+    });
+  });
+
+  test("regresión: el HTML exportado no contiene la sigla VA-", () => {
+    conConexion((conexion) => {
+      const html = renderHtml(resultadoAltamira(conexion));
+
+      expect(html).not.toContain("VA-");
+      expect(html).not.toMatch(/VA-\d/);
+      expect(html).toContain("Validación 1");
+      expect(html).toContain("Validación 9");
     });
   });
 });
@@ -327,6 +387,15 @@ describe("renderTxt", () => {
       conexion.sqlite.run("UPDATE empresas SET nombre = ? WHERE id = ?", [nombre, empresaId]);
       const txt = renderTxt(calcularEmpresa(conexion, empresaId)!);
       expect(txt).toContain(nombre);
+    });
+  });
+
+  test("no publica la sigla interna de validación", () => {
+    conConexion((conexion) => {
+      const txt = renderTxt(resultadoAltamira(conexion));
+
+      expect(txt).not.toContain("VA-");
+      expect(txt).toContain("[Validación 1].id: Validación 1");
     });
   });
 });

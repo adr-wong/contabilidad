@@ -2,6 +2,7 @@ import { describe, expect, test } from "bun:test";
 import { renderToStaticMarkup } from "react-dom/server";
 import type { ResultadoEmpresa, ValidacionEmpresa } from "../src/api/consultas";
 import { PanelValidaciones } from "../src/web/PanelValidaciones";
+import { nombreValidacion } from "../src/web/nombre-validacion";
 
 const render = (validaciones: readonly ValidacionEmpresa[] | null) => renderToStaticMarkup(
   <PanelValidaciones resultado={validaciones === null ? null : { validaciones } satisfies Pick<ResultadoEmpresa, "validaciones">} />,
@@ -27,10 +28,15 @@ describe("panel de validaciones", () => {
   });
   test("sin resultado presenta las nueve validaciones ordenadas y pendientes", () => {
     const html = render(null);
-    const ids = [...html.matchAll(/VA-\d/g)].map((m) => m[0]);
-    expect(ids).toEqual(["VA-1", "VA-2", "VA-3", "VA-4", "VA-5", "VA-6", "VA-7", "VA-8", "VA-9"]);
+    const nombres = [...html.matchAll(/Validación \d/g)].map((m) => m[0]);
+    expect(nombres).toEqual([
+      "Validación 1", "Validación 2", "Validación 3", "Validación 4", "Validación 5",
+      "Validación 6", "Validación 7", "Validación 8", "Validación 9",
+    ]);
     expect(html.match(/Pendiente/g)).toHaveLength(9);
     expect(html).not.toContain("✓");
+    // La sigla interna no se muestra: solo la palabra completa.
+    expect(html).not.toContain("VA-");
   });
 
   test("muestra diferencias monetarias y totales sin bloquear los demás resultados", () => {
@@ -61,5 +67,32 @@ describe("panel de validaciones", () => {
     expect(html).not.toContain("0 diferencias");
     expect(html).not.toContain("✓ Cumple");
     expect(html.match(/Pendiente/g)).toHaveLength(7);
+  });
+
+  test("el nombre visible usa la palabra completa y conserva el orden de las nueve", () => {
+    const html = render(null);
+    const titulos = [...html.matchAll(/panel-validaciones-titulo">([^<]+)</g)].map((m) => m[1]);
+    expect(titulos).toEqual([
+      "Validación 1 · Cuadre de la balanza",
+      "Validación 2 · Balance del periodo actual",
+      "Validación 3 · Balance del periodo anterior",
+      "Validación 4 · Balance de dos periodos anteriores",
+      "Validación 5 · ISR calculado y de balanza",
+      "Validación 6 · Ventas por producto y ventas brutas",
+      "Validación 7 · Clasificación de cuentas",
+      "Validación 8 · Rubros mínimos",
+      "Validación 9 · Cifras del periodo anterior",
+    ]);
+  });
+
+  test("nombreValidacion traduce el id interno sin inventar datos", () => {
+    expect(nombreValidacion("VA-1")).toBe("Validación 1");
+    expect(nombreValidacion("VA-9")).toBe("Validación 9");
+    expect(nombreValidacion("VA-10")).toBe("Validación 10");
+    // Id desconocido: se muestra entre paréntesis, sin inventar etiquetas.
+    expect(nombreValidacion("ZZ-4")).toBe("Validación (ZZ-4)");
+    // Id vacío: se declara el hueco en vez de mostrar un número vacío.
+    expect(nombreValidacion("")).toBe("Validación sin identificador");
+    expect(nombreValidacion("VA-")).toBe("Validación sin identificador");
   });
 });

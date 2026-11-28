@@ -20,6 +20,8 @@ describe("composición de captura 5.1", () => {
     const html = renderToStaticMarkup(<CapturaDatos empresaId={7} datos={raw} resultado={resultado} ocupado={false} desactualizada={false} error="" onReintentar={() => {}}
       onEmpresa={async () => {}} onParametros={async () => {}} onCrearCuenta={async () => {}} onActualizarCuenta={async () => {}} onEliminarCuenta={async () => {}}
       onCrearProducto={async () => {}} onActualizarProducto={async () => {}} onEliminarProducto={async () => {}} onIndustria={async () => {}} onPublicados={async () => {}} />);
-    for (const texto of ["Datos de la empresa y parámetros", "Nombre de la empresa", "Tasa de ISR", "Cuenta visible", "Producto visible", "roa", "Utilidad neta", "Validaciones", "VA-1 · Cuadre de la balanza", "Diferencia: US$ 50.00", "US$ 10"]) expect(html).toContain(texto);
+    for (const texto of ["Datos de la empresa y parámetros", "Nombre de la empresa", "Tasa de ISR", "Cuenta visible", "Producto visible", "roa", "Utilidad neta", "Validaciones", "Validación 1 · Cuadre de la balanza", "Diferencia: US$ 50.00", "US$ 10"]) expect(html).toContain(texto);
+    // La sigla interna de la validación no se muestra en pantalla.
+    expect(html).not.toContain("VA-");
   });
 });

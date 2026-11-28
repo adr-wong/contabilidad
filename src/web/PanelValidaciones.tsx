@@ -1,5 +1,6 @@
 import { useId } from "react";
 import type { ResultadoEmpresa, ValidacionEmpresa } from "../api/consultas";
+import { nombreValidacion } from "./nombre-validacion";
 
 export interface PanelValidacionesProps {
   resultado: Pick<ResultadoEmpresa, "validaciones"> | null;
@@ -14,7 +15,7 @@ const etiquetas = [
   ["VA-6", "Ventas por producto y ventas brutas"],
   ["VA-7", "Clasificación de cuentas"],
   ["VA-8", "Rubros mínimos"],
-  ["VA-9", "Validación del periodo anterior"],
+  ["VA-9", "Cifras del periodo anterior"],
 ] as const;
 
 /**
@@ -62,7 +63,7 @@ export function PanelValidaciones({ resultado }: PanelValidacionesProps) {
         const estado = !validacion ? "Pendiente" : noAplica ? (id === "VA-9" ? "Sin referencia" : "No aplica") : validacion.cumple ? "✓ Cumple" : (id === "VA-5" || id === "VA-6") ? "⚠ Aviso" : "✗ Alerta";
         const color = !validacion || noAplica ? "gris" : validacion.cumple ? "verde" : (id === "VA-5" || id === "VA-6") ? "amarillo" : "rojo";
         return <li key={id}>
-          <div className="panel-validaciones-cabecera"><strong className="panel-validaciones-titulo">{id} · {etiqueta}</strong> <span className={`panel-validaciones-estado semaforo-${color} badge`}>{estado}</span></div>
+          <div className="panel-validaciones-cabecera"><strong className="panel-validaciones-titulo">{nombreValidacion(id)} · {etiqueta}</strong> <span className={`panel-validaciones-estado semaforo-${color} badge`}>{estado}</span></div>
           {validacion && detalle(validacion)}
         </li>;
       })}

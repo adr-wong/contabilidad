@@ -20,6 +20,7 @@ import type { ResultadoEmpresa, ValidacionEmpresa } from "../api/consultas";
 import type { FilaAnalisis } from "../domain/horizontal-vertical";
 import type { ResultadoVA5 } from "../domain/validaciones-balance";
 import { formatearUsd } from "./EstadoBalance";
+import { nombreValidacion } from "./nombre-validacion";
 import { importe as formatearImporteValidacion } from "./PanelValidaciones";
 
 /** Datos mínimos que necesita la pantalla, ya calculados por el backend. */
@@ -122,9 +123,9 @@ function BloqueVA5({ va5, anioT }: { va5: ResultadoVA5; anioT: number }) {
   return (
     <aside
       className={`reporte-validacion ${va5.cumple ? "reporte-ok" : "reporte-alerta"}`}
-      aria-label="Validación VA-5 del ISR"
+      aria-label={`ISR del año ${anioT}: ${nombreValidacion("VA-5")}`}
     >
-      <h3>ISR del año {anioT} (VA-5)</h3>
+      <h3>ISR del año {anioT} ({nombreValidacion("VA-5")})</h3>
       <p className="reporte-validacion-estado">
         {va5.cumple
           ? "✓ El ISR calculado coincide con el rubro ER-ISR de la balanza."

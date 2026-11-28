@@ -4,6 +4,7 @@ import type { ProductoInput } from "../api/contratos";
 import type { ConciliacionVentasProducto } from "../domain/indicadores-complementarios";
 import { CampoEditable } from "./CampoEditable";
 import { formatearUsd } from "./EstadoBalance";
+import { nombreValidacion } from "./nombre-validacion";
 import { parsearImporte } from "./store-fila-cuenta";
 import { crearStoreCampos } from "./store-campo";
 
@@ -156,7 +157,7 @@ export function TablaProductos({ productos, anioT, ocupado, conciliacion, onActu
   return <section className="productos">
     <h2>Ventas por producto</h2>
     {vacio
-      ? <p className="productos-vacio">No hay productos registrados: VA-6 no aplica (no se compara Σ unidades × precio contra las ventas brutas).</p>
+      ? <p className="productos-vacio">No hay productos registrados: la {nombreValidacion("VA-6").toLowerCase()} no aplica (no se compara Σ unidades × precio contra las ventas brutas).</p>
       : <div className="productos-desplazamiento">
           <table>
             <thead><tr><th className="texto">Producto</th><th>Unidades {anioT}</th><th>Precio {anioT}</th><th>Ventas {anioT}</th><th className="texto">Acciones</th></tr></thead>

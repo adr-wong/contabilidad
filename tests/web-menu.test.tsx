@@ -53,8 +53,10 @@ describe("menú principal", () => {
   test("distingue validación con diferencias y no aplicable", () => {
     const fallo = { ...resultado, validaciones: [{ id: "VA-9", aplica: true, cumple: false, numeroDiferencias: 3, filas: [], clavesDesconocidas: [] }] } as ResultadoEmpresa;
     const sinReferencia = { ...resultado, validaciones: [{ id: "VA-9", aplica: false, cumple: true, numeroDiferencias: 0, filas: [], clavesDesconocidas: [] }] } as ResultadoEmpresa;
+    expect(render(fallo)).toContain("Validación 9 (t−1):");
     expect(render(fallo)).toContain("3 diferencias");
     expect(render(sinReferencia)).toContain("Sin referencia");
+    expect(render(sinReferencia)).toContain("Validación 9 (t−1):");
   });
   test("deshabilita acciones ocupadas y expone formulario sin año predeterminado", () => {
     const html = render(resultado, true);

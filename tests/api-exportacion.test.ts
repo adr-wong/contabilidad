@@ -167,6 +167,22 @@ describe("GET /api/empresas/:id/exportar/:formato", () => {
     });
   });
 
+  test("los reportes descargados no publican la sigla interna VA-", async () => {
+    await conApi(async ({ conexion, api }) => {
+      const id = idAltamira(conexion);
+      for (const formato of ["html", "csv", "txt", "svg"]) {
+        const respuesta = await peticion(api, `/api/empresas/${id}/exportar/${formato}`);
+        expect(respuesta.status).toBe(200);
+        const cuerpo = await respuesta.text();
+        expect(cuerpo).not.toContain("VA-");
+        expect(cuerpo).not.toMatch(/VA-\d/);
+      }
+
+      const csv = await (await peticion(api, `/api/empresas/${id}/exportar/csv`)).text();
+      expect(csv).toContain("Validaciones,[Validación 1].id,Validación 1");
+    });
+  });
+
   test("el caso genérico publica 222600 y FO 147600 en los formatos tabulares", async () => {
     await conApi(async ({ conexion, api }) => {
       const { empresaId } = loadFixture(conexion.db, genericFixture);

@@ -211,11 +211,13 @@ describe("balance general 5.3", () => {
 
   test("el control VA-2 muestra el cuadre real de activos contra pasivos y capital", () => {
     const html = renderToStaticMarkup(<VistaBalanceGeneral resultado={resultadoCon()} />);
-    expect(html).toContain("VA-2");
+    expect(html).toContain("Validación 2");
     expect(html).toContain("Activos = Pasivos + Capital");
     expect(html).toContain("✓");
     expect(html).toContain("US$ 500,000");
     expect(html).not.toContain("✗");
+    // El nombre accesible del control incluye el periodo y el año del bloque.
+    expect(html).toContain('aria-label="Control de cuadre: Validación 2 del balance (t, 2042)"');
   });
 
   test("un descuadre de VA-2 muestra la diferencia del backend y no bloquea la tabla", () => {
@@ -256,16 +258,18 @@ describe("balance general 5.3", () => {
         ])}
       />,
     );
-    expect(html).toContain("VA-3");
+    expect(html).toContain("Validación 3");
     expect(html).toContain("US$ 1,000");
+    expect(html).toContain('aria-label="Control de cuadre: Validación 3 del balance (t−1, 2041)"');
   });
 
   test("sin validaciones de cuadre la tabla sigue visible", () => {
     const html = renderToStaticMarkup(
       <VistaBalanceGeneral resultado={resultadoCon(filasBase, [])} />,
     );
-    expect(html).toContain("VA-2 (cuadre del periodo actual): N/D");
-    expect(html).toContain("VA-3 (cuadre del periodo anterior): N/D");
+    expect(html).toContain("Validación 2 (cuadre del periodo actual): N/D; sin resultado de la validación.");
+    expect(html).toContain("Validación 3 (cuadre del periodo anterior): N/D; sin resultado de la validación.");
+    expect(html).not.toContain("validación ausente");
     expect(html).toContain("<table");
     expect(html).toContain("Total activos");
   });

@@ -33,18 +33,23 @@ const resultadoBase = {
 } as unknown as ResultadoEmpresa;
 
 describe("layout de captura 5.1", () => {
-  test("panel de validaciones: cabecera, título y estado; VA-9 íntegro y estados completos; los nueve VA presentes", () => {
+  test("panel de validaciones: cabecera, título y estado; validación 9 íntegro y estados completos; las nueve validaciones presentes", () => {
     const html = renderToStaticMarkup(
       <PanelValidaciones resultado={null} />,
     );
     expect(html).toContain('class="panel-validaciones-cabecera"');
     expect(html).toContain('class="panel-validaciones-titulo"');
     expect(html).toContain('class="panel-validaciones-estado');
-    // VA-9 título íntegro
-    expect(html).toContain("VA-9 · Validación del periodo anterior");
-    // los nueve VA-1..VA-9 presentes
-    const ids = [...html.matchAll(/VA-\d/g)].map((m) => m[0]);
-    expect(ids).toEqual(["VA-1", "VA-2", "VA-3", "VA-4", "VA-5", "VA-6", "VA-7", "VA-8", "VA-9"]);
+    // Validación 9: título íntegro con la palabra completa
+    expect(html).toContain("Validación 9 · Cifras del periodo anterior");
+    // las nueve validaciones presentes y en orden
+    const nombres = [...html.matchAll(/Validación \d/g)].map((m) => m[0]);
+    expect(nombres).toEqual([
+      "Validación 1", "Validación 2", "Validación 3", "Validación 4", "Validación 5",
+      "Validación 6", "Validación 7", "Validación 8", "Validación 9",
+    ]);
+    // la sigla interna no se muestra
+    expect(html).not.toContain("VA-");
     // estados no partidos (aparecen como texto completo)
     // En null todos son "Pendiente"
     expect(html.match(/Pendiente/g)?.length).toBe(9);

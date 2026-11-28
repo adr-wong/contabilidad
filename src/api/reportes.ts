@@ -9,6 +9,8 @@
  *   `t1` → año − 1 y `t2` → año − 2.
  * - `null` se publica siempre como `N/D`; los números se preservan sin
  *   redondeo (texto decimal exacto de JavaScript).
+ * - La sigla interna `VA-` es contrato con el backend y no se publica: tanto
+ *   en las rutas como en los valores se muestra "Validación <n>".
  * - En HTML todo valor dinámico se escapa (`& < > " '`) y el documento no
  *   incluye scripts, hojas externas ni recursos de red.
  * - En CSV solo se neutralizan inyecciones de fórmula en textos que empiezan
@@ -69,12 +71,27 @@ function esConjuntoAnual(objeto: Record<string, unknown>): boolean {
   return "t" in objeto && esObjeto(objeto.t);
 }
 
+/** Forma de los identificadores internos de validación (`VA-1`…`VA-9`). */
+const ID_VALIDACION = /^VA-(\d+)$/;
+
+/**
+ * Etiqueta visible de un identificador interno.
+ *
+ * La sigla `VA-` es el contrato con el backend y no se publica: los reportes
+ * escritos muestran "Validación 1", tanto en las rutas como en los valores.
+ * Cualquier otro texto se devuelve tal cual.
+ */
+function etiquetaVisible(texto: string): string {
+  const coincidencia = ID_VALIDACION.exec(texto);
+  return coincidencia ? `Validación ${coincidencia[1]}` : texto;
+}
+
 /** Etiqueta estable de un elemento de arreglo (código, nombre, id…). */
 function etiquetaElemento(elemento: unknown, indice: number): string {
   if (esObjeto(elemento)) {
     for (const clave of ["codigo", "clave", "nombre", "categoria", "concepto", "etiqueta", "id"]) {
       const valor = elemento[clave];
-      if (typeof valor === "string" && valor.length > 0) return valor;
+      if (typeof valor === "string" && valor.length > 0) return etiquetaVisible(valor);
       if (typeof valor === "number" && Number.isFinite(valor)) return String(valor);
     }
   }
@@ -105,7 +122,13 @@ function agregarValor(
     return;
   }
   if (typeof valor === "string") {
-    filas.push({ seccion, ruta: ruta.length === 0 ? "valor" : ruta, valor });
+    // El identificador interno (`VA-<n>`) es contrato con el backend: el
+    // documento publicado muestra "Validación <n>", nunca la sigla.
+    filas.push({
+      seccion,
+      ruta: ruta.length === 0 ? "valor" : ruta,
+      valor: etiquetaVisible(valor),
+    });
     return;
   }
   if (typeof valor === "boolean") {

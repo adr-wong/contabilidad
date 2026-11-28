@@ -28,6 +28,7 @@ import type { ConciliacionUR } from "../domain/balance-general";
 import type { FilaAnalisis } from "../domain/horizontal-vertical";
 import type { ResultadoVA2, ResultadoVA3 } from "../domain/validaciones-balance";
 import { formatearUsd } from "./EstadoBalance";
+import { nombreValidacion } from "./nombre-validacion";
 import { formatearImporteMonetario } from "./VistaEstadoResultados";
 
 /** Datos mínimos que necesita la pantalla, ya calculados por el backend. */
@@ -201,10 +202,10 @@ function BloqueCuadre({
   return (
     <aside
       className={`reporte-validacion ${validacion.cumple ? "reporte-ok" : "reporte-alerta"}`}
-      aria-label={`Control de cuadre ${validacion.id} del balance`}
+      aria-label={`Control de cuadre: ${nombreValidacion(validacion.id)} del balance (${etiquetaAnio}, ${anio})`}
     >
       <h3>
-        Activos = Pasivos + Capital · {validacion.id} · {etiquetaAnio} ({anio})
+        Activos = Pasivos + Capital · {nombreValidacion(validacion.id)} · {etiquetaAnio} ({anio})
       </h3>
       <p className="reporte-validacion-estado">
         {validacion.cumple
@@ -420,11 +421,11 @@ export function VistaBalanceGeneral({
       {controlT && (
         <BloqueCuadre validacion={controlT} anio={anioT} etiquetaAnio="t" />
       )}
-      {!controlT && <p role="status" className="reporte-nota">VA-2 (cuadre del periodo actual): N/D; validación ausente.</p>}
+      {!controlT && <p role="status" className="reporte-nota">{nombreValidacion("VA-2")} (cuadre del periodo actual): N/D; sin resultado de la validación.</p>}
       {controlT1 && (
         <BloqueCuadre validacion={controlT1} anio={anioT1} etiquetaAnio="t−1" />
       )}
-      {!controlT1 && <p role="status" className="reporte-nota">VA-3 (cuadre del periodo anterior): N/D; validación ausente.</p>}
+      {!controlT1 && <p role="status" className="reporte-nota">{nombreValidacion("VA-3")} (cuadre del periodo anterior): N/D; sin resultado de la validación.</p>}
 
       <h3>Conciliación de utilidades retenidas</h3>
       <BloqueConciliacion

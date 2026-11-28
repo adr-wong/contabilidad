@@ -327,7 +327,7 @@ export function TablaRazones({ resultado, industria }: TablaRazonesProps) {
         </p>
         {alternativaT === null || alternativaT1 === null ? (
           <p className="reporte-nota">
-            N/D: no hay pasivos circulantes en el año, así que el denominador es 0.
+            N/D: no hay pasivos circulantes positivos en el año, así que el denominador es 0 o negativo.
           </p>
         ) : null}
       </aside>

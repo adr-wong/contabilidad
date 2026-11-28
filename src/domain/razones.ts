@@ -10,7 +10,9 @@
  * Reglas (spec 03):
  * - Saldos de fin de año (no promedios); ventas netas como numerador de toda
  *   rotación; CxC netas de estimación; días del año = parámetro.
- * - Si un denominador es 0, la razón es N/D (`valor === null`) en vez de error.
+ * - Si un denominador no es positivo (0 o negativo), la razón no está
+ *   definida: es N/D (`valor === null`) con semáforo gris, nunca un cociente
+ *   con el signo invertido.
  * - Si el promedio de industria está vacío, la razón se calcula igual y el
  *   semáforo muestra "sin referencia" (gris).
  *
@@ -69,7 +71,9 @@ export interface ParametrosRazones {
 
 /** Valor y semáforo de una razón en un solo año. */
 export interface RazonAnual {
-  /** Valor bruto sin redondear, o `null` si el denominador es 0 (N/D). */
+  /**
+   * Valor bruto sin redondear, o `null` si el denominador no es positivo (N/D).
+   */
   readonly valor: number | null;
   readonly semaforo: ColorSemaforo;
 }
@@ -92,7 +96,8 @@ export interface RazonCalculada {
    * alternativa del año t.
    *
    * `(activos circulantes − inventarios − otros activos circulantes de
-   * operación) ÷ pasivos circulantes`, con `null` (N/D) si el denominador es 0.
+   * operación) ÷ pasivos circulantes`, con `null` (N/D) si los pasivos
+   * circulantes no son positivos.
    *
    * Supuesto documentado: el catálogo define el rubro `AC-OTROS` como "otros
    * activos circulantes de operación (pagados por anticipado, etc.)"; esta
@@ -134,9 +139,18 @@ interface EntradasAnio {
   readonly otrosActivosCirculantes: number;
 }
 
-/** División con denominador 0 → N/D (`null`) en vez de Infinity/NaN. */
+/**
+ * División con denominador **no positivo** → N/D (`null`) en vez de
+ * Infinity/NaN o de un cociente con el signo invertido.
+ *
+ * Regla (spec 03 §2, nota de denominadores): un denominador 0 hace la razón
+ * indefinida y un denominador negativo invierte el signo del cociente (p. ej.
+ * utilidad neta negativa ÷ ventas netas negativas daría un margen "positivo"
+ * con semáforo verde). En ambos casos la razón no está definida: se publica
+ * N/D con semáforo gris, sin inventar un valor favorable.
+ */
 function div(numero: number, denominador: number): number | null {
-  return denominador === 0 ? null : numero / denominador;
+  return denominador > 0 ? numero / denominador : null;
 }
 
 /**
@@ -148,7 +162,7 @@ function div(numero: number, denominador: number): number | null {
  * Supuesto: el catálogo define `AC-OTROS` como "otros activos circulantes de
  * operación (pagados por anticipado, etc.)"; al no existir un rubro que
  * aísle solo los pagos por anticipado, la variante resta el rubro completo.
- * Con denominador 0 el resultado es N/D (`null`).
+ * Con pasivos circulantes no positivos el resultado es N/D (`null`).
  */
 function razonRapidaAlternativa(e: EntradasAnio): number | null {
   return div(
@@ -172,7 +186,7 @@ const DEFINICIONES: readonly RazonDef[] = [
   { codigo: "roa", numero: 2, nombre: "ROA (rendimiento sobre activos)", categoria: "Rentabilidad", mejorSi: "sube", esPorcentaje: true, calcular: (e) => div(e.utilidadNeta, e.activosTotales) },
   { codigo: "roe", numero: 3, nombre: "ROE (rendimiento sobre capital)", categoria: "Rentabilidad", mejorSi: "sube", esPorcentaje: true, calcular: (e) => div(e.utilidadNeta, e.capitalContable) },
   { codigo: "rotacionCxc", numero: 4, nombre: "Rotación de cuentas por cobrar", categoria: "Utilización de activos", mejorSi: "sube", esPorcentaje: false, calcular: (e) => div(e.ventasNetas, e.cuentasPorCobrarNetas) },
-  { codigo: "periodoPromedioCobranza", numero: 5, nombre: "Periodo promedio de cobranza (días)", categoria: "Utilización de activos", mejorSi: "baja", esPorcentaje: false, calcular: (e, dias) => (e.ventasNetas === 0 ? null : (e.cuentasPorCobrarNetas * dias) / e.ventasNetas) },
+  { codigo: "periodoPromedioCobranza", numero: 5, nombre: "Periodo promedio de cobranza (días)", categoria: "Utilización de activos", mejorSi: "baja", esPorcentaje: false, calcular: (e, dias) => (e.ventasNetas > 0 ? (e.cuentasPorCobrarNetas * dias) / e.ventasNetas : null) },
   { codigo: "rotacionInventario", numero: 6, nombre: "Rotación del inventario", categoria: "Utilización de activos", mejorSi: "sube", esPorcentaje: false, calcular: (e) => div(e.ventasNetas, e.inventarios) },
   { codigo: "rotacionActivosFijos", numero: 7, nombre: "Rotación de activos fijos", categoria: "Utilización de activos", mejorSi: "sube", esPorcentaje: false, calcular: (e) => div(e.ventasNetas, e.activosFijosNetos) },
   { codigo: "rotacionActivosTotales", numero: 8, nombre: "Rotación de activos totales", categoria: "Utilización de activos", mejorSi: "sube", esPorcentaje: false, calcular: (e) => div(e.ventasNetas, e.activosTotales) },

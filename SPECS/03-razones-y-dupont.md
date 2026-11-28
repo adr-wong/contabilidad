@@ -29,6 +29,7 @@ Notas:
 - Razón rápida: definición de Saxton (solo resta inventarios). Mostrar como dato informativo la versión que también resta gastos pagados por anticipado (0.89 en 2025) — supuesto S6.
 - Cargos fijos = `ER-INTERES` + `ER-ARREND` (Altamira: dato complementario 2.1). Si la empresa no tiene arrendamientos, la razón 13 es igual a la 12.
 - Si un denominador es 0, mostrar "N/D" en vez de error.
+- Si un denominador es **negativo**, la razón tampoco está definida: un cociente con denominador negativo invierte el signo del resultado (p. ej. utilidad neta negativa ÷ ventas netas negativas daría un margen "positivo"). Se muestra **"N/D" con semáforo gris**, nunca un valor con el signo invertido ni un semáforo verde.
 - Si el promedio de industria está vacío, la razón se calcula igual y el semáforo muestra "sin referencia" (gris); no cuenta en el comentario de su categoría.
 
 ## 3. Semáforo

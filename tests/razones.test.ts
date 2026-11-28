@@ -1,6 +1,7 @@
 import { describe, expect, test } from "bun:test";
 import { altamiraFixture, genericFixture, type CasoFixture } from "../src/db/seed-fixtures";
-import { agregarPorRubro } from "../src/domain/rubros";
+import { agregarPorRubro, type RubroCodigo, type SaldoPorAnio } from "../src/domain/rubros";
+import { calcularDuPont } from "../src/domain/dupont";
 import {
   calcularEstadoResultados,
   type ParametrosEstadoResultados,
@@ -347,6 +348,173 @@ describe("razones financieras (módulo 5): casos límite", () => {
 
     expect(num(porCodigo.coberturaCargosFijos.t.valor)).toBe(num(porCodigo.interesGanado.t.valor));
     expect(num(porCodigo.coberturaCargosFijos.t1.valor)).toBe(num(porCodigo.interesGanado.t1.valor));
+  });
+});
+
+describe("razones financieras (módulo 5): denominador no positivo (≤ 0)", () => {
+  /** Razones de Altamira con algunos rubros alterados. */
+  function razonesCon(
+    cambios: Partial<Record<RubroCodigo, SaldoPorAnio>>,
+  ): Razones {
+    const { porRubro } = agregarPorRubro(altamiraFixture.cuentas);
+    const modificado = { ...porRubro, ...cambios };
+    const er = calcularEstadoResultados(modificado, paramsEr(altamiraFixture));
+    const balance = calcularBalanceGeneral(modificado, er);
+    return calcularRazones(
+      modificado,
+      er,
+      balance,
+      altamiraFixture.industria,
+      paramsRazones(altamiraFixture),
+    );
+  }
+
+  const cero = { t: 0, t1: 0, t2: 0 };
+  const negativo = (valor: number): SaldoPorAnio => ({ t: valor, t1: 0, t2: 0 });
+
+  test("ventas netas negativas: margen y periodo promedio de cobranza son N/D en gris", () => {
+    // Caso reportado: ventas brutas 0 con devoluciones → ventas netas < 0.
+    const { porRubro } = agregarPorRubro(altamiraFixture.cuentas);
+    const modificado = {
+      ...porRubro,
+      "ER-VENTAS": cero,
+      "ER-DEVOL": { t: 404450, t1: 0, t2: 0 },
+    };
+    const er = calcularEstadoResultados(modificado, paramsEr(altamiraFixture));
+    expect(er.t.ventasNetas).toBeLessThan(0);
+
+    const balance = calcularBalanceGeneral(modificado, er);
+    const { porCodigo } = calcularRazones(
+      modificado,
+      er,
+      balance,
+      altamiraFixture.industria,
+      paramsRazones(altamiraFixture),
+    );
+
+    // Antes: UN ÷ VN daba un margen positivo de miles de puntos, en verde.
+    expect(porCodigo.margenUtilidad.t.valor).toBeNull();
+    expect(porCodigo.margenUtilidad.t.semaforo).toBe("gris");
+    expect(porCodigo.periodoPromedioCobranza.t.valor).toBeNull();
+    expect(porCodigo.periodoPromedioCobranza.t.semaforo).toBe("gris");
+  });
+
+  test("ninguna razón muestra un valor con signo invertido ni semáforo verde en ese caso", () => {
+    const { porRubro } = agregarPorRubro(altamiraFixture.cuentas);
+    const modificado = {
+      ...porRubro,
+      "ER-VENTAS": cero,
+      "ER-DEVOL": { t: 404450, t1: 0, t2: 0 },
+    };
+    const er = calcularEstadoResultados(modificado, paramsEr(altamiraFixture));
+    const balance = calcularBalanceGeneral(modificado, er);
+    const { razones } = calcularRazones(
+      modificado,
+      er,
+      balance,
+      altamiraFixture.industria,
+      paramsRazones(altamiraFixture),
+    );
+
+    for (const razon of razones) {
+      expect(razon.t.valor === null || Number.isFinite(razon.t.valor)).toBe(true);
+      if (razon.t.valor === null) {
+        expect(razon.t.semaforo).toBe("gris");
+      }
+    }
+    // El síntoma reportado era un semáforo verde con el signo invertido.
+    expect(razones.filter((r) => r.t.semaforo === "verde")).toHaveLength(0);
+  });
+
+  test("cada denominador no positivo deja su razón en N/D y semáforo gris", () => {
+    const casos: readonly {
+      readonly nombre: string;
+      readonly cambios: Partial<Record<RubroCodigo, SaldoPorAnio>>;
+      readonly codigos: readonly CodigoRazon[];
+    }[] = [
+      {
+        nombre: "ventas netas negativas",
+        cambios: { "ER-VENTAS": cero, "ER-DEVOL": { t: 404450, t1: 0, t2: 0 } },
+        codigos: ["margenUtilidad", "periodoPromedioCobranza"],
+      },
+      {
+        nombre: "CxC netas negativas",
+        cambios: { "AC-CXC": negativo(-1000) },
+        codigos: ["rotacionCxc"],
+      },
+      {
+        nombre: "inventarios negativos",
+        cambios: { "AC-INV": negativo(-1000) },
+        codigos: ["rotacionInventario"],
+      },
+      {
+        nombre: "activos fijos netos negativos",
+        cambios: { "AF-BRUTO": cero, "AF-DEPACUM": { t: 1000, t1: 0, t2: 0 } },
+        codigos: ["rotacionActivosFijos"],
+      },
+      {
+        nombre: "activos totales no positivos",
+        cambios: { "AC-CAJA": negativo(-99999999) },
+        codigos: ["roa", "rotacionActivosTotales", "deudasActivos"],
+      },
+      {
+        nombre: "pasivos circulantes no positivos",
+        cambios: { "PC-CXP": negativo(-99999999) },
+        codigos: ["razonCirculante", "razonRapida"],
+      },
+      {
+        nombre: "gastos por intereses no positivos",
+        cambios: { "ER-INTERES": negativo(-99999999) },
+        codigos: ["interesGanado", "coberturaCargosFijos"],
+      },
+      {
+        nombre: "capital contable no positivo",
+        cambios: { "CAP-SOCIAL": negativo(-99999999) },
+        codigos: ["roe"],
+      },
+    ];
+
+    for (const caso of casos) {
+      const { porCodigo } = razonesCon(caso.cambios);
+      for (const codigo of caso.codigos) {
+        const razon = porCodigo[codigo];
+        expect(razon.t.valor, `${caso.nombre} · ${codigo} (t)`).toBeNull();
+        expect(razon.t.semaforo, `${caso.nombre} · ${codigo} (t)`).toBe("gris");
+      }
+    }
+  });
+
+  test("el dato informativo de la razón rápida también es N/D con pasivos no positivos", () => {
+    // Solo se altera el año t: en t−1 los pasivos circulantes siguen positivos.
+    const { porCodigo } = razonesCon({ "PC-CXP": negativo(-99999999) });
+    expect(porCodigo.razonRapida.razonRapidaAlternativa).toBeNull();
+    expect(porCodigo.razonRapida.razonRapidaAlternativaT1).not.toBeNull();
+  });
+
+  test("Du Pont no produce NaN ni Infinity cuando el margen es N/D", () => {
+    const { porRubro } = agregarPorRubro(altamiraFixture.cuentas);
+    const modificado = {
+      ...porRubro,
+      "ER-VENTAS": cero,
+      "ER-DEVOL": { t: 404450, t1: 0, t2: 0 },
+    };
+    const er = calcularEstadoResultados(modificado, paramsEr(altamiraFixture));
+    const balance = calcularBalanceGeneral(modificado, er);
+    const razones = calcularRazones(
+      modificado,
+      er,
+      balance,
+      altamiraFixture.industria,
+      paramsRazones(altamiraFixture),
+    );
+    const dupont = calcularDuPont(razones);
+
+    expect(dupont.t.margen).toBeNull();
+    expect(dupont.t.roa).toBeNull();
+    expect(dupont.t.roe).toBeNull();
+    for (const valor of Object.values(dupont.t)) {
+      if (typeof valor === "number") expect(Number.isFinite(valor)).toBe(true);
+    }
   });
 });
 

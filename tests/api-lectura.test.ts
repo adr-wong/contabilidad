@@ -164,6 +164,40 @@ describe("GET /api/empresas/:id/resultados", () => {
     });
   });
 
+  test("caso límite L3: ventas netas negativas → razones N/D en gris y reporte N/D", async () => {
+    await conApi(async ({ conexion, api }) => {
+      const id = idAltamira(conexion);
+      // Ventas brutas del año t a 0: con las devoluciones ya cargadas, las
+      // ventas netas quedan negativas y las razones se indefinirían.
+      conexion.sqlite.run(
+        "UPDATE cuentas SET haber_t = 0 WHERE empresa_id = ? AND nombre = 'Ventas brutas'",
+        [id],
+      );
+
+      const datos = await cuerpo<ResultadoEmpresa>(
+        await peticion(api, `/api/empresas/${id}/resultados`),
+      );
+      expect(datos.estadoResultados.t.ventasNetas).toBeLessThan(0);
+
+      const porCodigo = datos.razones.porCodigo;
+      expect(porCodigo.margenUtilidad.t.valor).toBeNull();
+      expect(porCodigo.margenUtilidad.t.semaforo).toBe("gris");
+      expect(porCodigo.periodoPromedioCobranza.t.valor).toBeNull();
+      expect(porCodigo.periodoPromedioCobranza.t.semaforo).toBe("gris");
+      // Ninguna razón con semáforo verde (el síntoma era un verde con signo invertido).
+      expect(datos.razones.razones.filter((r) => r.t.semaforo === "verde")).toHaveLength(0);
+      // Du Pont y los comentarios no rompen con N/D.
+      expect(datos.dupont.t.margen).toBeNull();
+      expect(datos.dupont.t.roe).toBeNull();
+      expect(datos.comentarios.comentarios).toHaveLength(4);
+
+      // El reporte publicado muestra N/D en lugar de un valor invertido.
+      const csv = await (await peticion(api, `/api/empresas/${id}/exportar/csv`)).text();
+      expect(csv).toContain("margenUtilidad");
+      expect(csv).toContain("N/D");
+    });
+  });
+
   test("reporta cuentas sin clasificar en el resultado y en VA-7", async () => {
     await conApi(async ({ conexion, api }) => {
       const id = idAltamira(conexion);

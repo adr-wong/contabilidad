@@ -257,3 +257,14 @@ h1 { font-size: 2rem; margin: 0 0 1rem; }
 .grafico-tooltip p { margin: 0; }
 .grafico-tooltip-titulo { font-weight: 700; color: #183b43; }
 @media (max-width: 800px) { .indicador-tabla { min-width: 520px; } }
+.validacion-t1 { max-width: 1100px; }
+.validacion-t1-tabla { min-width: 760px; }
+.comparacion-vista { max-width: 1180px; }
+.comparacion-acciones { display: flex; flex-wrap: wrap; align-items: center; gap: .8rem; }
+.comparacion-acciones .reporte-nota { max-width: 46rem; }
+.comparacion-tabla { min-width: 820px; }
+.comparacion-cambiada > th, .comparacion-cambiada > td { background: #fff7e8; }
+.comparacion-tendencia { font-weight: 700; white-space: nowrap; }
+.comparacion-mejora { color: #155b32; }
+.comparacion-empeora { color: #991729; }
+.comparacion-sinCambio, .comparacion-sinDato { color: #46545d; }

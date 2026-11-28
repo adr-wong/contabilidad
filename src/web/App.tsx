@@ -14,6 +14,8 @@ import { VistaFlujoEfectivo } from "./VistaFlujoEfectivo";
 import { VistaRazones } from "./VistaRazones";
 import { VistaHorizontalVertical } from "./VistaHorizontalVertical";
 import { VistaIndicadores } from "./VistaIndicadores";
+import { VistaValidacionT1 } from "./VistaValidacionT1";
+import { VistaComparacion } from "./VistaComparacion";
 import { mensajeCargaCaptura } from "./presentacion-captura";
 
 const inicial: EstadoAcciones = { empresas: [], empresaId: null, resultados: null, datosEmpresa: null, capturaDesactualizada: false, revisionCaptura: 0, ocupado: false, mensaje: "", error: "", cargandoEmpresas: true, errorEmpresas: "", cargandoResultados: false, errorResultados: "" };
@@ -74,6 +76,8 @@ export default function App({ estadoInicial = inicial, vistaInicial = "menu" }: 
     {vista === "razones" && <VistaRazones resultado={resultadoActual} datos={datosActuales} desactualizada={estado.capturaDesactualizada} onReintentar={empresaId !== null ? () => { void control.recargarLecturas(empresaId); } : undefined} />}
     {vista === "horizontal" && <VistaHorizontalVertical resultado={resultadoActual} datos={datosActuales} desactualizada={estado.capturaDesactualizada} onReintentar={empresaId !== null ? () => { void control.recargarLecturas(empresaId); } : undefined} />}
     {vista === "indicadores" && <VistaIndicadores resultado={resultadoActual} datos={datosActuales} desactualizada={estado.capturaDesactualizada} onReintentar={empresaId !== null ? () => { void control.recargarLecturas(empresaId); } : undefined} />}
+    {vista === "validacion" && <VistaValidacionT1 resultado={resultadoActual} desactualizada={estado.capturaDesactualizada} onReintentar={empresaId !== null ? () => { void control.recargarLecturas(empresaId); } : undefined} />}
+    {vista === "comparacion" && <VistaComparacion resultado={resultadoActual} desactualizada={estado.capturaDesactualizada} onReintentar={empresaId !== null ? () => { void control.recargarLecturas(empresaId); } : undefined} onFijarLineaBase={empresaId !== null ? () => { void control.lineaBase(empresaId); } : undefined} ocupado={estado.ocupado} />}
     {mensajeCaptura && <p role="status">{mensajeCaptura}</p>}
   </AppLayout>;
 }

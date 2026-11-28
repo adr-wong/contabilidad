@@ -52,12 +52,11 @@ export function AppLayout({ empresas, empresaId, vista, onSeleccionarEmpresa, on
       <header className="barra">
         <div className="identidad"><strong title={empresa?.nombre}>{empresa?.nombre ?? "Análisis financiero"}</strong><span>{empresa ? `${empresa.anioT} vs. ${empresa.anioT - 1}` : "Sin empresa seleccionada"}</span></div>
         <div className="controles">
-          <label>Empresa <select value={empresaId ?? ""} onChange={(event) => onSeleccionarEmpresa(Number(event.target.value))} disabled={!empresas.length || selectorDisabled}>
+          <label>Empresa <select title="Cambiar la empresa analizada" aria-label="Empresa" value={empresaId ?? ""} onChange={(event) => onSeleccionarEmpresa(Number(event.target.value))} disabled={!empresas.length || selectorDisabled}>
             {!empresa && <option value="">Sin empresas</option>}
             {empresas.map((item) => <option key={item.id} value={item.id}>{item.nombre}</option>)}
           </select></label>
-          <span className="estado">{estadoBalance ?? "Validando balance"}</span>
-          <button type="button" onClick={() => onNavegar("menu")}>Menú</button>
+          <span className="estado" role="status" title="Estado de cuadre del balance">{estadoBalance ?? "Validando balance"}</span>
         </div>
       </header>
       {banner && <div className="banner">{banner}</div>}

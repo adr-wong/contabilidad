@@ -503,13 +503,24 @@ export interface VistaHorizontalVerticalProps {
   readonly pestanaInicial?: PestanaHorizontalVertical;
 }
 
-/** Paleta local de los gráficos: sin recursos externos. */
-const COLORES = ["#35616a", "#ad5c05", "#155b32", "#7a1220", "#4b3f8f", "#7c8b93"];
+/**
+ * Paleta local de los gráficos: sin recursos externos.
+ *
+ * Serie 1 en `--primary` (#0052ff) y el resto en la rampa de grises del
+ * sistema (--ink, --body, --muted, --muted-soft, --hairline). En esta vista
+ * ninguna serie codifica un signo, así que no se usan los colores semánticos
+ * de texto (verde/rojo/ámbar), reservados para los gráficos donde el color
+ * significa positivo/negativo.
+ */
+const COLORES = ["#0052ff", "#0a0b0d", "#5b616e", "#7c828a", "#a8acb3", "#dee1e6"];
 
-/** Clase de una celda numérica: alineada a la derecha y gris si es N/D. */
+/**
+ * Clase de una celda numérica: alineada a la derecha, en tipografía mono
+ * tabular (`numero`) cuando hay cifra y gris si es N/D.
+ */
 function claseNumero(valor: number | null | undefined): string {
   return typeof valor === "number" && Number.isFinite(valor)
-    ? "reporte-num"
+    ? "reporte-num numero"
     : "reporte-num hv-nd";
 }
 
@@ -569,9 +580,9 @@ function TablaAnalisis({
                   <span className="hv-oculto"> Variación resaltada</span>
                 )}
               </th>
-              <td className="reporte-num">{formatearUsd(fila.valorT)}</td>
-              <td className="reporte-num">{formatearUsd(fila.valorT1)}</td>
-              <td className="reporte-num">{formatearUsd(fila.horizontal.absoluta)}</td>
+              <td className="reporte-num numero">{formatearUsd(fila.valorT)}</td>
+              <td className="reporte-num numero">{formatearUsd(fila.valorT1)}</td>
+              <td className="reporte-num numero">{formatearUsd(fila.horizontal.absoluta)}</td>
               <td className={claseNumero(fila.horizontal.porcentual)}>
                 {formatearPorcentaje(fila.horizontal.porcentual)}
               </td>
@@ -828,7 +839,7 @@ export function VistaHorizontalVertical({
           }
         >
           <BarChart width={720} height={300} data={datosEr}>
-            <CartesianGrid strokeDasharray="3 3" stroke="#c4d8d4" />
+            <CartesianGrid strokeDasharray="3 3" stroke="#dee1e6" />
             <XAxis dataKey="periodo" tick={{ fontSize: 14 }} />
             <YAxis
               tick={{ fontSize: 14 }}
@@ -896,7 +907,7 @@ export function VistaHorizontalVertical({
           }
         >
           <BarChart width={720} height={300} data={datosBalance}>
-            <CartesianGrid strokeDasharray="3 3" stroke="#c4d8d4" />
+            <CartesianGrid strokeDasharray="3 3" stroke="#dee1e6" />
             <XAxis dataKey="periodo" tick={{ fontSize: 14 }} />
             <YAxis
               tick={{ fontSize: 14 }}
@@ -962,7 +973,7 @@ export function VistaHorizontalVertical({
           }
         >
           <BarChart width={720} height={320} data={datosRazones}>
-            <CartesianGrid strokeDasharray="3 3" stroke="#c4d8d4" />
+            <CartesianGrid strokeDasharray="3 3" stroke="#dee1e6" />
             <XAxis
               dataKey="nombre"
               tick={{ fontSize: 14 }}
@@ -1009,7 +1020,7 @@ export function VistaHorizontalVertical({
                 {variaciones.map((linea, indice) => (
                   <tr key={`${linea.clave}:${linea.nombre}:${indice}`}>
                     <th scope="row">{linea.nombre}</th>
-                    <td className="reporte-num">{formatearPorcentaje(linea.variacion)}</td>
+                    <td className="reporte-num numero">{formatearPorcentaje(linea.variacion)}</td>
                   </tr>
                 ))}
                 {sinVariaciones && (
@@ -1025,7 +1036,7 @@ export function VistaHorizontalVertical({
           }
         >
           <BarChart width={720} height={340} data={datosVariaciones} layout="vertical">
-            <CartesianGrid strokeDasharray="3 3" stroke="#c4d8d4" />
+            <CartesianGrid strokeDasharray="3 3" stroke="#dee1e6" />
             <XAxis type="number" tick={{ fontSize: 14 }} tickFormatter={(valor: number) => `${valor}%`} />
             <YAxis type="category" dataKey="nombre" width={220} tick={{ fontSize: 14 }} />
             <Tooltip formatter={(valor) => formatearTooltipPorcentaje(valor as number)} />

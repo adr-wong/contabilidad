@@ -116,7 +116,7 @@ function Caja({
       aria-label={`${etiqueta}: ${textoAccesible(valor, esPorcentaje)}`}
     >
       <span className="dupont-etiqueta">{etiqueta}</span>
-      <span className={`dupont-valor${nd ? " dupont-nd" : ""}`}>{texto}</span>
+      <span className={`dupont-valor cifra${nd ? " dupont-nd" : ""}`}>{texto}</span>
       {unidad && !nd && <span className="dupont-unidad">{unidad}</span>}
       <span className="dupont-formula">{formula}</span>
     </div>
@@ -136,8 +136,10 @@ function Conector({ operador }: { readonly operador: Operador }) {
         role="presentation"
       >
         <title>{NOMBRE_OPERADOR[operador]}</title>
-        <line x1="0" y1="10" x2="34" y2="10" stroke="#35616a" strokeWidth="2" />
-        <polygon points="34,4 44,10 34,16" fill="#35616a" />
+        {/* Conector en el tono de tinta del sistema (--ink); el tono anterior
+            (#35616a) pertenecía al tema viejo y ya no está en el sistema. */}
+        <line x1="0" y1="10" x2="34" y2="10" stroke="#0a0b0d" strokeWidth="2" />
+        <polygon points="34,4 44,10 34,16" fill="#0a0b0d" />
       </svg>
       <span className="dupont-operador">{SIMBOLO_OPERADOR[operador]}</span>
     </div>

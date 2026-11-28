@@ -55,14 +55,14 @@ export function PanelValidaciones({ resultado }: PanelValidacionesProps) {
   return <aside className="panel-validaciones" aria-labelledby={tituloId}>
     <h2 id={tituloId}>Validaciones</h2>
     <p>Las alertas no bloquean los resultados.</p>
-    <ol className="panel-validaciones-lista">
+    <ol className="panel-validaciones-lista" role="list">
       {etiquetas.map(([id, etiqueta]) => {
         const validacion = resultado?.validaciones.find((item) => item.id === id);
         const noAplica = validacion && (validacion.id === "VA-6" || validacion.id === "VA-9") && !validacion.aplica;
         const estado = !validacion ? "Pendiente" : noAplica ? (id === "VA-9" ? "Sin referencia" : "No aplica") : validacion.cumple ? "✓ Cumple" : (id === "VA-5" || id === "VA-6") ? "⚠ Aviso" : "✗ Alerta";
         const color = !validacion || noAplica ? "gris" : validacion.cumple ? "verde" : (id === "VA-5" || id === "VA-6") ? "amarillo" : "rojo";
         return <li key={id}>
-          <div><strong>{id} · {etiqueta}</strong> <span className={`semaforo-${color}`}>{estado}</span></div>
+          <div className="panel-validaciones-cabecera"><strong className="panel-validaciones-titulo">{id} · {etiqueta}</strong> <span className={`panel-validaciones-estado semaforo-${color} badge`}>{estado}</span></div>
           {validacion && detalle(validacion)}
         </li>;
       })}

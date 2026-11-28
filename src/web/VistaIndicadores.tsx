@@ -172,26 +172,40 @@ export interface LineaDupont {
 /**
  * Barras de contribución del Du Pont descompuesto: el efecto de cada factor
  * en puntos porcentuales del ROE y su aporte relativo al ΔROE.
+ *
+ * `anioT` y `anioT1` son opcionales: la vista los pasa para rotular las
+ * fórmulas con los años de la empresa. Si no se pasan, las fórmulas usan la
+ * notación genérica `t` y `t−1`: nunca se fija un año (regla de genericidad).
  */
-export function barrasDupont(datos: DupontDescompuesto): LineaDupont[] {
+export function barrasDupont(
+  datos: DupontDescompuesto,
+  anioT?: number,
+  anioT1?: number,
+): LineaDupont[] {
+  const actual = anioT === undefined ? "M(t)" : `M${anioT}`;
+  const previo = anioT1 === undefined ? "M(t−1)" : `M${anioT1}`;
+  const rotacionPrevia = anioT1 === undefined ? "R(t−1)" : `R${anioT1}`;
+  const rotacionActual = anioT === undefined ? "R(t)" : `R${anioT}`;
+  const apalancamientoPrevio = anioT1 === undefined ? "L(t−1)" : `L${anioT1}`;
+  const apalancamientoActual = anioT === undefined ? "L(t)" : `L${anioT}`;
   return [
     {
       nombre: "Efecto margen",
       puntos: datos.efectoMargen === null ? null : datos.efectoMargen * 100,
       porcentaje: datos.porcentajeMargen,
-      formula: "(M₂₅ − M₂₄) × R₂₄ × L₂₄",
+      formula: `(${actual} − ${previo}) × ${rotacionPrevia} × ${apalancamientoPrevio}`,
     },
     {
       nombre: "Efecto rotación",
       puntos: datos.efectoRotacion === null ? null : datos.efectoRotacion * 100,
       porcentaje: datos.porcentajeRotacion,
-      formula: "M₂₅ × (R₂₅ − R₂₄) × L₂₄",
+      formula: `${actual} × (${rotacionActual} − ${rotacionPrevia}) × ${apalancamientoPrevio}`,
     },
     {
       nombre: "Efecto endeudamiento",
       puntos: datos.efectoEndeudamiento === null ? null : datos.efectoEndeudamiento * 100,
       porcentaje: datos.porcentajeEndeudamiento,
-      formula: "M₂₅ × R₂₅ × (L₂₅ − L₂₄)",
+      formula: `${actual} × ${rotacionActual} × (${apalancamientoActual} − ${apalancamientoPrevio})`,
     },
   ];
 }
@@ -216,8 +230,16 @@ export function mensajeAbsorcionCapitalTrabajo(datos: UtilidadVsFlujo): string {
 /* Componentes de presentación                                         */
 /* ------------------------------------------------------------------ */
 
-/** Paleta local de los gráficos: sin recursos externos. */
-const COLORES = ["#35616a", "#ad5c05", "#155b32", "#7a1220", "#4b3f8f", "#7c8b93"];
+/**
+ * Paleta local de los gráficos: sin recursos externos.
+ *
+ * Índice 0: serie de totales en `--primary` (#0052ff). Índices 2 y 3: signo de
+ * la partida (--semantic-up-text #0a7a4a y --semantic-down-text #b3202c),
+ * porque en el puente de capital de trabajo y en la descomposición del Du Pont
+ * el color codifica positivo/negativo. Los índices libres quedan en grises del
+ * sistema.
+ */
+const COLORES = ["#0052ff", "#7c828a", "#0a7a4a", "#b3202c", "#a8acb3", "#dee1e6"];
 
 /** Clase de una celda numérica: alineada a la derecha y gris si es N/D. */
 function claseNumero(valor: number | null | undefined): string {
@@ -247,7 +269,7 @@ function Tarjeta({
       <h3 id={`${id}-titulo`}>{titulo}</h3>
       <p className="indicador-formula">{formula}</p>
       <p className="indicador-principal-etiqueta">{principalEtiqueta}</p>
-      <p className="indicador-principal">{principal}</p>
+      <p className="indicador-principal cifra">{principal}</p>
       {children}
     </article>
   );
@@ -340,7 +362,7 @@ export function VistaIndicadores({
   const tasaIsr = datos?.parametros.tasaIsr ?? null;
 
   const segmentosT = puenteFlujoOperacion(indicadores.e.t);
-  const lineasDupont = barrasDupont(indicadores.f);
+  const lineasDupont = barrasDupont(indicadores.f, anioT, anioT1);
 
   const datosPuente = segmentosT.map((segmento) => ({
     nombre: segmento.nombre,
@@ -749,7 +771,7 @@ export function VistaIndicadores({
           }
         >
           <BarChart width={720} height={320} data={datosPuente}>
-            <CartesianGrid strokeDasharray="3 3" stroke="#c4d8d4" />
+            <CartesianGrid strokeDasharray="3 3" stroke="#dee1e6" />
             <XAxis dataKey="nombre" tick={{ fontSize: 14 }} interval={0} angle={-15} textAnchor="end" height={70} />
             <YAxis
               tick={{ fontSize: 14 }}
@@ -777,7 +799,7 @@ export function VistaIndicadores({
       <Tarjeta
         id="indicador-f"
         titulo="f. Du Pont descompuesto"
-        formula="Efecto margen = (M₂₅ − M₂₄) × R₂₄ × L₂₄ · Efecto rotación = M₂₅ × (R₂₅ − R₂₄) × L₂₄ · Efecto endeudamiento = M₂₅ × R₂₅ × (L₂₅ − L₂₄)"
+        formula={`Efecto margen = (M${anioT} − M${anioT1}) × R${anioT1} × L${anioT1} · Efecto rotación = M${anioT} × (R${anioT} − R${anioT1}) × L${anioT1} · Efecto endeudamiento = M${anioT} × R${anioT} × (L${anioT} − L${anioT1})`}
         principal={
           indicadores.f.deltaRoe === null
             ? "N/D"
@@ -810,7 +832,7 @@ export function VistaIndicadores({
             ))}
             <tr className="reporte-subtotal">
               <th scope="row">ΔROE total</th>
-              <td className="indicador-formula">ROE₂₅ − ROE₂₄</td>
+              <td className="indicador-formula">ROE{anioT} − ROE{anioT1}</td>
               <td className="reporte-num">
                 {indicadores.f.deltaRoe === null
                   ? "N/D"
@@ -860,7 +882,7 @@ export function VistaIndicadores({
           }
         >
           <BarChart width={720} height={300} data={datosDupont}>
-            <CartesianGrid strokeDasharray="3 3" stroke="#c4d8d4" />
+            <CartesianGrid strokeDasharray="3 3" stroke="#dee1e6" />
             <XAxis dataKey="nombre" tick={{ fontSize: 14 }} interval={0} angle={-15} textAnchor="end" height={60} />
             <YAxis tick={{ fontSize: 14 }} tickFormatter={(valor: number) => `${formatearDecimal(valor)} p.p.`} />
             <Tooltip

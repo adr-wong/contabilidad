@@ -66,19 +66,19 @@ export function MenuPrincipal({ resultado, onNavegar, onRestaurar, onCargarCaso,
     <section aria-label="Resumen financiero"><h2>Resumen {resultado?.empresa.anioT ?? ""}</h2>
       <div className="menu-kpis">{tarjetas.map((tarjeta) => <article className="menu-kpi" key={tarjeta.nombre}>
         <h3>{tarjeta.nombre}</h3><details><summary>Fórmula</summary><p>{tarjeta.formula}</p></details>
-        <p className="menu-cifra">{tarjeta.esRoe ? porcentaje(tarjeta.actual) : dinero(tarjeta.actual)}</p>
+        <p className="menu-cifra cifra">{tarjeta.esRoe ? porcentaje(tarjeta.actual) : dinero(tarjeta.actual)}</p>
         <p>Variación absoluta vs. {resultado ? resultado.empresa.anioT - 1 : "t−1"}: {diferencia(tarjeta.actual, tarjeta.anterior, !!tarjeta.esRoe)}</p>
         {tarjeta.esRoe && <p className={`semaforo-${colorRoe}`}>Semáforo {colorRoe}: {textoSemaforo[colorRoe]}</p>}
       </article>)}</div>
-      <p className="menu-chip">Validación t−1: {estadoVA9}</p>
+      <p className="menu-chip badge">Validación t−1: {estadoVA9}</p>
     </section>
-    <section aria-label="Accesos a módulos"><h2>Accesos</h2><div className="accesos">{vistas.slice(1).map((vista) => <button type="button" key={vista.id} onClick={() => onNavegar(vista.id)}>{vista.nombre}</button>)}</div></section>
+    <section aria-label="Accesos a módulos"><h2>Accesos</h2><div className="accesos">{vistas.slice(1).map((vista) => <button type="button" className="boton-acceso" key={vista.id} onClick={() => onNavegar(vista.id)}>{vista.nombre}</button>)}</div></section>
     <section className="menu-acciones" aria-label="Acciones de datos"><h2>Acciones de datos</h2>
-      {mensaje && <p role="status">{mensaje}</p>}{error && <p role="alert">{error}</p>}{error?.includes("se aplicó") && <button type="button" disabled={ocupado} onClick={onRecargar}>Recargar datos</button>}
-      <div className="menu-botones"><button type="button" disabled={ocupado} onClick={() => setConfirmacion("restaurar")}>Restaurar caso inicial</button><button type="button" disabled={ocupado} onClick={() => setConfirmacion("cargar")}>Cargar caso de prueba</button><button type="button" disabled={ocupado || !resultado} onClick={onFijarLineaBase}>Fijar línea base</button></div>
+      {mensaje && <p role="status">{mensaje}</p>}{error && <p role="alert">{error}</p>}{error?.includes("se aplicó") && <button type="button" className="boton-secundario" disabled={ocupado} onClick={onRecargar}>Recargar datos</button>}
+      <div className="menu-botones"><button type="button" className="boton-secundario" disabled={ocupado} onClick={() => setConfirmacion("restaurar")}>Restaurar caso inicial</button><button type="button" className="boton-secundario" disabled={ocupado} onClick={() => setConfirmacion("cargar")}>Cargar caso de prueba</button><button type="button" className="boton-secundario" disabled={ocupado || !resultado} onClick={onFijarLineaBase}>Fijar línea base</button></div>
       <p>{resultado?.lineaBase ? "Línea base fijada; fecha no disponible." : "Sin línea base fijada."}</p>
-      {confirmacion && <div className="menu-confirmacion"><p>Esta acción reemplazará los datos de su caso {confirmacion === "restaurar" ? "inicial" : "de prueba"}. ¿Desea continuar?</p><button type="button" disabled={ocupado} onClick={() => { if (confirmacion === "restaurar") onRestaurar(); else onCargarCaso(); setConfirmacion(null); }}>Confirmar</button> <button type="button" disabled={ocupado} onClick={() => setConfirmacion(null)}>Cancelar</button></div>}
-      <form onSubmit={crear}><h3>Empresa nueva</h3><label>Nombre <input required value={nombre} onChange={(e) => setNombre(e.target.value)} disabled={ocupado} /></label><label>Año t <input type="number" required min="3" max="9999" step="1" value={anio} onChange={(e) => setAnio(e.target.value)} disabled={ocupado} /></label><button type="submit" disabled={ocupado}>Crear empresa</button></form>
+      {confirmacion && <div className="menu-confirmacion"><p>Esta acción reemplazará los datos de su caso {confirmacion === "restaurar" ? "inicial" : "de prueba"}. ¿Desea continuar?</p><button type="button" className="boton-primario" disabled={ocupado} onClick={() => { if (confirmacion === "restaurar") onRestaurar(); else onCargarCaso(); setConfirmacion(null); }}>Confirmar</button> <button type="button" className="boton-terciario" disabled={ocupado} onClick={() => setConfirmacion(null)}>Cancelar</button></div>}
+      <form onSubmit={crear}><h3>Empresa nueva</h3><label>Nombre <input required value={nombre} onChange={(e) => setNombre(e.target.value)} disabled={ocupado} /></label><label>Año t <input type="number" required min="3" max="9999" step="1" value={anio} onChange={(e) => setAnio(e.target.value)} disabled={ocupado} /></label><button type="submit" className="boton-primario" disabled={ocupado}>Crear empresa</button></form>
     </section>
   </div>;
 }

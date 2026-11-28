@@ -181,9 +181,12 @@ function esNoDisponible(valor: number | null | undefined): boolean {
   return typeof valor !== "number" || !Number.isFinite(valor);
 }
 
-/** Clase de una celda numérica: alineada a la derecha y gris si es N/D. */
+/**
+ * Clase de una celda numérica: alineada a la derecha, en tipografía mono
+ * tabular (`numero`) cuando hay cifra y gris si es N/D.
+ */
 function claseNumero(valor: number | null | undefined): string {
-  return esNoDisponible(valor) ? "reporte-num razon-nd" : "reporte-num";
+  return esNoDisponible(valor) ? "reporte-num razon-nd" : "reporte-num numero";
 }
 
 /** Referencia de industria de una razón; `null` si no hay promedio capturado. */

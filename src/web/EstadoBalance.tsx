@@ -197,21 +197,21 @@ export function hayDescuadre(datos: EstadoBalanceDatos): boolean {
 export function EstadoBalance({ datos }: { datos: EstadoBalanceDatos }) {
   if (datos.tipo === "sin-empresa") {
     return (
-      <span className="estado-estado estado-indisponible" role="status">
+      <span className="estado-estado estado-indisponible badge" role="status">
         Sin empresa seleccionada
       </span>
     );
   }
   if (datos.tipo === "cargando") {
     return (
-      <span className="estado-estado estado-indisponible" role="status">
+      <span className="estado-estado estado-indisponible badge" role="status">
         Validando balance…
       </span>
     );
   }
   if (datos.tipo === "error") {
     return (
-      <span className="estado-estado estado-indisponible" role="status">
+      <span className="estado-estado estado-indisponible badge" role="status">
         Balance no disponible
       </span>
     );
@@ -219,21 +219,21 @@ export function EstadoBalance({ datos }: { datos: EstadoBalanceDatos }) {
   const va2 = buscarValidacionCuadre(datos.validaciones, "VA-2");
   if (!va2) {
     return (
-      <span className="estado-estado estado-indisponible" role="status">
+      <span className="estado-estado estado-indisponible badge" role="status">
         Balance no disponible
       </span>
     );
   }
   if (va2.cumple) {
     return (
-      <span className="estado-estado estado-ok" role="status">
+      <span className="estado-estado estado-ok badge" role="status">
         ✓ Balance cuadra
       </span>
     );
   }
   return (
     <span
-      className="estado-estado estado-error"
+      className="estado-estado estado-error badge"
       role="status"
       title={tituloDiferencia(va2.diferencia)}
     >

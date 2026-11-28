@@ -130,6 +130,65 @@ describe("estatus de balance en la barra superior", () => {
   });
 });
 
+describe("coherencia entre el indicador de cuadre y el banner", () => {
+  test("no marca cuadra si falla VA-1 aunque VA-2 cumpla", () => {
+    const html = renderToStaticMarkup(
+      <EstadoBalance datos={datosListo([va1(false, 10), va2(true, 0)])} />,
+    );
+    expect(html).not.toContain("Balance cuadra");
+    expect(html).toContain("✗ Descuadre");
+  });
+
+  test("no marca cuadra si falla VA-3 o VA-4 (años t−1 y t−2)", () => {
+    const html3 = renderToStaticMarkup(
+      <EstadoBalance datos={datosListo([va2(true, 0), va3(false, 20)])} />,
+    );
+    const html4 = renderToStaticMarkup(
+      <EstadoBalance datos={datosListo([va2(true, 0), va4(false, 30)])} />,
+    );
+    expect(html3).not.toContain("Balance cuadra");
+    expect(html4).not.toContain("Balance cuadra");
+    expect(html3).toContain("✗ Descuadre");
+    expect(html4).toContain("✗ Descuadre");
+  });
+
+  test("lista los años afectados y no suma las diferencias", () => {
+    const html = renderToStaticMarkup(
+      <EstadoBalance datos={datosListo([va2(true, 0), va3(false, 20), va4(false, 30)])} />,
+    );
+    expect(html).toContain(String(ANIO_T - 1));
+    expect(html).toContain(String(ANIO_T - 2));
+    // 20 + 30 = 50 nunca se muestra: las diferencias no se suman.
+    expect(html).not.toContain("US$ 50");
+  });
+
+  test("el indicador y el banner nunca se contradicen", () => {
+    const casos: readonly (readonly ValidacionEmpresa[])[] = [
+      [va1(true, 0), va2(true, 0), va3(true, 0), va4(true, 0)],
+      [va2(true, 0)],
+      [va2(false, 1500)],
+      [va1(false, 10), va2(true, 0)],
+      [va3(false, 20)],
+      [va4(false, 30)],
+    ];
+    for (const validaciones of casos) {
+      const datos = datosListo(validaciones);
+      const chip = renderToStaticMarkup(<EstadoBalance datos={datos} />);
+      const banner = renderToStaticMarkup(<BannerBalance datos={datos} />);
+      const hayBanner = banner.includes("banner-descuadre");
+      expect(chip.includes("Balance cuadra")).toBe(!hayBanner);
+    }
+  });
+
+  test("sin VA-2 el indicador es neutro y no afirma que cuadra", () => {
+    const datos = datosListo([va1(true, 0)]);
+    const chip = renderToStaticMarkup(<EstadoBalance datos={datos} />);
+    expect(chip).not.toContain("Balance cuadra");
+    expect(chip).toContain("Balance no disponible");
+    expect(renderToStaticMarkup(<BannerBalance datos={datos} />)).toBe("");
+  });
+});
+
 describe("banner rojo de descuadre", () => {
   test("no se muestra cuando el balance cuadra", () => {
     const datos = datosListo([va1(true, 0), va2(true, 0)]);

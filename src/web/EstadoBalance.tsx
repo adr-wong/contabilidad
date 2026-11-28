@@ -188,12 +188,35 @@ export function hayDescuadre(datos: EstadoBalanceDatos): boolean {
 }
 
 /**
+ * Años absolutos afectados por los descuadres, sin repetir y en orden
+ * ascendente. Se usan para rotular el indicador de la barra superior, de
+ * modo que se vea en qué año (t, t−1 o t−2) está el descuadre.
+ */
+export function aniosDescuadre(datos: EstadoBalanceDatos): readonly number[] {
+  const anios = new Set<number>();
+  for (const descuadre of recolectarDescuadres(datos)) anios.add(descuadre.anio);
+  return [...anios].sort((a, b) => a - b);
+}
+
+/** Etiqueta de los años afectados: `(2031)` o `(2030, 2029)`. */
+export function etiquetaAniosDescuadre(datos: EstadoBalanceDatos): string {
+  const anios = aniosDescuadre(datos);
+  if (anios.length === 0) return "";
+  return ` (${anios.join(", ")})`;
+}
+
+/**
  * Estatus de balance para la barra superior.
  *
- * - `VA-2` cumple → `✓ Balance cuadra`.
- * - `VA-2` no cumple → `✗ Descuadre de US$ X` con la diferencia del backend.
+ * - Sin descuadre (ninguna de VA-1…VA-4 incumple) → `✓ Balance cuadra`.
+ * - Con descuadre en cualquiera de VA-1…VA-4 → `✗ Descuadre de US$ X` con
+ *   la diferencia tomada del backend (nunca sumada) y los años afectados.
  * - Sin empresa, cargando, error o sin validación → estado neutro, nunca un
  *   balance correcto inventado.
+ *
+ * El indicador y el banner rojo comparten la misma fuente de verdad
+ * (`recolectarDescuadres`), así que nunca puede mostrarse "cuadra" en la
+ * misma pantalla que un aviso de descuadre.
  */
 export function EstadoBalance({ datos }: { datos: EstadoBalanceDatos }) {
   if (datos.tipo === "sin-empresa") {
@@ -217,6 +240,33 @@ export function EstadoBalance({ datos }: { datos: EstadoBalanceDatos }) {
       </span>
     );
   }
+  const descuadres = recolectarDescuadres(datos);
+  const principal = descuadres.at(0);
+  if (principal) {
+    const anios = aniosDescuadre(datos);
+    const titulo =
+      descuadres.length === 1
+        ? tituloDiferencia(principal.diferencia)
+        : descuadres
+            .map((item) => `${nombreValidacion(item.id)}: ${tituloDiferencia(item.diferencia)}`)
+            .join(" · ");
+    return (
+      <span
+        className="estado-estado estado-error badge estado-abre-panel"
+        role="status"
+        title={titulo}
+        aria-label={`Descuadre de ${formatearUsd(principal.diferencia)} en el año ${anios.join(", ")}. Activar para ver la lista de descuadres.`}
+        onClick={() => {
+          if (typeof document === "undefined") return;
+          const panel = document.getElementById("panel-descuadres") as HTMLDetailsElement | null;
+          if (panel) panel.open = !panel.open;
+        }}
+      >
+        ✗ Descuadre de {formatearUsd(principal.diferencia)}
+        {etiquetaAniosDescuadre(datos)}
+      </span>
+    );
+  }
   const va2 = buscarValidacionCuadre(datos.validaciones, "VA-2");
   if (!va2) {
     return (
@@ -225,26 +275,9 @@ export function EstadoBalance({ datos }: { datos: EstadoBalanceDatos }) {
       </span>
     );
   }
-  if (va2.cumple) {
-    return (
-      <span className="estado-estado estado-ok badge" role="status">
-        ✓ Balance cuadra
-      </span>
-    );
-  }
   return (
-    <span
-      className="estado-estado estado-error badge estado-abre-panel"
-      role="status"
-      title={tituloDiferencia(va2.diferencia)}
-      aria-label={`Descuadre de ${formatearUsd(va2.diferencia)}. Activar para ver la lista de descuadres.`}
-      onClick={() => {
-        if (typeof document === "undefined") return;
-        const panel = document.getElementById("panel-descuadres") as HTMLDetailsElement | null;
-        if (panel) panel.open = !panel.open;
-      }}
-    >
-      ✗ Descuadre de {formatearUsd(va2.diferencia)}
+    <span className="estado-estado estado-ok badge" role="status">
+      ✓ Balance cuadra
     </span>
   );
 }

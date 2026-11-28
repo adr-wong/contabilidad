@@ -268,11 +268,11 @@ export function VistaComparacion({
               </caption>
               <thead>
                 <tr>
-                  <th scope="col">Indicador</th>
+                  <th scope="col" className="texto">Indicador</th>
                   <th scope="col">Línea base</th>
                   <th scope="col">Actual</th>
                   <th scope="col">Cambio</th>
-                  <th scope="col">Tendencia</th>
+                  <th scope="col" className="texto">Tendencia</th>
                 </tr>
               </thead>
               <tbody>
@@ -295,7 +295,7 @@ export function VistaComparacion({
                     <td className="reporte-num">
                       {formatearCambio(fila.cambio, fila.presentacion, fila.esPorcentaje)}
                     </td>
-                    <td className="reporte-num">
+                    <td className="reporte-num comparacion-tendencia-celda">
                       <span className={`comparacion-tendencia comparacion-${fila.tendencia}`}>
                         {flecha(fila.tendencia)} {textoTendencia(fila.tendencia)}
                       </span>

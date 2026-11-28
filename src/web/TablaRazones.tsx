@@ -271,14 +271,14 @@ export function TablaRazones({ resultado, industria }: TablaRazonesProps) {
           </caption>
           <thead>
             <tr>
-              <th scope="col">Razón</th>
-              <th scope="col">Fórmula</th>
+              <th scope="col" className="texto">Razón</th>
+              <th scope="col" className="texto">Fórmula</th>
               <th scope="col">{anioT1}</th>
               <th scope="col">{anioT}</th>
               <th scope="col">Industria</th>
               <th scope="col">Semáforo {anioT1}</th>
               <th scope="col">Semáforo {anioT}</th>
-              <th scope="col">Tendencia</th>
+              <th scope="col" className="texto">Tendencia</th>
             </tr>
           </thead>
           {grupos.map((grupo) => (

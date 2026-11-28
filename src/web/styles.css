@@ -19,6 +19,8 @@
  *     (alias equivalentes: .boton-primario / .boton-secundario / .boton-terciario).
  *   .btn-acceso     -> tarjeta-botÃ³n de acceso del menÃº.
  *   .producto-importe -> cifra monetaria de la tabla de productos (mono, derecha).
+ *   .texto / .num    -> alineacion explicita de cabeceras de tabla: texto a la
+ *     izquierda y cifras a la derecha (util en reporte-tabla, razones-tabla y hv-tabla).
  *
  * DesviaciÃ³n accesible documentada: --semantic-up / --semantic-down (#05b169 / #cf202f) son
  * los tokens de trading y no alcanzan 4.5:1 sobre blanco para texto pequeÃ±o. Para texto se
@@ -40,6 +42,9 @@
   --surface-strong: #eef0f3;
   --surface-dark: #0a0b0d;
   --surface-dark-elevated: #16181c;
+  /* Texto sobre superficie oscura (banda superior `top-nav-on-dark`). */
+  --on-dark: #ffffff;
+  --on-dark-soft: #a8acb3;
 
   /* Color: texto */
   --ink: #0a0b0d;
@@ -231,29 +236,37 @@ caption { text-align: left; }
      --altura-cabecera queda solo para offsets (estructura y panel sticky). */
   min-height: 64px;
   padding: var(--space-2) var(--space-6);
-  background: var(--canvas);
-  color: var(--ink);
-  border-bottom: 1px solid var(--hairline);
+  /* Variante `top-nav-on-dark` de DESING.md: la barra es la banda oscura
+     editorial; el resto de la pagina conserva el lienzo claro. */
+  background: var(--surface-dark);
+  color: var(--on-dark);
+  border-bottom: 1px solid var(--surface-dark-elevated);
 }
-.cabecera { position: sticky; top: 0; z-index: 3; background: var(--canvas); }
+.cabecera { position: sticky; top: 0; z-index: 3; background: var(--surface-dark); }
 .identidad { display: grid; gap: 2px; min-width: 0; flex: 1 1 auto; }
-.identidad strong { font-size: var(--text-title-md); font-weight: 600; color: var(--ink); max-width: 38vw; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.identidad span { font-size: var(--text-caption); color: var(--muted); }
+.identidad strong { font-size: var(--text-title-md); font-weight: 600; color: var(--on-dark); max-width: 38vw; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.identidad span { font-size: var(--text-caption); color: var(--on-dark-soft); }
 .controles { display: flex; align-items: center; flex-wrap: wrap; gap: var(--space-4); flex: 0 0 auto; }
-.controles label { display: flex; align-items: center; gap: var(--space-2); max-width: 24vw; font-size: var(--text-nav); color: var(--muted); }
-.controles select { max-width: 18vw; min-height: 44px; height: 44px; padding: 8px 12px; font-size: var(--text-nav); border-radius: var(--radius-md); text-overflow: ellipsis; }
+.controles label { display: flex; align-items: center; gap: var(--space-2); max-width: 24vw; font-size: var(--text-nav); color: var(--on-dark-soft); }
+.controles select { max-width: 18vw; min-height: 44px; height: 44px; padding: 8px 12px; font-size: var(--text-nav); border-radius: var(--radius-md); text-overflow: ellipsis; background: var(--surface-dark-elevated); color: var(--on-dark); border: 1px solid var(--hairline); }
 .controles button, .volver, main button { border-radius: var(--radius-pill); }
 .controles button, .volver { min-height: 44px; }
 .volver { background: transparent; color: var(--primary); font-size: var(--text-button); font-weight: 600; padding: 10px 12px; margin-bottom: var(--space-4); }
 .volver:hover:not(:disabled) { background: var(--surface-soft); }
-.estado { color: var(--body); font-size: var(--text-body-sm); }
+.estado { color: var(--on-dark-soft); font-size: var(--text-body-sm); }
 .estado-estado { display: inline-block; max-width: 30vw; overflow-wrap: anywhere; font-variant-numeric: tabular-nums; }
+/* La pastilla de cuadre usa lienzo blanco sobre la banda oscura: conserva los
+   colores semanticos oscurecidos (AA) en lugar de verdes/rojos claros que no
+   alcanzarian 4.5:1 sobre #0a0b0d. */
+.barra .estado-estado.badge { background: var(--canvas); }
 .estado-ok { color: var(--semantic-up-text); font-weight: 600; }
 .estado-error { color: var(--semantic-down-text); font-weight: 600; }
 .estado-indisponible { color: var(--muted); font-style: italic; }
 
 /* --- Banner de descuadre (no bloqueante, plano y con borde izquierdo) ----- */
-.banner { padding: 0 var(--space-6); background: var(--canvas); }
+/* El banner hereda la banda oscura de la cabecera fija; la tarjeta de alerta
+   conserva lienzo claro para que la diferencia en US$ siga legible. */
+.banner { padding: 0 var(--space-6) var(--space-2); background: var(--surface-dark); }
 .banner-descuadre {
   display: grid;
   gap: var(--space-2);
@@ -273,7 +286,7 @@ caption { text-align: left; }
 /* --- Estructura y navegaciÃ³n --------------------------------------------- */
 .app-layout { min-height: 100vh; background: var(--canvas); }
 .estructura { display: grid; grid-template-columns: 260px minmax(0, 1fr); min-height: calc(100vh - var(--altura-cabecera)); }
-nav { background: var(--canvas); padding: var(--space-4) var(--space-3); border-right: 1px solid var(--hairline-soft); }
+nav { background: var(--surface-soft); padding: var(--space-4) var(--space-3); border-right: 1px solid var(--hairline); }
 nav ul { list-style: none; padding: 0; margin: 0; display: grid; gap: 0; }
 nav ul li { border-bottom: 1px solid var(--hairline-soft); }
 nav ul li:first-child { border-top: 1px solid var(--hairline-soft); }
@@ -283,15 +296,17 @@ nav button {
   text-align: left;
   min-height: 44px;
   background: transparent;
-  color: var(--body);
+  color: var(--ink);
   border: 0;
   border-radius: var(--radius-sm);
   padding: 10px 12px;
   font-size: var(--text-nav);
   font-weight: 500;
 }
-nav button:hover:not(:disabled) { background: var(--surface-soft); color: var(--ink); }
-nav button[aria-current="page"] { background: var(--surface-strong); color: var(--ink); font-weight: 600; }
+nav button:hover:not(:disabled) { background: var(--canvas); color: var(--ink); }
+/* Un solo momento de azul de marca por banda: el item activo de la nav. */
+nav button[aria-current="page"] { background: var(--primary); color: var(--on-primary); font-weight: 600; }
+nav button[aria-current="page"]:hover:not(:disabled) { background: var(--primary-active); color: var(--on-primary); }
 main { padding: var(--space-8); min-width: 0; }
 
 /* --- MenÃº principal ------------------------------------------------------- */
@@ -304,11 +319,12 @@ main { padding: var(--space-8); min-width: 0; }
   background: var(--canvas);
   color: var(--ink);
   border: 1px solid var(--hairline);
+  border-left: 3px solid var(--primary);
   border-radius: var(--radius-xl);
   font-size: var(--text-title-sm);
   font-weight: 600;
 }
-.accesos button:hover:not(:disabled) { background: var(--canvas); border-color: var(--muted-soft); box-shadow: var(--shadow-soft); }
+.accesos button:hover:not(:disabled) { background: var(--canvas); border-color: var(--primary); box-shadow: var(--shadow-soft); }
 /* Tarjeta-botÃ³n de acceso (misma geometrÃ­a que .accesos button, usable fuera del grid). */
 .boton-acceso,
 .btn-acceso {
@@ -319,15 +335,18 @@ main { padding: var(--space-8); min-width: 0; }
   background: var(--canvas);
   color: var(--ink);
   border: 1px solid var(--hairline);
+  border-left: 3px solid var(--primary);
   border-radius: var(--radius-xl);
   font-size: var(--text-title-sm);
   font-weight: 600;
 }
 .btn-acceso:hover:not(:disabled),
-.boton-acceso:hover:not(:disabled) { background: var(--canvas); border-color: var(--muted-soft); box-shadow: var(--shadow-soft); }
+.boton-acceso:hover:not(:disabled) { background: var(--canvas); border-color: var(--primary); box-shadow: var(--shadow-soft); }
 .pendiente { border: 1px solid var(--hairline); border-left: 4px solid var(--hairline); padding: var(--space-4); background: var(--surface-soft); border-radius: 0 var(--radius-md) var(--radius-md) 0; }
 .menu-principal { display: grid; gap: var(--space-6); }
 .menu-identidad, .menu-acciones, .menu-kpi { background: var(--canvas); border: 1px solid var(--hairline); border-radius: var(--radius-xl); padding: var(--space-6); }
+/* Banda de tarjetas KPI: superficie suave sobre el lienzo del menu. */
+.menu-kpi { background: var(--surface-soft); }
 .menu-identidad, .menu-acciones form, .menu-botones { display: flex; flex-wrap: wrap; gap: var(--space-3); align-items: center; }
 .menu-identidad label, .menu-acciones label { display: grid; gap: var(--space-1); font-size: var(--text-body-sm); color: var(--muted); }
 .menu-principal input { font: inherit; border: 1px solid var(--hairline); border-radius: var(--radius-md); padding: 12px 14px; min-height: 48px; max-width: 100%; }
@@ -409,10 +428,10 @@ main { padding: var(--space-8); min-width: 0; }
 
 /* --- Tabla de cuentas (layout de 5.1 conservado) ------------------------- */
 .cuentas { min-width: 0; }
-.cuentas-desplazamiento { max-width: 100%; overflow-x: auto; }
+.cuentas-desplazamiento { max-width: 100%; overflow-x: auto; background: var(--surface-soft); border: 1px solid var(--hairline); border-radius: var(--radius-lg); }
 .cuentas table { border-collapse: collapse; table-layout: fixed; min-width: 900px; width: 100%; background: var(--canvas); font-size: var(--text-body-sm); }
 .cuentas th, .cuentas td { padding: var(--space-2) 10px; border-bottom: 1px solid var(--hairline-soft); text-align: left; vertical-align: middle; overflow-wrap: anywhere; }
-.cuentas thead th { background: var(--surface-soft); border-bottom: 1px solid var(--hairline); color: var(--body-strong); font-size: var(--text-body-sm); font-weight: 600; }
+.cuentas thead th { background: var(--surface-strong); border-bottom: 1px solid var(--hairline); color: var(--body-strong); font-size: var(--text-body-sm); font-weight: 600; }
 .cuentas tfoot th, .cuentas tfoot td { border-top: 1px solid var(--ink); border-bottom: 0; font-weight: 600; color: var(--ink); }
 .cuentas th:nth-child(n + 3):not(:last-child), .cuentas td:nth-child(n + 3):not(:last-child) { text-align: right; font-variant-numeric: tabular-nums; }
 .cuentas input, .cuentas select { font: inherit; border: 1px solid var(--hairline); border-radius: var(--radius-md); padding: 8px 10px; min-height: 40px; background: var(--canvas); color: var(--ink); font-size: var(--text-body-sm); }
@@ -461,9 +480,9 @@ main { padding: var(--space-8); min-width: 0; }
 .referencias-grupo legend { font-weight: 600; padding: 0 var(--space-2); color: var(--ink); }
 .referencias-ayuda { margin: 0; color: var(--muted); font-size: var(--text-body-sm); }
 .referencias-desplazamiento { max-width: 100%; overflow-x: auto; }
-.referencias-tabla { border-collapse: collapse; width: 100%; min-width: 560px; font-size: var(--text-body-sm); }
+.referencias-tabla { border-collapse: collapse; width: 100%; min-width: 560px; font-size: var(--text-body-sm); background: var(--canvas); border: 1px solid var(--hairline); }
 .referencias-tabla th, .referencias-tabla td { padding: 10px 12px; border-bottom: 1px solid var(--hairline-soft); text-align: left; vertical-align: middle; }
-.referencias-tabla thead th { background: var(--surface-soft); border-bottom: 1px solid var(--hairline); font-weight: 600; color: var(--body-strong); }
+.referencias-tabla thead th { background: var(--surface-strong); border-bottom: 1px solid var(--hairline); font-weight: 600; color: var(--body-strong); }
 .referencias-tabla tbody th { font-weight: 600; white-space: nowrap; }
 .referencias-tabla code { overflow-wrap: anywhere; }
 .referencias-tabla td:last-child { white-space: nowrap; }
@@ -485,7 +504,7 @@ main { padding: var(--space-8); min-width: 0; }
 .productos-desplazamiento { max-width: 100%; overflow-x: auto; }
 .productos table { border-collapse: collapse; min-width: 740px; width: 100%; background: var(--canvas); font-size: var(--text-body-sm); }
 .productos th, .productos td { padding: 10px 12px; border-bottom: 1px solid var(--hairline-soft); text-align: left; vertical-align: middle; }
-.productos thead th { background: var(--surface-soft); border-bottom: 1px solid var(--hairline); font-weight: 600; color: var(--body-strong); font-size: var(--text-body-sm); }
+.productos thead th { background: var(--surface-strong); border-bottom: 1px solid var(--hairline); font-weight: 600; color: var(--body-strong); font-size: var(--text-body-sm); }
 .productos td .dato-campo { min-width: 8rem; }
 .productos td input { width: 100%; }
 /* Importe monetario de la tabla de productos: mono, tabular y a la derecha. */
@@ -513,12 +532,17 @@ main { padding: var(--space-8); min-width: 0; }
 .reporte-encabezado p { margin: var(--space-2) 0 0; color: var(--body); font-size: var(--text-body-sm); }
 .reporte-aviso { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-3); padding: var(--space-3) var(--space-4); border-left: 4px solid var(--warning-text); background: var(--surface-soft); border-radius: 0 var(--radius-md) var(--radius-md) 0; }
 .reporte-aviso p { margin: 0; }
-.reporte-desplazamiento { max-width: 100%; overflow-x: auto; background: var(--canvas); border: 1px solid var(--hairline); border-radius: var(--radius-lg); }
-.reporte-tabla { border-collapse: collapse; width: 100%; min-width: 640px; font-size: var(--text-body-md); }
+.reporte-desplazamiento { max-width: 100%; overflow-x: auto; background: var(--surface-soft); border: 1px solid var(--hairline); border-radius: var(--radius-lg); }
+.reporte-tabla { border-collapse: collapse; width: 100%; min-width: 640px; background: var(--canvas); font-size: var(--text-body-md); }
 .reporte-tabla caption { text-align: left; padding: var(--space-4); font-weight: 600; color: var(--ink); }
 .reporte-tabla th, .reporte-tabla td { padding: var(--space-3) var(--space-4); border-bottom: 1px solid var(--hairline-soft); text-align: left; vertical-align: middle; }
-.reporte-tabla thead th { border-bottom: 1px solid var(--hairline); background: var(--surface-soft); color: var(--body-strong); font-size: var(--text-body-sm); font-weight: 600; }
+.reporte-tabla thead th { border-bottom: 1px solid var(--hairline); background: var(--surface-strong); color: var(--body-strong); font-size: var(--text-body-sm); font-weight: 600; }
 .reporte-tabla thead th:not(:first-child), .reporte-tabla .reporte-num { text-align: right; }
+/* Utilidad de cabecera: las columnas de texto se alinean a la izquierda y las
+   numericas a la derecha, para que la etiqueta no se despegue de su contenido.
+   Las tablas de 5.5 y 5.6 ademas fijan el criterio por posicion de columna. */
+.reporte-tabla thead th.texto { text-align: left; }
+.reporte-tabla thead th.num { text-align: right; }
 .reporte-tabla tbody th { font-weight: 400; color: var(--body); }
 .reporte-tabla tbody tr:last-child th, .reporte-tabla tbody tr:last-child td { border-bottom: 0; }
 .reporte-tabla .reporte-num { white-space: nowrap; font-family: var(--font-mono); font-variant-numeric: tabular-nums; }
@@ -549,8 +573,31 @@ main { padding: var(--space-8); min-width: 0; }
 /* --- Pantalla 5.5: tabla de razones, semÃ¡foros y tendencia --------------- */
 .razones { max-width: 1180px; }
 .razones-contador { display: flex; flex-wrap: wrap; gap: var(--space-2); margin: 0; font-weight: 600; color: var(--ink); font-size: var(--text-body-sm); }
-.razones-tabla { min-width: 980px; font-size: var(--text-body-sm); }
-.razones-tabla th, .razones-tabla td { padding: 10px 12px; }
+/* Rejilla fija de 8 columnas (22 + 19 + 9 + 9 + 9 + 10 + 10 + 12 = 100 %).
+   `table-layout: fixed` obliga a cabecera y cuerpo a compartir la misma
+   rejilla; antes, el reparto automatico por contenido dejaba la columna de un
+   ano con 211 px y la del otro con 55 px. */
+.razones-tabla { table-layout: fixed; width: 100%; min-width: 980px; font-size: var(--text-body-sm); }
+.razones-tabla th, .razones-tabla td { padding: 10px 12px; overflow-wrap: anywhere; }
+.razones-tabla thead th { white-space: normal; }
+.razones-tabla thead th:nth-child(1) { width: 22%; }
+.razones-tabla thead th:nth-child(2) { width: 19%; }
+.razones-tabla thead th:nth-child(3) { width: 9%; }
+.razones-tabla thead th:nth-child(4) { width: 9%; }
+.razones-tabla thead th:nth-child(5) { width: 9%; }
+.razones-tabla thead th:nth-child(6) { width: 10%; }
+.razones-tabla thead th:nth-child(7) { width: 10%; }
+.razones-tabla thead th:nth-child(8) { width: 12%; }
+/* Cabeceras de texto de 5.5: Formula, Semaforo y Tendencia van a la izquierda
+   (igual que sus celdas); solo los anos y la industria van a la derecha. */
+.razones-tabla thead th:nth-child(1),
+.razones-tabla thead th:nth-child(2),
+.razones-tabla thead th:nth-child(6),
+.razones-tabla thead th:nth-child(7),
+.razones-tabla thead th:nth-child(8) { text-align: left; }
+.razones-tabla thead th:nth-child(3),
+.razones-tabla thead th:nth-child(4),
+.razones-tabla thead th:nth-child(5) { text-align: right; }
 .razones-tabla tbody tr > th { color: var(--body); }
 .razon-categoria { background: var(--surface-soft); color: var(--ink); font-weight: 600 !important; font-size: var(--text-body-sm); }
 .razon-nombre { font-weight: 600; color: var(--ink); }
@@ -558,8 +605,12 @@ main { padding: var(--space-8); min-width: 0; }
 .razon-formula { color: var(--body); font-size: var(--text-body-sm); max-width: 20rem; }
 .razon-nd { color: var(--muted); font-style: italic; }
 .razon-fila { scroll-margin-top: var(--space-6); }
-.razon-tendencia { white-space: nowrap; font-family: var(--font-mono); }
-.razon-tabla-sem-t, .razon-tabla-sem-t1 { font-family: var(--font-mono); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.razon-tendencia { white-space: normal; font-family: var(--font-mono); }
+/* Las celdas de semaforo son texto, no cifras: se leen en la fuente de texto y
+   pueden ocupar dos lineas ("Sin referencia") sin desbordar la rejilla. La
+   cabecera de esas dos columnas va a la izquierda (regla por posicion), asi que
+   la celda va a la izquierda tambien: cabecera y contenido coinciden. */
+.razon-tabla-sem-t, .razon-tabla-sem-t1 { font-family: var(--font-sans); white-space: normal; text-align: left; }
 .razones-alternativa { border-left-color: var(--warning-text); }
 .razones-alternativa-valor { font-family: var(--font-mono); font-variant-numeric: tabular-nums; }
 @media (max-width: 800px) {
@@ -580,7 +631,7 @@ main { padding: var(--space-8); min-width: 0; }
 /* La caja fija su propia escala (18 px): la utilidad .cifra aplica `inherit`
    dentro del diagrama, y sin este tamaño el valor bajaba a 16 px. */
 .dupont-caja { display: grid; align-content: start; gap: 2px; min-width: 0; padding: var(--space-3); background: var(--surface-soft); border: 1px solid var(--hairline); border-radius: var(--radius-md); font-size: var(--text-number); }
-.dupont-etiqueta { font-size: var(--text-caption); font-weight: 600; color: var(--body); }
+.dupont-etiqueta { font-size: var(--text-caption); font-weight: 600; color: var(--muted); }
 .dupont-valor { font-size: var(--text-number); font-weight: 600; color: var(--ink); font-family: var(--font-mono); font-variant-numeric: tabular-nums; }
 /* El valor del diagrama no es una cifra clave: conserva su peso propio (600). */
 .dupont-caja .dupont-valor { font-weight: 600; }
@@ -628,8 +679,24 @@ main { padding: var(--space-8); min-width: 0; }
 .hv-pestana:hover:not(:disabled) { background: var(--surface-soft); color: var(--ink); }
 .hv-pestana[aria-selected="true"], .hv-pestana-activa { background: var(--surface-strong); color: var(--ink); border-color: transparent; }
 .hv-panel { min-width: 0; }
-.hv-tabla { min-width: 1080px; font-size: var(--text-body-sm); }
-.hv-tabla th, .hv-tabla td { padding: 10px 12px; }
+/* Rejilla fija de 8 columnas (16 + 15 + 15 + 14 + 8 + 11 + 11 + 10 = 100 %).
+   Antes la cabecera repartia 668 px a un ano de 4 digitos y el cuerpo dejaba
+   448 px sin cubrir; con `fixed` ambas filas usan la misma rejilla.
+   `min-width` da cabida a importes negativos como "US$ (9,540,000)". */
+.hv-tabla { table-layout: fixed; width: 100%; min-width: 1120px; font-size: var(--text-body-sm); }
+.hv-tabla th, .hv-tabla td { padding: 10px 12px; overflow-wrap: anywhere; }
+.hv-tabla thead th { white-space: normal; }
+.hv-tabla thead th:nth-child(1) { width: 16%; }
+.hv-tabla thead th:nth-child(2) { width: 15%; }
+.hv-tabla thead th:nth-child(3) { width: 15%; }
+.hv-tabla thead th:nth-child(4) { width: 14%; }
+.hv-tabla thead th:nth-child(5) { width: 8%; }
+.hv-tabla thead th:nth-child(6) { width: 11%; }
+.hv-tabla thead th:nth-child(7) { width: 11%; }
+.hv-tabla thead th:nth-child(8) { width: 10%; }
+/* Concepto es la unica cabecera de texto de 5.6; las siete restantes son cifras. */
+.hv-tabla thead th:nth-child(1) { text-align: left; }
+.hv-tabla thead th:nth-child(n + 2) { text-align: right; }
 .hv-resaltada > th, .hv-resaltada > td { background: var(--surface-soft); }
 .hv-nd { color: var(--muted); font-style: italic; }
 .hv-oculto { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
@@ -645,7 +712,7 @@ main { padding: var(--space-8); min-width: 0; }
 .grafico-datos .reporte-tabla { margin-top: var(--space-3); }
 @media (max-width: 800px) { .hv-tabla { min-width: 760px; } }
 .indicadores-vista { max-width: 1180px; }
-.indicador-tarjeta { display: grid; gap: var(--space-3); padding: var(--space-6); background: var(--canvas); border: 1px solid var(--hairline); border-radius: var(--radius-xl); }
+.indicador-tarjeta { display: grid; gap: var(--space-3); padding: var(--space-6); background: var(--surface-soft); border: 1px solid var(--hairline); border-radius: var(--radius-xl); }
 .indicador-tarjeta h3 { margin: 0; font-size: var(--text-title-md); font-weight: 600; color: var(--ink); }
 .indicador-formula { margin: 0; color: var(--body); font-size: var(--text-body-sm); }
 .indicador-principal-etiqueta { margin: 0; color: var(--body); font-size: var(--text-body-sm); }
@@ -670,6 +737,10 @@ main { padding: var(--space-8); min-width: 0; }
 .comparacion-tabla { min-width: 820px; }
 .comparacion-cambiada > th, .comparacion-cambiada > td { background: var(--surface-soft); }
 .comparacion-tendencia { font-weight: 600; white-space: nowrap; }
+/* La celda de tendencia es texto (flecha + palabra): la cabecera "Tendencia"
+   quedo a la izquierda con la clase `texto`, asi que el contenido va a la
+   izquierda tambien; se conserva la mono y el peso de la fila. */
+.comparacion-tabla td.comparacion-tendencia-celda { text-align: left; }
 .comparacion-mejora { color: var(--semantic-up-text); }
 .comparacion-empeora { color: var(--semantic-down-text); }
 .comparacion-sinCambio, .comparacion-sinDato { color: var(--muted); }
@@ -686,7 +757,35 @@ main { padding: var(--space-8); min-width: 0; }
 /* Densidad: dentro de tablas y del diagrama Du Pont la cifra hereda el tamaÃ±o del
    contexto para no romper filas ni cajas; sigue siendo mono, tabular y a la derecha. */
 .reporte-tabla .numero, .reporte-tabla .cifra,
-.cuentas .cifra, .referencias-tabla .cifra, .productos .cifra,
+.cuentas .cifra, .referencias-tabla .cifra, .productos .cifra {
+  font-size: inherit;
+  line-height: inherit;
+  overflow-wrap: normal;
+}
+/* Las celdas conservan `display: table-cell`: es lo que las mantiene dentro de
+   la rejilla de la tabla. Una celda con `display: inline` sale de la rejilla y,
+   con `table-layout: fixed`, la cabecera deja de compartir columnas con el
+   cuerpo (medido en Chrome: la celda del cuerpo media 124 px frente a los
+   168 px de su cabecera, y la suma de las ocho celdas daba 850 px en vez de
+   los 1120 px de la tabla). */
+.reporte-tabla td.numero, .reporte-tabla td.cifra,
+.reporte-tabla th.numero, .reporte-tabla th.cifra,
+.cuentas td.numero, .cuentas td.cifra, .cuentas th.numero, .cuentas th.cifra,
+.productos td.numero, .productos td.cifra, .productos th.numero, .productos th.cifra,
+.referencias-tabla td.numero, .referencias-tabla td.cifra,
+.referencias-tabla th.numero, .referencias-tabla th.cifra {
+  display: table-cell;
+}
+/* Cifra que no es celda dentro de una tabla: fluye en linea con su etiqueta
+   (la utilidad .cifra es `display: block` y romperia la fila). */
+.reporte-tabla .cifra:not(td):not(th),
+.cuentas .cifra:not(td):not(th),
+.productos .cifra:not(td):not(th),
+.referencias-tabla .cifra:not(td):not(th) {
+  display: inline;
+}
+/* Contextos que no son celdas de tabla (dd/div y span del diagrama Du Pont):
+   la cifra fluye en linea con su etiqueta. */
 .dupont-caja .cifra, .reporte-validacion-cifras .cifra {
   display: inline;
   font-size: inherit;

@@ -334,9 +334,9 @@ export function ReferenciasComparacion({
           <table className="referencias-tabla">
             <thead>
               <tr>
-                <th scope="col">Código</th>
-                <th scope="col">Indicador y referencia</th>
-                <th scope="col">Unidad</th>
+                <th scope="col" className="texto">Código</th>
+                <th scope="col" className="texto">Indicador y referencia</th>
+                <th scope="col" className="texto">Unidad</th>
               </tr>
             </thead>
             <tbody>
@@ -362,9 +362,9 @@ export function ReferenciasComparacion({
           <table className="referencias-tabla">
             <thead>
               <tr>
-                <th scope="col">Clave</th>
+                <th scope="col" className="texto">Clave</th>
                 <th scope="col">Cifra publicada</th>
-                <th scope="col">Unidad</th>
+                <th scope="col" className="texto">Unidad</th>
               </tr>
             </thead>
             <tbody>

@@ -131,7 +131,7 @@ export function VistaValidacionT1({
               </caption>
               <thead>
                 <tr>
-                  <th scope="col">Concepto</th>
+                  <th scope="col" className="texto">Concepto</th>
                   <th scope="col">Calculado</th>
                   <th scope="col">Publicado</th>
                   <th scope="col">Diferencia</th>

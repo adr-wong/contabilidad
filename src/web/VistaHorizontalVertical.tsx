@@ -553,7 +553,7 @@ function TablaAnalisis({
         </caption>
         <thead>
           <tr>
-            <th scope="col">Concepto</th>
+            <th scope="col" className="texto">Concepto</th>
             <th scope="col">{anioT}</th>
             <th scope="col">{anioT1}</th>
             <th scope="col">Variación absoluta</th>
@@ -798,7 +798,7 @@ export function VistaHorizontalVertical({
               </caption>
               <thead>
                 <tr>
-                  <th scope="col">Período</th>
+                  <th scope="col" className="texto">Período</th>
                   <th scope="col">Costo de ventas</th>
                   <th scope="col">Gastos de operación</th>
                   <th scope="col">Intereses</th>
@@ -869,7 +869,7 @@ export function VistaHorizontalVertical({
               </caption>
               <thead>
                 <tr>
-                  <th scope="col">Período</th>
+                  <th scope="col" className="texto">Período</th>
                   <th scope="col">Activo circulante</th>
                   <th scope="col">Activos fijos netos</th>
                   <th scope="col">Otros activos</th>
@@ -937,7 +937,7 @@ export function VistaHorizontalVertical({
               </caption>
               <thead>
                 <tr>
-                  <th scope="col">Razón</th>
+                  <th scope="col" className="texto">Razón</th>
                   <th scope="col">{anioT1}</th>
                   <th scope="col">{anioT}</th>
                   <th scope="col">Industria</th>
@@ -1012,7 +1012,7 @@ export function VistaHorizontalVertical({
               </caption>
               <thead>
                 <tr>
-                  <th scope="col">Partida</th>
+                  <th scope="col" className="texto">Partida</th>
                   <th scope="col">Variación %</th>
                 </tr>
               </thead>

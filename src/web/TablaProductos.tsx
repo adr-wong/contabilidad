@@ -159,7 +159,7 @@ export function TablaProductos({ productos, anioT, ocupado, conciliacion, onActu
       ? <p className="productos-vacio">No hay productos registrados: VA-6 no aplica (no se compara Σ unidades × precio contra las ventas brutas).</p>
       : <div className="productos-desplazamiento">
           <table>
-            <thead><tr><th>Producto</th><th>Unidades {anioT}</th><th>Precio {anioT}</th><th>Ventas {anioT}</th><th>Acciones</th></tr></thead>
+            <thead><tr><th className="texto">Producto</th><th>Unidades {anioT}</th><th>Precio {anioT}</th><th>Ventas {anioT}</th><th className="texto">Acciones</th></tr></thead>
             <tbody>{productos.map((producto) => <FilaProducto key={`${producto.empresaId}:${producto.id}`} producto={producto} anioT={anioT} ocupado={ocupado} conciliacion={conciliacion} onActualizar={onActualizar} onEliminar={onEliminar} />)}</tbody>
             <tfoot><tr><th colSpan={3}>Total de ventas por producto</th><td className="producto-importe">{formatearUsd(conciliacion ? conciliacion.totalVentas : null)}</td><td></td></tr></tfoot>
           </table>

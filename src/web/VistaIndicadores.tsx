@@ -413,8 +413,8 @@ export function VistaIndicadores({
           <caption>Escudo fiscal de la depreciación y amortización ({anioT})</caption>
           <thead>
             <tr>
-              <th scope="col">Línea</th>
-              <th scope="col">Fórmula</th>
+              <th scope="col" className="texto">Línea</th>
+              <th scope="col" className="texto">Fórmula</th>
               <th scope="col">Importe</th>
             </tr>
           </thead>
@@ -468,7 +468,7 @@ export function VistaIndicadores({
           </caption>
           <thead>
             <tr>
-              <th scope="col">Gasto</th>
+              <th scope="col" className="texto">Gasto</th>
               <th scope="col">Antes de ISR</th>
               <th scope="col">Después de ISR</th>
             </tr>
@@ -509,7 +509,7 @@ export function VistaIndicadores({
           <caption>Valor en libros por acción, UPA y P/U ({anioT} y {anioT1})</caption>
           <thead>
             <tr>
-              <th scope="col">Indicador</th>
+              <th scope="col" className="texto">Indicador</th>
               <th scope="col">{anioT}</th>
               <th scope="col">{anioT1}</th>
             </tr>
@@ -601,7 +601,7 @@ export function VistaIndicadores({
               <caption>Conciliación de ventas por producto ({anioT})</caption>
               <thead>
                 <tr>
-                  <th scope="col">Producto</th>
+                  <th scope="col" className="texto">Producto</th>
                   <th scope="col">Unidades</th>
                   <th scope="col">Precio</th>
                   <th scope="col">Ventas</th>
@@ -674,7 +674,7 @@ export function VistaIndicadores({
           </caption>
           <thead>
             <tr>
-              <th scope="col">Concepto</th>
+              <th scope="col" className="texto">Concepto</th>
               <th scope="col">{anioT}</th>
               <th scope="col">{anioT1}</th>
             </tr>
@@ -715,7 +715,7 @@ export function VistaIndicadores({
           <caption>Top 3 de partidas de capital de trabajo ({anioT})</caption>
           <thead>
             <tr>
-              <th scope="col">Partida</th>
+              <th scope="col" className="texto">Partida</th>
               <th scope="col">Aporte al flujo</th>
             </tr>
           </thead>
@@ -753,7 +753,7 @@ export function VistaIndicadores({
               <caption>Datos del puente entre utilidad neta y flujo de operación ({anioT})</caption>
               <thead>
                 <tr>
-                  <th scope="col">Concepto</th>
+                  <th scope="col" className="texto">Concepto</th>
                   <th scope="col">Importe</th>
                   <th scope="col">Acumulado</th>
                 </tr>
@@ -811,8 +811,8 @@ export function VistaIndicadores({
           <caption>Descomposición del ΔROE por sustitución secuencial</caption>
           <thead>
             <tr>
-              <th scope="col">Efecto</th>
-              <th scope="col">Fórmula</th>
+              <th scope="col" className="texto">Efecto</th>
+              <th scope="col" className="texto">Fórmula</th>
               <th scope="col">p.p. de ROE</th>
               <th scope="col">% de ΔROE</th>
             </tr>
@@ -864,7 +864,7 @@ export function VistaIndicadores({
               <caption>Contribución de cada factor al ΔROE en puntos porcentuales</caption>
               <thead>
                 <tr>
-                  <th scope="col">Efecto</th>
+                  <th scope="col" className="texto">Efecto</th>
                   <th scope="col">p.p. de ROE</th>
                 </tr>
               </thead>
@@ -927,7 +927,7 @@ export function VistaIndicadores({
           <caption>Costo de la política de crédito ({anioT})</caption>
           <thead>
             <tr>
-              <th scope="col">Línea</th>
+              <th scope="col" className="texto">Línea</th>
               <th scope="col">Valor</th>
             </tr>
           </thead>

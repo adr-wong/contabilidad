@@ -101,9 +101,11 @@ El **Agente Principal** actúa como arquitecto, coordinador y revisor final. Tod
   - _Limitaciones de cobertura:_ el promedio del cambio favorable por categoría y la razón rápida alternativa se componen dentro del test porque el motor no expone API propia para ellos; la UPA de Altamira 2024 se verifica contra el valor mostrado 2.29 y contra el cociente exacto 2.29125.
   - _Convención E.2:_ E.2 publica "Dividendos pagados" como magnitud positiva (30,000 / 40,000), mientras que el flujo firmado los expone negativos (`−30000` / `−40000`, spec 02 §3). `tests/oraculo-e.test.ts` compara la magnitud contra `−flujoEfectivo.*.dividendosPagados` y verifica aparte el signo, la composición del financiamiento y la suma de secciones.
 
-- [ ] **Fase 4 — API Backend (`Bun.serve` + Zod)** (`GPT 6 Luna` + `Pro DeepSeek V4.1 Flash 1017`)
-  - [ ] Exponer endpoints REST validados con Zod para lectura/edición en vivo de cuentas, parámetros, productos, industria, carga de empresas y línea base.
-  - [ ] Implementar endpoints/utilidades de exportación (`HTML`, `CSV`, `TXT`, `SVG`).
+- [x] **Fase 4 — API Backend (`Bun.serve` + Zod)** (`GPT 6 Luna` + `Pro DeepSeek V4.1 Flash 1017`)
+  - [x] Exponer endpoints REST validados con Zod para lectura/edición en vivo de cuentas, parámetros, productos, industria, carga de empresas y línea base.
+  - [x] Implementar endpoints/utilidades de exportación (`HTML`, `CSV`, `TXT`, `SVG`).
+  - _Estado:_ rutas REST y exportación de los cuatro formatos verificadas; servidor HTTP local ligado a `127.0.0.1`. Suite completa: 495 pruebas, 0 fallos, 3321 `expect()` en 28 archivos; `bun run typecheck` sin errores. Las pruebas actuales usan SQLite temporal y el hash SHA256 de la base real coincidió antes/después de la suite. Carga/restauración y captura de línea base son transaccionales; concurrencia de acciones protegida por transacción.
+  - _Compatibilidad y nota operativa:_ bases de Fase 1 sin metadato `fixture-owner` siguen iniciando, pero su restauración responde 409 de forma segura y no reidentifica la empresa. En una ejecución previa, una prueba tocó `data/analisis-financiero.sqlite`; el fixture fue restaurado sin copia previa disponible. No es posible verificar ni afirmar recuperación de datos previos. No tocar la base real; las pruebas actuales son aisladas.
 
 - [ ] **Fase 5 — Frontend React + Recharts (10 Pantallas)** (`GPT 6 Luna` + `Pro DeepSeek V4.1 Flash 1017`)
   - [ ] Barra superior fija, navegación y banner de descuadre rojo no bloqueante.

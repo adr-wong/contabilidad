@@ -5,7 +5,14 @@ import { join } from "node:path";
 import { Database } from "bun:sqlite";
 import { openDatabase } from "../src/db/database";
 import { altamiraFixture, genericFixture, type CasoFixture } from "../src/db/seed-fixtures";
-import { initializeFixtures, loadFixture, restoreInitialFixture } from "../src/db/seed-loader";
+import {
+  clavePropietarioFixture,
+  initializeFixtures,
+  insertarFixture,
+  leerPropietarioFixture,
+  loadFixture,
+  restoreInitialFixture,
+} from "../src/db/seed-loader";
 
 describe("carga transaccional de fixtures", () => {
   function withDatabase(run: (sqlite: ReturnType<typeof openDatabase>["sqlite"], db: ReturnType<typeof openDatabase>["db"]) => void) {
@@ -151,6 +158,72 @@ describe("carga transaccional de fixtures", () => {
       expect(() => loadFixture(db, invalid)).toThrow();
       expect(sqlite.query("SELECT COUNT(*) AS total FROM empresas").get()).toEqual({ total: 0 });
       expect(sqlite.query("SELECT COUNT(*) AS total FROM cuentas").get()).toEqual({ total: 0 });
+    });
+  });
+
+  test("registra propiedad inicial al crear el seed y la conserva tras renombrar y restaurar", () => {
+    withDatabase((sqlite, db) => {
+      const first = initializeFixtures(db);
+      if (first.status === "missing") throw new Error("fixture no inicializado");
+      expect(leerPropietarioFixture(db, first.empresaId)).toBe("inicial");
+      expect(
+        sqlite.query("SELECT value FROM app_metadata WHERE key = ?").get(clavePropietarioFixture(first.empresaId)),
+      ).toEqual({ value: "inicial" });
+
+      sqlite.run("UPDATE empresas SET nombre = 'Nombre mutable' WHERE id = ?", [first.empresaId]);
+      expect(leerPropietarioFixture(db, first.empresaId)).toBe("inicial");
+      expect(restoreInitialFixture(db)).toEqual({ restored: true, empresaId: first.empresaId });
+      expect(leerPropietarioFixture(db, first.empresaId)).toBe("inicial");
+      expect(sqlite.query("SELECT nombre FROM empresas WHERE id = ?").get(first.empresaId)).toEqual({
+        nombre: altamiraFixture.empresa.nombre,
+      });
+    });
+  });
+
+  test("insertarFixture siempre crea una empresa nueva y le asigna su propiedad", () => {
+    withDatabase((sqlite, db) => {
+      const inicial = initializeFixtures(db);
+      if (inicial.status === "missing") throw new Error("fixture no inicializado");
+      const importada = insertarFixture(db, genericFixture, "generico");
+      const generica = insertarFixture(db, genericFixture, "generico");
+
+      expect(new Set([inicial.empresaId, importada, generica]).size).toBe(3);
+      expect(sqlite.query("SELECT COUNT(*) AS total FROM empresas").get()).toEqual({ total: 3 });
+      expect(leerPropietarioFixture(db, importada)).toBe("generico");
+      expect(leerPropietarioFixture(db, generica)).toBe("generico");
+      expect(leerPropietarioFixture(db, inicial.empresaId)).toBe("inicial");
+    });
+  });
+
+  test("un marcador inicial redirigido a otra empresa existente se rechaza sin mutarla", () => {
+    withDatabase((sqlite, db) => {
+      const first = initializeFixtures(db);
+      if (first.status === "missing") throw new Error("fixture no inicializado");
+      const otra = insertarFixture(db, genericFixture, "generico");
+      sqlite.run("UPDATE cuentas SET debe_t = 123 WHERE empresa_id = ?", [otra]);
+      sqlite.run("UPDATE app_metadata SET value = ? WHERE key = 'default-case-seeded-v1'", [String(otra)]);
+
+      expect(() => restoreInitialFixture(db)).toThrow(/propiedad de origen/i);
+      expect(sqlite.query("SELECT COUNT(*) AS total FROM cuentas WHERE empresa_id = ?").get(otra)).toEqual({ total: 27 });
+      expect(sqlite.query("SELECT debe_t FROM cuentas WHERE empresa_id = ? AND nombre = ?").get(otra, genericFixture.cuentas[0]!.nombre)).toEqual({ debe_t: 123 });
+      expect(sqlite.query("SELECT COUNT(*) AS total FROM empresas").get()).toEqual({ total: 2 });
+      expect(leerPropietarioFixture(db, otra)).toBe("generico");
+    });
+  });
+
+  test("una base de fase 1 sin propiedad de origen no se restaura ni se reidentifica", () => {
+    withDatabase((sqlite, db) => {
+      const first = initializeFixtures(db);
+      if (first.status === "missing") throw new Error("fixture no inicializado");
+      sqlite.run("UPDATE cuentas SET debe_t = 123 WHERE empresa_id = ?", [first.empresaId]);
+      sqlite.run("DELETE FROM app_metadata WHERE key = ?", [clavePropietarioFixture(first.empresaId)]);
+      // initializeFixtures sigue reconociendo el marcador, pero no inventa propiedad.
+      expect(initializeFixtures(db)).toEqual({ status: "initialized", inserted: false, empresaId: first.empresaId });
+
+      expect(() => restoreInitialFixture(db)).toThrow(/propiedad de origen/i);
+      expect(leerPropietarioFixture(db, first.empresaId)).toBeNull();
+      expect(sqlite.query("SELECT debe_t FROM cuentas WHERE empresa_id = ? LIMIT 1").get(first.empresaId)).toEqual({ debe_t: 123 });
+      expect(sqlite.query("SELECT COUNT(*) AS total FROM empresas").get()).toEqual({ total: 1 });
     });
   });
 });

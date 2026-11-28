@@ -6,12 +6,14 @@ Este documento (`AGENTS.md`) es el punto de entrada obligatorio para el agente o
 
 ## 1. Reglas Operativas Estrictas (Orquestación, Ahorro y Limpieza)
 
-1. **Prohibido crear archivos `.md` nuevos sin solicitud explícita:** No generes resúmenes, reportes de avance, changelogs ni documentación extra en Markdown. El único archivo de seguimiento que se actualiza durante el desarrollo es la **Sección 6 (Estado de Fases)** de este mismo `AGENTS.md`.
-2. **Subagentes con tareas cortas y atómicas:** Divide el trabajo en encargos pequeños y bien delimitados (ej. *"implementar esquema Drizzle y migración"*, *"codificar cálculo de razones 1–13"*, *"crear pantalla 5.2 Estado de Resultados"*). Evita prompts gigantes que desperdicien contexto.
-3. **Respeto estricto a las especificaciones:** No inventes fórmulas ni nombres de rubros. Lee únicamente los archivos de `specs/` necesarios para la tarea actual.
-4. **Cero código atado a Altamira:** Todo debe funcionar por catálogo de rubros (`01-captura-y-mapeo.md`) con $N$ cuentas y $N$ productos.
+## 1. Reglas Operativas Estrictas (Orquestación, Ahorro y Limpieza)
 
----
+1. **Prohibido crear archivos `.md` nuevos sin solicitud explícita:** No generes resúmenes, reportes de avance, changelogs ni documentación extra en Markdown. Las únicas excepciones permitidas son actualizar la **Sección 6** de este `AGENTS.md` y crear bitácoras acotadas en `bitacoras/<hito>.md`.
+2. **Bitácoras acotadas por hito (`bitacoras/<hito>.md`):** Permitido crear únicamente archivos en `bitacoras/<hito>.md` (ej. `bitacoras/5.7.md`), con un **máximo de 1,500 caracteres por archivo** y estructura breve (*Hecho*, *Decisiones*, *Verificación*, *Siguiente*).
+3. **Lectura selectiva de bitácoras:** Para trabajar un hito, leer **solo** la bitácora de ese hito y, si aplica, la del hito previo inmediato; nunca escanear todo el historial. Al cerrar una fase, limpiar las bitácoras intermedias ya superadas.
+4. **Subagentes con tareas cortas y atómicas:** Divide el trabajo en encargos pequeños y bien delimitados (ej. *"implementar esquema Drizzle y migración"*, *"codificar cálculo de razones 1–13"*, *"crear pantalla 5.2 Estado de Resultados"*). Evita prompts gigantes que desperdicien contexto.
+5. **Respeto estricto a las especificaciones:** No inventes fórmulas ni nombres de rubros. Lee únicamente los archivos de `specs/` necesarios para la tarea actual.
+6. **Cero código atado a Altamira:** Todo debe funcionar por catálogo de rubros (`01-captura-y-mapeo.md`) con $N$ cuentas y $N$ productos.
 
 ## 2. Modelos y Criterio de Uso
 El **Agente Principal** actúa como arquitecto, coordinador y revisor final. Toda ejecución operativa se delega exclusivamente a estos modelos según el tipo de tarea:
@@ -25,6 +27,10 @@ El **Agente Principal** actúa como arquitecto, coordinador y revisor final. Tod
 | **GPT 6.1 Sol Low** *(Solo reserva)* | Coding / lógica acotada / testing | Equilibrado y ligero para sub-módulos y pruebas |
 | **DeepSeek V4 Pro** *(Solo reserva)* | Debug financiero / SQL crítico | Alto razonamiento; usar **solo** ante bloqueos contables o de precisión |
 | **Qwen4 Max** *(Solo reserva)* | Debug / revisión crítica | Máximo razonamiento; usar **solo** si un fallo con oráculos persiste tras 2 intentos |
+| **Hy4 flash Free** (`hy4-flash-free`) | Lectura amplia / UI / borradores acotados | no usar como juez final de lógica financiera|
+| **Beam Free** (`beam-free`) | Bloques amplios de UI / borradores |evitar datos sensibles si aplica retención |
+| **HungerG Free** (`hungerg-free`) | Tareas acotadas / borradores / apoyo |evitar datos sensibles si puede retener/entrenar |
+| **Iceman Contributor Free** (`iceman-contributor-free`) | Tareas puntuales o de bajo riesgo | evitar datos sensibles y verificar siempre salida con `tsc` / `bun test` |
 ---
 
 ## 3. Reglas Innegociables del Dominio
@@ -63,12 +69,12 @@ El **Agente Principal** actúa como arquitecto, coordinador y revisor final. Tod
 
 ## 5. Arquitectura Técnica Resumen
 
-* **Backend y Runtime:** Bun + `Bun.serve` (sirve API REST/JSON y frontend compilado).
-* **Base de datos:** SQLite vía `bun:sqlite`.
-* **Datos y Migraciones:** Drizzle ORM + Drizzle Kit para esquema, migraciones SQL y CRUD; SQL explícito parametrizado y funciones puras TS para cálculos contables y reportes.
-* **Frontend:** React + Vite + TypeScript (`tsc --strict`) + Recharts.
-* **Validación:** Zod en contratos de API e importación de datos.
-* **Pruebas:** `bun:test` únicamente para validar motor financiero contra `anexo-A` y `anexo-E` y endpoints esenciales.
+- **Backend y Runtime:** Bun + `Bun.serve` (sirve API REST/JSON y frontend compilado).
+- **Base de datos:** SQLite vía `bun:sqlite`.
+- **Datos y Migraciones:** Drizzle ORM + Drizzle Kit para esquema, migraciones SQL y CRUD; SQL explícito parametrizado y funciones puras TS para cálculos contables y reportes.
+- **Frontend:** React + Vite + TypeScript (`tsc --strict`) + Recharts.
+- **Validación:** Zod en contratos de API e importación de datos.
+- **Pruebas:** `bun:test` únicamente para validar motor financiero contra `anexo-A` y `anexo-E` y endpoints esenciales.
 
 ---
 
@@ -76,17 +82,17 @@ El **Agente Principal** actúa como arquitecto, coordinador y revisor final. Tod
 
 > **Instrucción para el agente:** Marca con `[x]` cada tarea/fase al terminarla y verificarla. No crees otros `.md` para reportar avances.
 
-- [x] **Fase 0 — Inicialización y estructura base** (`MiniMax M3.1 Flash` / `Pro DeepSeek V4.1 Flash 1017`)
+- [x] **Fase 0 — Inicialización y estructura base**
   - [x] Verificar estado de Git y estructura actual del repositorio.
   - [x] Inicializar proyecto Bun, instalar dependencias (`react`, `react-dom`, `recharts`, `drizzle-orm`, `zod`, `vite`, `@vitejs/plugin-react`, `drizzle-kit`, `typescript`, `@types/*`).
   - [x] Crear estructura de carpetas (`src/db`, `src/domain`, `src/api`, `src/web`, `tests`) y configurar `tsconfig.json` con `"strict": true`.
 
-- [x] **Fase 1 — Base de datos, esquema y seeds** (`GPT 6 Luna` + `Gemini 4 Argon`)
+- [x] **Fase 1 — Base de datos, esquema y seeds**
   - [x] Definir esquema Drizzle (`empresas`, `cuentas`, `productos`, `parametros`, `industria`, `linea_base`) y generar migraciones SQL.
   - [x] Implementar *seed* de **Altamira** (`anexo-B`) y del **Caso Genérico** (`anexo-E`).
   - [x] Validar inicialización automática de SQLite y migraciones desde Bun.
 
-- [x] **Fase 2 — Motor de cálculo financiero** (`DeepSeek V4`)
+- [x] **Fase 2 — Motor de cálculo financiero**
   - [x] Implementar validaciones `VA-1` a `VA-9` y detección no bloqueante de descuadre.
   - [x] Implementar cálculos de Módulo 2 (Estado de Resultados) y Módulo 3 (Balance Comparativo + conciliación utilidades retenidas).
   - [x] Implementar cálculos de Módulo 4 (Flujo de Efectivo Indirecto + conciliación caja + FEL).
@@ -94,14 +100,14 @@ El **Agente Principal** actúa como arquitecto, coordinador y revisor final. Tod
   - [x] Implementar y corregir Módulo 6 (Análisis Horizontal y Vertical) y Módulo 7 (Indicadores complementarios `a`–`g`).
   - [x] Implementar comparador *Antes vs. Después* (línea base) y persistencia.
 
-- [x] **Fase 3 — Validación contra Oráculos (`bun:test`)** (`Gemini 4 Argon` + `DeepSeek V4`)
+- [x] **Fase 3 — Validación contra Oráculos (`bun:test`)**
   - [x] Crear pruebas unitarias verificando **0 diferencias** contra `anexo-A-valores-referencia.md` (Altamira 2024 y 2025).
   - [x] Crear pruebas unitarias verificando **0 diferencias** contra `anexo-E-caso-prueba-generico.md` (empresa genérica).
   - _Estado:_ completada con cobertura `anexo-A` §A.1–A.6 y `anexo-E` §E.2–E.4 (0 diferencias). 168 pruebas nuevas (919 `expect()`), suite total 362 pruebas / 2299 `expect()` / 21 archivos, todas en verde. `bun run typecheck` (`tsc --noEmit`) sin errores y `git diff --check` limpio.
   - _Limitaciones de cobertura:_ el promedio del cambio favorable por categoría y la razón rápida alternativa se componen dentro del test porque el motor no expone API propia para ellos; la UPA de Altamira 2024 se verifica contra el valor mostrado 2.29 y contra el cociente exacto 2.29125.
   - _Convención E.2:_ E.2 publica "Dividendos pagados" como magnitud positiva (30,000 / 40,000), mientras que el flujo firmado los expone negativos (`−30000` / `−40000`, spec 02 §3). `tests/oraculo-e.test.ts` compara la magnitud contra `−flujoEfectivo.*.dividendosPagados` y verifica aparte el signo, la composición del financiamiento y la suma de secciones.
 
-- [x] **Fase 4 — API Backend (`Bun.serve` + Zod)** (`GPT 6 Luna` + `Pro DeepSeek V4.1 Flash 1017`)
+- [x] **Fase 4 — API Backend (`Bun.serve` + Zod)**
   - [x] Exponer endpoints REST validados con Zod para lectura/edición en vivo de cuentas, parámetros, productos, industria, carga de empresas y línea base.
   - [x] Implementar endpoints/utilidades de exportación (`HTML`, `CSV`, `TXT`, `SVG`).
   - _Estado:_ rutas REST y exportación de los cuatro formatos verificadas; servidor HTTP local ligado a `127.0.0.1`. Suite completa: 495 pruebas, 0 fallos, 3321 `expect()` en 28 archivos; `bun run typecheck` sin errores. Las pruebas actuales usan SQLite temporal y el hash SHA256 de la base real coincidió antes/después de la suite. Carga/restauración y captura de línea base son transaccionales; concurrencia de acciones protegida por transacción.
@@ -124,7 +130,7 @@ El **Agente Principal** actúa como arquitecto, coordinador y revisor final. Tod
   - _Hito entregado:_ commits `cb00a86` (pantallas 5.0–5.6) y `4d1c394` (registro en `AGENTS.md`); verificación previa al commit: 857 pruebas / 5198 `expect()` / 52 archivos en verde, `tsc --noEmit` sin errores, `vite build` correcto y `git diff --check` limpio.
   - _Bitácoras:_ una por hito en `bitacoras/`, máximo 1500 caracteres por archivo; para trabajar un hito leer solo la bitácora de ese hito y, si aplica, la del hito previo inmediato.
 
-- [ ] **Fase 6 — Integración, `tsc --strict` y Compilación Final** (`MiniMax M3.1 Flash` + `GPT 6 Luna`)
+- [ ] **Fase 6 — Integración, `tsc --strict` y Compilación Final**
   - [ ] Verificar `tsc --strict` sin errores y ejecución completa de `bun test`.
   - [ ] Validar empaquetado final con `bun build --compile` (frontend embebido + SQLite persistente + funcionamiento offline).
   - [ ] Commit final en Git y push a GitHub.

@@ -13,6 +13,7 @@ import { VistaBalanceGeneral } from "./VistaBalanceGeneral";
 import { VistaFlujoEfectivo } from "./VistaFlujoEfectivo";
 import { VistaRazones } from "./VistaRazones";
 import { VistaHorizontalVertical } from "./VistaHorizontalVertical";
+import { VistaIndicadores } from "./VistaIndicadores";
 import { mensajeCargaCaptura } from "./presentacion-captura";
 
 const inicial: EstadoAcciones = { empresas: [], empresaId: null, resultados: null, datosEmpresa: null, capturaDesactualizada: false, revisionCaptura: 0, ocupado: false, mensaje: "", error: "", cargandoEmpresas: true, errorEmpresas: "", cargandoResultados: false, errorResultados: "" };
@@ -72,6 +73,7 @@ export default function App({ estadoInicial = inicial, vistaInicial = "menu" }: 
     {vista === "flujo" && <VistaFlujoEfectivo resultado={resultadoActual} desactualizada={estado.capturaDesactualizada} onReintentar={empresaId !== null ? () => { void control.recargarLecturas(empresaId); } : undefined} />}
     {vista === "razones" && <VistaRazones resultado={resultadoActual} datos={datosActuales} desactualizada={estado.capturaDesactualizada} onReintentar={empresaId !== null ? () => { void control.recargarLecturas(empresaId); } : undefined} />}
     {vista === "horizontal" && <VistaHorizontalVertical resultado={resultadoActual} datos={datosActuales} desactualizada={estado.capturaDesactualizada} onReintentar={empresaId !== null ? () => { void control.recargarLecturas(empresaId); } : undefined} />}
+    {vista === "indicadores" && <VistaIndicadores resultado={resultadoActual} datos={datosActuales} desactualizada={estado.capturaDesactualizada} onReintentar={empresaId !== null ? () => { void control.recargarLecturas(empresaId); } : undefined} />}
     {mensajeCaptura && <p role="status">{mensajeCaptura}</p>}
   </AppLayout>;
 }

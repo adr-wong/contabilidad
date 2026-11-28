@@ -114,7 +114,7 @@ El **Agente Principal** actúa como arquitecto, coordinador y revisor final. Tod
   - _Compatibilidad y nota operativa:_ bases de Fase 1 sin metadato `fixture-owner` siguen iniciando, pero su restauración responde 409 de forma segura y no reidentifica la empresa. En una ejecución previa, una prueba tocó `data/analisis-financiero.sqlite`; el fixture fue restaurado sin copia previa disponible. No es posible verificar ni afirmar recuperación de datos previos. No tocar la base real; las pruebas actuales son aisladas.
 
 - [ ] **Fase 5 — Frontend React + Recharts (10 Pantallas)**
-  - _Estado:_ 5.0 a 5.6 verificadas; 5.7, 5.8 y 5.9 pendientes.
+  - _Estado:_ 5.0 a 5.7 verificadas; 5.8 y 5.9 pendientes.
   - [x] Barra superior fija, navegación y banner de descuadre rojo no bloqueante.
   - [x] Pantalla 5.0 Menú principal + tarjetas KPI + acciones de datos.
   - [x] Pantalla 5.1 Captura de datos y panel `VA-1`–`VA-9`.
@@ -123,11 +123,11 @@ El **Agente Principal** actúa como arquitecto, coordinador y revisor final. Tod
   - [x] Pantalla 5.4 Flujo de Efectivo.
   - [x] Pantalla 5.5 Razones financieras, semáforo y diagrama visual Du Pont.
   - [x] Pantalla 5.6 Análisis Horizontal/Vertical y gráficos con Recharts.
-  - [ ] Pantalla 5.7 Indicadores complementarios (`a`–`g`, incluyendo puente/waterfall y barras Du Pont).
+  - [x] Pantalla 5.7 Indicadores complementarios (`a`–`g`, incluyendo puente/waterfall y barras Du Pont).
   - [ ] Pantallas 5.8 Prueba de validación $t-1$ y 5.9 Antes vs. Después (en vivo).
-  - _Alcance vigente:_ esta ronda cierra con la pantalla 5.6 verificada; 5.7, 5.8 y 5.9 no se implementan en esta etapa.
+  - _Alcance vigente:_ esta ronda cierra con la pantalla 5.7 verificada; 5.8 y 5.9 no se implementan en esta etapa.
   - _Límites del frontend:_ verificación a nivel de modelo, SSR y API sobre SQLite aislada; sin render en navegador ni en proyector.
-  - _Hito entregado:_ commits `cb00a86` (pantallas 5.0–5.6) y `4d1c394` (registro en `AGENTS.md`); verificación previa al commit: 857 pruebas / 5198 `expect()` / 52 archivos en verde, `tsc --noEmit` sin errores, `vite build` correcto y `git diff --check` limpio.
+  - _Hito entregado:_ commits `cb00a86` (pantallas 5.0–5.6) y `4d1c394` (registro en `AGENTS.md`); verificación previa al commit: 857 pruebas / 5198 `expect()` / 52 archivos en verde, `tsc --noEmit` sin errores, `vite build` correcto y `git diff --check` limpio. 5.7 verificada con 871 pruebas / 5255 `expect()` / 53 archivos en verde, `tsc --noEmit` sin errores y `vite build` correcto.
   - _Bitácoras:_ una por hito en `bitacoras/`, máximo 1500 caracteres por archivo; para trabajar un hito leer solo la bitácora de ese hito y, si aplica, la del hito previo inmediato.
 
 - [ ] **Fase 6 — Integración, `tsc --strict` y Compilación Final**

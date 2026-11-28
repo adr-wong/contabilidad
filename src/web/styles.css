@@ -241,3 +241,19 @@ h1 { font-size: 2rem; margin: 0 0 1rem; }
 .grafico-datos summary { cursor: pointer; font-weight: 700; }
 .grafico-datos .reporte-tabla { margin-top: .75rem; }
 @media (max-width: 800px) { .hv-tabla { min-width: 760px; } }
+.indicadores-vista { max-width: 1180px; }
+.indicador-tarjeta { display: grid; gap: .75rem; padding: 1rem; background: white; border: 1px solid #c4d8d4; border-left: 5px solid #35616a; border-radius: .5rem; }
+.indicador-tarjeta h3 { margin: 0; font-size: 1.15rem; color: #183b43; }
+.indicador-formula { margin: 0; color: #46545d; font-size: .92rem; }
+.indicador-principal-etiqueta { margin: 0; color: #46545d; }
+.indicador-principal { margin: 0; font-size: 28px; font-weight: 800; color: #183b43; text-align: right; overflow-wrap: anywhere; }
+.indicador-subtitulo { margin: .25rem 0 0; font-size: 1rem; color: #183b43; }
+.indicador-tabla { min-width: 560px; font-size: 1rem; }
+.indicador-tabla .indicador-formula { text-align: left; }
+.reporte-control { margin: 0; padding: .6rem .8rem; border-left: 5px solid #35616a; background: #f3f7f6; font-weight: 600; }
+.reporte-control.reporte-ok { border-left-color: #155b32; background: #f1f9f4; }
+.reporte-control.reporte-alerta { border-left-color: #991729; background: #fff6f6; }
+.grafico-tooltip { padding: .4rem .6rem; background: white; border: 1px solid #c4d8d4; border-radius: .35rem; }
+.grafico-tooltip p { margin: 0; }
+.grafico-tooltip-titulo { font-weight: 700; color: #183b43; }
+@media (max-width: 800px) { .indicador-tabla { min-width: 520px; } }

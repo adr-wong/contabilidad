@@ -11,7 +11,10 @@
  * - las rutas `/api/**` las sigue atendiendo la API, no los estáticos.
  */
 
-import { describe, expect, test } from "bun:test";
+import { afterAll, describe, expect, test } from "bun:test";
+import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
 import { crearApi } from "../src/api/app";
 import { crearServicioEstatico, tipoMime } from "../src/api/estatico";
 import { openDatabase } from "../src/db/database";
@@ -87,6 +90,44 @@ describe("servicio de estáticos", () => {
       expect(await rutaSPA.text()).toBe(INDEX_HTML);
     } finally {
       conexion.sqlite.close(true);
+    }
+  });
+
+  test("sin embebidos y con carpeta de disco, la raíz sirve el index.html", async () => {
+    const carpeta = mkdtempSync(join(tmpdir(), "estatico-raiz-"));
+    try {
+      writeFileSync(join(carpeta, "index.html"), INDEX_HTML, "utf8");
+      const servicio = crearServicioEstatico({ archivos: {}, carpetaDisco: carpeta });
+
+      const raiz = await servicio("/");
+      expect(raiz).not.toBeNull();
+      expect(raiz?.status).toBe(200);
+      expect(raiz?.headers.get("content-type")).toBe("text/html; charset=utf-8");
+      expect(await raiz?.text()).toBe(INDEX_HTML);
+    } finally {
+      rmSync(carpeta, { recursive: true, force: true });
+    }
+  });
+
+  test("sin embebidos y con carpeta de disco, las rutas del cliente y los recursos se sirven", async () => {
+    const carpeta = mkdtempSync(join(tmpdir(), "estatico-disco-"));
+    try {
+      mkdirSync(join(carpeta, "assets"), { recursive: true });
+      writeFileSync(join(carpeta, "index.html"), INDEX_HTML, "utf8");
+      writeFileSync(join(carpeta, "assets", "app.js"), APP_JS, "utf8");
+      const servicio = crearServicioEstatico({ archivos: {}, carpetaDisco: carpeta });
+
+      const rutaSPA = await servicio("/antes-despues");
+      expect(rutaSPA?.status).toBe(200);
+      expect(await rutaSPA?.text()).toBe(INDEX_HTML);
+
+      const recurso = await servicio("/assets/app.js");
+      expect(recurso?.headers.get("content-type")).toBe("text/javascript; charset=utf-8");
+      expect(await recurso?.text()).toBe(APP_JS);
+
+      expect(await servicio("/assets/inexistente.js")).toBeNull();
+    } finally {
+      rmSync(carpeta, { recursive: true, force: true });
     }
   });
 

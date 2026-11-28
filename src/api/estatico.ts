@@ -88,12 +88,13 @@ export function crearServicioEstatico(
   const desdeDisco = async (ruta: string): Promise<Response | null> => {
     if (carpetaDisco === null) return null;
     const relativo = ruta.replace(/^\/+/, "");
-    if (relativo.length === 0) return null;
-    const archivo = Bun.file(`${carpetaDisco}/${relativo}`);
+    // La raíz equivale a `index.html`, igual que en el mapa de embebidos.
+    const objetivo = relativo.length === 0 ? "index.html" : relativo;
+    const archivo = Bun.file(`${carpetaDisco}/${objetivo}`);
     if (!(await archivo.exists())) return null;
     return new Response(archivo, {
       headers: {
-        "content-type": tipoMime(relativo),
+        "content-type": tipoMime(objetivo),
         "cache-control": "no-cache",
       },
     });

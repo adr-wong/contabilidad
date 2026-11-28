@@ -8,7 +8,28 @@ import * as schema from "./schema";
 import { initializeFixtures } from "./seed-loader";
 import { MIGRACIONES_EMBEBIDAS } from "./migraciones.generado";
 
-const defaultDatabasePath = join(import.meta.dir, "../../data/analisis-financiero.sqlite");
+/** Marca de la unidad virtual que Bun usa para los archivos embebidos. */
+const DIR_COMPILADO = "~BUN";
+
+/**
+ * Ruta por defecto de la base SQLite.
+ *
+ * En el binario compilado `import.meta.dir` vive en la unidad virtual de Bun
+ * (`B:\~BUN\root`), que no se puede crear ni escribir; por eso la base queda
+ * en `data/` junto al ejecutable. Al ejecutar desde el código fuente se usa la
+ * carpeta `data/` del repositorio.
+ */
+export function resolverRutaBaseDatos(dirModulo: string, dirEjecutable: string): string {
+  const raiz = dirModulo.includes(DIR_COMPILADO)
+    ? join(dirEjecutable, "data")
+    : join(dirModulo, "../../data");
+  return join(raiz, "analisis-financiero.sqlite");
+}
+
+const defaultDatabasePath = resolverRutaBaseDatos(
+  import.meta.dir,
+  dirname(process.execPath),
+);
 
 /**
  * Escribe las migraciones embebidas en una carpeta temporal y devuelve su

@@ -14,6 +14,11 @@
  * - Si el promedio de industria está vacío, la razón se calcula igual y el
  *   semáforo muestra "sin referencia" (gris).
  *
+ * Además expone, como **dato informativo** (spec 03 §2 nota S6; anexo D S6),
+ * la razón rápida alternativa que también resta el rubro `AC-OTROS` (otros
+ * activos circulantes de operación, p. ej. pagados por anticipado). No es una
+ * razón más: no entra al semáforo ni altera ninguna de las 13.
+ *
  * NO incluye Du Pont ni comentarios de interpretación (tareas siguientes).
  */
 
@@ -82,6 +87,26 @@ export interface RazonCalculada {
   readonly tendencia: Tendencia;
   /** Variación relativa t−1 → t en la dirección "mejor si" (negativo = empeora); `null` si N/D. */
   readonly cambioFavorable: number | null;
+  /**
+   * Dato **informativo** (spec 03 §2 nota S6; anexo D S6): razón rápida
+   * alternativa del año t.
+   *
+   * `(activos circulantes − inventarios − otros activos circulantes de
+   * operación) ÷ pasivos circulantes`, con `null` (N/D) si el denominador es 0.
+   *
+   * Supuesto documentado: el catálogo define el rubro `AC-OTROS` como "otros
+   * activos circulantes de operación (pagados por anticipado, etc.)"; esta
+   * variante resta **ese rubro completo**, porque no hay en el catálogo un
+   * rubro que separe exclusivamente a los pagos por anticipado.
+   *
+   * No es una razón más: no tiene número, no tiene categoría, no entra al
+   * semáforo ni altera el valor, la tendencia o el cambio de ninguna de las
+   * 13 razones. Se publica en cada razón para que el consumidor no dependa
+   * de la posición de la fila.
+   */
+  readonly razonRapidaAlternativa: number | null;
+  /** Equivalente de t−1 del dato informativo anterior (misma fórmula, mismo rubro). */
+  readonly razonRapidaAlternativaT1: number | null;
 }
 
 export interface Razones {
@@ -105,11 +130,31 @@ interface EntradasAnio {
   readonly pasivosCirculantes: number;
   readonly pasivoTotal: number;
   readonly capitalContable: number;
+  /** Otros activos circulantes de operación (`AC-OTROS`), positivos por naturaleza D. */
+  readonly otrosActivosCirculantes: number;
 }
 
 /** División con denominador 0 → N/D (`null`) en vez de Infinity/NaN. */
 function div(numero: number, denominador: number): number | null {
   return denominador === 0 ? null : numero / denominador;
+}
+
+/**
+ * Razón rápida alternativa (dato informativo, spec 03 §2 nota S6; anexo D S6).
+ *
+ * `(activos circulantes − inventarios − otros activos circulantes de operación)
+ * ÷ pasivos circulantes`.
+ *
+ * Supuesto: el catálogo define `AC-OTROS` como "otros activos circulantes de
+ * operación (pagados por anticipado, etc.)"; al no existir un rubro que
+ * aísle solo los pagos por anticipado, la variante resta el rubro completo.
+ * Con denominador 0 el resultado es N/D (`null`).
+ */
+function razonRapidaAlternativa(e: EntradasAnio): number | null {
+  return div(
+    e.activosCirculantes - e.inventarios - e.otrosActivosCirculantes,
+    e.pasivosCirculantes,
+  );
 }
 
 interface RazonDef {
@@ -201,6 +246,7 @@ export function calcularRazones(
   parametros: ParametrosRazones,
 ): Razones {
   const arrendamientos = saldoDeRubro(porRubro, "ER-ARREND");
+  const otrosActivosCirculantes = saldoDeRubro(porRubro, "AC-OTROS");
   const industriaPorIndicador = new Map(industria.map((i) => [i.indicador, i.valor]));
 
   const entradas = (anio: "t" | "t1"): EntradasAnio => {
@@ -220,6 +266,7 @@ export function calcularRazones(
       pasivosCirculantes: bg.pasivosCirculantes,
       pasivoTotal: bg.totalPasivos,
       capitalContable: bg.totalCapital,
+      otrosActivosCirculantes: otrosActivosCirculantes[anio],
     };
   };
 
@@ -230,6 +277,11 @@ export function calcularRazones(
     const valorT = def.calcular(entradasT, parametros.diasAnio);
     const valorT1 = def.calcular(entradasT1, parametros.diasAnio);
     const industriaValor = industriaPorIndicador.get(def.codigo) ?? null;
+    // Dato informativo S6 (razón rápida alternativa): se calcula en este
+    // mismo bucle t/t−1 y se publica sin alterar valor, semáforo ni
+    // tendencia de ninguna de las 13 razones.
+    const alternativaT = razonRapidaAlternativa(entradasT);
+    const alternativaT1 = razonRapidaAlternativa(entradasT1);
 
     return {
       codigo: def.codigo,
@@ -248,6 +300,8 @@ export function calcularRazones(
       },
       tendencia: calcularTendencia(valorT, valorT1, def.mejorSi),
       cambioFavorable: calcularCambioFavorable(valorT, valorT1, def.mejorSi),
+      razonRapidaAlternativa: alternativaT,
+      razonRapidaAlternativaT1: alternativaT1,
     };
   });
 

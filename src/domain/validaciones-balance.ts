@@ -21,6 +21,7 @@
 import { saldoDeRubro, type RubroCodigo, type SaldoPorAnio } from "./rubros";
 import type { EstadoResultados } from "./estado-resultados";
 import type { BalanceGeneral } from "./balance-general";
+import { importesIguales } from "./importes-iguales";
 
 /** Severidad de una alerta de balance fallida (no existe "ok": solo se emite al fallar). */
 export type NivelAlertaBalance = "aviso" | "alerta";
@@ -71,24 +72,6 @@ export type ResultadoValidacionBalance =
   | ResultadoVA3
   | ResultadoVA4
   | ResultadoVA5;
-
-/**
- * Tolerancia proporcional para comparar importes con residuo de punto flotante
- * IEEE754. 1e-12 (una billonésima) absorbe el error de redondeo al sumar
- * decenas de cuentas (≈ n × 2.2e-16), pero es lo bastante pequeña para no
- * ocultar una diferencia real de un centavo (0.01) hasta magnitudes de decenas
- * de miles de millones de dólares.
- */
-const TOLERANCIA_IMPORTES = 1e-12;
-
-/**
- * `true` si dos importes son iguales a efectos de conciliación: su diferencia
- * absoluta es ≤ `TOLERANCIA_IMPORTES` × máx(1, |a|, |b|).
- */
-function importesIguales(a: number, b: number): boolean {
-  const escala = Math.max(Math.abs(a), Math.abs(b), 1);
-  return Math.abs(a - b) <= TOLERANCIA_IMPORTES * escala;
-}
 
 /** Evalúa el cuadre activos vs. pasivos + capital de un año, sin decidir el id. */
 function evaluarCuadre(totalActivos: number, totalPasivosYCapital: number): ResultadoCuadre {

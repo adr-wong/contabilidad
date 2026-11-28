@@ -21,6 +21,15 @@
 import { saldoDeRubro, type RubroCodigo, type SaldoPorAnio } from "./rubros";
 import type { EstadoResultados } from "./estado-resultados";
 import { calcularBalanceGeneral, type BalanceAnual } from "./balance-general";
+import { importesIguales } from "./importes-iguales";
+
+/** Criterio común para la conciliación entre flujo neto y cambio en caja. */
+export function conciliacionDeEfectivoCumple(
+  variacionNeta: number,
+  cambioCaja: number,
+): boolean {
+  return importesIguales(variacionNeta, cambioCaja);
+}
 
 /** Flujo de efectivo de un solo año (t o t−1). */
 export interface FlujoEfectivoAnual {
@@ -80,6 +89,8 @@ export interface FlujoEfectivoAnual {
   readonly cambioCaja: number;
   /** variacionNetaEfectivo − cambioCaja; 0 con datos consistentes. */
   readonly diferencia: number;
+  /** Veredicto proporcional de conciliación; no bloquea el resto del flujo. */
+  readonly conciliacionCumple: boolean;
   // Flujo de efectivo libre
   readonly flujoEfectivoLibre: number;
 }
@@ -220,6 +231,7 @@ function calcularAnio(
     cajaFin,
     cambioCaja,
     diferencia,
+    conciliacionCumple: conciliacionDeEfectivoCumple(variacionNetaEfectivo, cambioCaja),
     flujoEfectivoLibre,
   };
 }

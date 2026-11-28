@@ -21,6 +21,7 @@ import {
   type CuentaSaldos,
   type RubroCodigo,
 } from "./rubros";
+import { importesIguales } from "./importes-iguales";
 
 /** Severidad de una validación fallida (o ausencia de alerta). */
 export type NivelAlerta = "ok" | "aviso" | "alerta";
@@ -86,24 +87,6 @@ export interface Alerta {
   readonly mensaje: string;
   /** Diferencia monetaria (VA-1/VA-6) o cantidad de elementos (VA-7/VA-8). */
   readonly diferencia: number;
-}
-
-/**
- * Tolerancia proporcional para comparar importes con residuo de punto flotante
- * IEEE754. 1e-12 (una billonésima) absorbe el error de redondeo al sumar
- * decenas de cuentas o productos (≈ n × 2.2e-16), pero es lo bastante pequeña
- * para no ocultar una diferencia real de un centavo (0.01) hasta magnitudes de
- * decenas de miles de millones de dólares.
- */
-const TOLERANCIA_IMPORTES = 1e-12;
-
-/**
- * `true` si dos importes son iguales a efectos de conciliación: su diferencia
- * absoluta es ≤ `TOLERANCIA_IMPORTES` × máx(1, |a|, |b|).
- */
-function importesIguales(a: number, b: number): boolean {
-  const escala = Math.max(Math.abs(a), Math.abs(b), 1);
-  return Math.abs(a - b) <= TOLERANCIA_IMPORTES * escala;
 }
 
 /** `true` si la cuenta tiene algún importe distinto de cero en alguno de sus años. */

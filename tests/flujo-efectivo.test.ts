@@ -5,7 +5,7 @@ import {
   calcularEstadoResultados,
   type ParametrosEstadoResultados,
 } from "../src/domain/estado-resultados";
-import { calcularFlujoEfectivo } from "../src/domain/flujo-efectivo";
+import { calcularFlujoEfectivo, conciliacionDeEfectivoCumple } from "../src/domain/flujo-efectivo";
 
 function flujoAltamira() {
   const { porRubro } = agregarPorRubro(altamiraFixture.cuentas);
@@ -64,6 +64,7 @@ describe("flujo de efectivo indirecto (módulo 4)", () => {
     expect(t.cajaFin).toBe(337_750);
     expect(t.cambioCaja).toBe(-99_500);
     expect(t.diferencia).toBe(0);
+    expect(t.conciliacionCumple).toBe(true);
     expect(t.flujoEfectivoLibre).toBe(-669_500);
   });
 
@@ -98,6 +99,7 @@ describe("flujo de efectivo indirecto (módulo 4)", () => {
     expect(t1.cajaFin).toBe(437_250);
     expect(t1.cambioCaja).toBe(127_250);
     expect(t1.diferencia).toBe(0);
+    expect(t1.conciliacionCumple).toBe(true);
     expect(t1.flujoEfectivoLibre).toBe(227_250);
   });
 
@@ -187,6 +189,21 @@ describe("flujo de efectivo indirecto (módulo 4)", () => {
     expect(t.variacionNetaEfectivo).toBe(-199_500);
     expect(t.cambioCaja).toBe(-99_500);
     expect(t.diferencia).toBe(-100_000);
+    expect(t.conciliacionCumple).toBe(false);
+  });
+
+  test("veredicto proporcional acepta residuo de suma a gran escala y rechaza 1e-7", () => {
+    const { porRubro } = agregarPorRubro(altamiraFixture.cuentas);
+    const base = calcularFlujoEfectivo(porRubro, calcularEstadoResultados(porRubro, {
+      tasaIsr: altamiraFixture.parametros.tasaIsr,
+      accionesT: altamiraFixture.parametros.accionesT,
+      accionesT1: altamiraFixture.parametros.accionesT1,
+    }));
+    expect(base.t.conciliacionCumple).toBe(true);
+    expect(base.t1.conciliacionCumple).toBe(true);
+    expect(conciliacionDeEfectivoCumple(1e9 + 0.0005, 1e9)).toBe(true);
+    expect(conciliacionDeEfectivoCumple(1 + 1e-7, 1)).toBe(false);
+    expect(conciliacionDeEfectivoCumple(1 + 1e-14, 1)).toBe(true);
   });
 
   test("S14: una baja de activos se refleja como ajuste en inversión y el flujo concilia", () => {

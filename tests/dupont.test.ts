@@ -59,6 +59,36 @@ describe("Du Pont (SPECS/03 §4): Altamira, anexo A.5", () => {
     expect(dupont.t1.coincide).toBe(true);
     expect(dupont.t.coincide).toBe(true);
   });
+
+  test("expone la participación del capital derivada de D/A para ambos años", () => {
+    const dupont = calcularDuPont(calcular(altamiraFixture));
+    expect(dupont.t1.participacionCapital).toBeCloseTo(1 - num(dupont.t1.deudasActivos), 12);
+    expect(dupont.t.participacionCapital).toBeCloseTo(1 - num(dupont.t.deudasActivos), 12);
+  });
+
+  test("conserva participación cero y negativa como dato sin definir ROE", () => {
+    const razones = calcular(altamiraFixture);
+    const cambiarDeudas = (t: number, t1: number): Razones => {
+      const original = razones.porCodigo.deudasActivos;
+      const deudasActivos = {
+        ...original,
+        t: { ...original.t, valor: t },
+        t1: { ...original.t1, valor: t1 },
+      };
+      return {
+        ...razones,
+        porCodigo: { ...razones.porCodigo, deudasActivos },
+        razones: razones.razones.map((razon) => razon.codigo === "deudasActivos" ? deudasActivos : razon),
+      };
+    };
+    const dupont = calcularDuPont(cambiarDeudas(1, 1.1));
+    expect(dupont.t.participacionCapital).toBe(0);
+    expect(dupont.t1.participacionCapital).toBeCloseTo(-0.1, 12);
+    expect(dupont.t.multiplicador).toBeNull();
+    expect(dupont.t1.multiplicador).toBeNull();
+    expect(dupont.t.roe).toBeNull();
+    expect(dupont.t1.roe).toBeNull();
+  });
 });
 
 describe("Du Pont (SPECS/03 §4): caso genérico, anexo E.3/E.4", () => {
@@ -95,6 +125,7 @@ describe("Du Pont (SPECS/03 §4): denominadores nulos", () => {
       expect(anio.rotacionActivos).toBeNull();
       expect(anio.roa).toBeNull();
       expect(anio.deudasActivos).toBeNull();
+      expect(anio.participacionCapital).toBeNull();
       expect(anio.multiplicador).toBeNull();
       expect(anio.roe).toBeNull();
       expect(anio.roeDirecto).toBeNull();

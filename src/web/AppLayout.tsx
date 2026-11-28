@@ -1,0 +1,70 @@
+import { useEffect, useRef, type ReactNode } from "react";
+import type { EmpresaLeida } from "../api/consultas";
+import { vistas, type Vista } from "./navegacion";
+
+export interface AppLayoutProps {
+  empresas: readonly EmpresaLeida[];
+  empresaId: number | null;
+  vista: Vista;
+  onSeleccionarEmpresa: (id: number) => void;
+  onNavegar: (vista: Vista) => void;
+  estadoBalance?: ReactNode;
+  banner?: ReactNode;
+  selectorDisabled?: boolean;
+  children: ReactNode;
+}
+
+export function observarCabecera(
+  cabecera: Pick<HTMLElement, "getBoundingClientRect">,
+  publicar: (altura: number) => void,
+  entorno: { observar: (actualizar: () => void) => () => void },
+): () => void {
+  const actualizar = () => publicar(cabecera.getBoundingClientRect().height);
+  actualizar();
+  return entorno.observar(actualizar);
+}
+
+export function AppLayout({ empresas, empresaId, vista, onSeleccionarEmpresa, onNavegar, estadoBalance, banner, selectorDisabled, children }: AppLayoutProps) {
+  const empresa = empresas.find((item) => item.id === empresaId);
+  const wrapper = useRef<HTMLDivElement>(null);
+  const cabecera = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    const elemento = cabecera.current;
+    const contenedor = wrapper.current;
+    if (!elemento || !contenedor) return;
+    return observarCabecera(elemento, (altura) => contenedor.style.setProperty("--altura-cabecera", `${altura}px`), {
+      observar: (actualizar) => {
+        if (typeof ResizeObserver !== "undefined") {
+          const observador = new ResizeObserver(actualizar);
+          observador.observe(elemento);
+          return () => observador.disconnect();
+        }
+        window.addEventListener("resize", actualizar);
+        return () => window.removeEventListener("resize", actualizar);
+      },
+    });
+  }, []);
+  useEffect(() => {
+    if (cabecera.current && wrapper.current) wrapper.current.style.setProperty("--altura-cabecera", `${cabecera.current.getBoundingClientRect().height}px`);
+  }, [banner]);
+  return <div className="app-layout" ref={wrapper}>
+    <div className="cabecera" ref={cabecera}>
+      <header className="barra">
+        <div className="identidad"><strong title={empresa?.nombre}>{empresa?.nombre ?? "Análisis financiero"}</strong><span>{empresa ? `${empresa.anioT} vs. ${empresa.anioT - 1}` : "Sin empresa seleccionada"}</span></div>
+        <div className="controles">
+          <label>Empresa <select value={empresaId ?? ""} onChange={(event) => onSeleccionarEmpresa(Number(event.target.value))} disabled={!empresas.length || selectorDisabled}>
+            {!empresa && <option value="">Sin empresas</option>}
+            {empresas.map((item) => <option key={item.id} value={item.id}>{item.nombre}</option>)}
+          </select></label>
+          <span className="estado">{estadoBalance ?? "Validando balance"}</span>
+          <button type="button" onClick={() => onNavegar("menu")}>Menú</button>
+        </div>
+      </header>
+      {banner && <div className="banner">{banner}</div>}
+    </div>
+    <div className="estructura">
+      <nav aria-label="Navegación principal"><ul>{vistas.map((item) => <li key={item.id}><button type="button" aria-current={vista === item.id ? "page" : undefined} onClick={() => onNavegar(item.id)}>{item.nombre}</button></li>)}</ul></nav>
+      <main>{children}</main>
+    </div>
+  </div>;
+}

@@ -198,6 +198,103 @@ describe("razones financieras (módulo 5): caso genérico, anexo E.3", () => {
   });
 });
 
+describe("razón rápida alternativa (dato informativo S6)", () => {
+  test("Altamira: 2025 = 0.89 y 2024 = 1.02 (anexo A.4)", () => {
+    const { porCodigo } = altamira();
+    expect(num(porCodigo.razonRapida.razonRapidaAlternativa)).toBeCloseTo(0.89, 2);
+    expect(num(porCodigo.razonRapida.razonRapidaAlternativaT1)).toBeCloseTo(1.02, 2);
+  });
+
+  test("el valor sale del saldo de AC-OTROS del mismo año, no de un número fijo", () => {
+    // (AC 150 − inventarios 40 − AC-OTROS 10) ÷ PC 50 = 2.00 en t;
+    // (AC 120 − inventarios 30 − AC-OTROS 20) ÷ PC 60 = 1.1666… en t−1.
+    const porRubro = agregarPorRubro([
+      { rubro: "AC-CAJA", debeT: 100, haberT: 0, saldoT1: 70, saldoT2: 0 },
+      { rubro: "AC-INV", debeT: 40, haberT: 0, saldoT1: 30, saldoT2: 0 },
+      { rubro: "AC-OTROS", debeT: 10, haberT: 0, saldoT1: 20, saldoT2: 0 },
+      { rubro: "PC-CXP", debeT: 0, haberT: 50, saldoT1: 60, saldoT2: 0 },
+    ]).porRubro;
+    const er = calcularEstadoResultados(porRubro, { tasaIsr: 0.25, accionesT: 1, accionesT1: 1 });
+    const balance = calcularBalanceGeneral(porRubro, er);
+    const { porCodigo } = calcularRazones(porRubro, er, balance, [], {
+      diasAnio: 360,
+      umbralAmarillo: 0.1,
+    });
+
+    expect(num(porCodigo.razonRapida.razonRapidaAlternativa)).toBeCloseTo(2.0, 6);
+    expect(num(porCodigo.razonRapida.razonRapidaAlternativaT1)).toBeCloseTo(70 / 60, 6);
+    // La razón rápida de Saxton (sin restar AC-OTROS) no cambia: 2.20 en t.
+    expect(num(porCodigo.razonRapida.t.valor)).toBeCloseTo(2.2, 6);
+  });
+
+  test("pasivos circulantes 0 → N/D en lugar de Infinity", () => {
+    const porRubro = agregarPorRubro([
+      { rubro: "AC-CAJA", debeT: 90, haberT: 0, saldoT1: 60, saldoT2: 0 },
+      { rubro: "AC-INV", debeT: 40, haberT: 0, saldoT1: 30, saldoT2: 0 },
+      { rubro: "AC-OTROS", debeT: 10, haberT: 0, saldoT1: 20, saldoT2: 0 },
+    ]).porRubro;
+    const er = calcularEstadoResultados(porRubro, { tasaIsr: 0.25, accionesT: 1, accionesT1: 1 });
+    const balance = calcularBalanceGeneral(porRubro, er);
+    const { porCodigo } = calcularRazones(porRubro, er, balance, [], {
+      diasAnio: 360,
+      umbralAmarillo: 0.1,
+    });
+
+    expect(porCodigo.razonRapida.razonRapidaAlternativa).toBeNull();
+    expect(porCodigo.razonRapida.razonRapidaAlternativaT1).toBeNull();
+  });
+
+  test("el dato informativo no altera ninguna de las 13 razones (invariancia)", () => {
+    // Valores del anexo A.4 (2024, 2025, semáforos y cambio favorable).
+    const esperado: readonly [
+      CodigoRazon,
+      number,
+      number,
+      ColorSemaforo,
+      ColorSemaforo,
+      number,
+    ][] = [
+      ["margenUtilidad", 0.0534, 0.0224, "verde", "rojo", -0.581],
+      ["roa", 0.0656, 0.0268, "verde", "rojo", -0.5922],
+      ["roe", 0.1357, 0.0595, "verde", "rojo", -0.5613],
+      ["rotacionCxc", 8.34, 7.19, "verde", "rojo", -0.138],
+      ["periodoPromedioCobranza", 43.16, 50.07, "verde", "rojo", -0.138],
+      ["rotacionInventario", 7.42, 6.47, "verde", "amarillo", -0.1291],
+      ["rotacionActivosFijos", 2.3, 2.26, "amarillo", "amarillo", -0.0177],
+      ["rotacionActivosTotales", 1.23, 1.19, "amarillo", "amarillo", -0.0268],
+      ["razonCirculante", 1.8, 1.69, "amarillo", "rojo", -0.0587],
+      ["razonRapida", 1.06, 0.93, "amarillo", "rojo", -0.1188],
+      ["deudasActivos", 0.5167, 0.5507, "amarillo", "rojo", -0.0618],
+      ["interesGanado", 4.75, 2.42, "verde", "rojo", -0.4899],
+      ["coberturaCargosFijos", 3.0, 1.82, "verde", "rojo", -0.3928],
+    ];
+    const { razones } = altamira();
+
+    expect(razones).toHaveLength(13);
+    razones.forEach((razon, indice) => {
+      const [codigo, valorT1, valorT, semT1, semT, cambio] = esperado[indice]!;
+      expect(razon.codigo).toBe(codigo);
+      expect(razon.numero).toBe(indice + 1);
+      expect(razon.t1.valor).toBeCloseTo(valorT1, 2);
+      expect(razon.t.valor).toBeCloseTo(valorT, 2);
+      expect(razon.t1.semaforo).toBe(semT1);
+      expect(razon.t.semaforo).toBe(semT);
+      expect(razon.cambioFavorable).toBeCloseTo(cambio, 3);
+      // El dato informativo no introduce semáforo ni tendencia propias.
+      expect(razon.tendencia).toBe("empeora");
+      // Se publica en las 13 razones con el mismo valor informativo.
+      expect(razon.razonRapidaAlternativa).toBeCloseTo(0.8946881606765328, 6);
+      expect(razon.razonRapidaAlternativaT1).toBeCloseTo(1.0168377164849263, 6);
+    });
+  });
+
+  test("el caso genérico también lo calcula (sin valores fijos del catálogo)", () => {
+    const { porCodigo } = generico();
+    expect(num(porCodigo.razonRapida.razonRapidaAlternativa)).toBeCloseTo(1.8396, 4);
+    expect(num(porCodigo.razonRapida.razonRapidaAlternativaT1)).toBeCloseTo(1.9259, 4);
+  });
+});
+
 describe("razones financieras (módulo 5): casos límite", () => {
   test("denominador 0 → N/D y semáforo gris sin lanzar excepción", () => {
     const porRubro = {};

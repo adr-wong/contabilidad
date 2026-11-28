@@ -26,6 +26,8 @@ export interface DupontAnual {
   readonly roa: number | null;
   /** Deudas a activos totales (D/A). Nulo si AT = 0. */
   readonly deudasActivos: number | null;
+  /** Participación del capital sobre activos = 1 − D/A; conserva cero y negativos. */
+  readonly participacionCapital: number | null;
   /** Multiplicador de apalancamiento = 1 ÷ (1 − D/A). Nulo si N/D o D/A ≥ 1. */
   readonly multiplicador: number | null;
   /** ROE de Du Pont = ROA ÷ (1 − D/A). Nulo si N/D o capital contable no positivo. */
@@ -75,6 +77,7 @@ function calcularAnio(razones: Razones, anio: "t" | "t1"): DupontAnual {
     rotacionActivos,
     roa,
     deudasActivos,
+    participacionCapital: patrimonio,
     multiplicador,
     roe,
     roeDirecto,

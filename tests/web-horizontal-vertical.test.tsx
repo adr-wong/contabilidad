@@ -580,7 +580,7 @@ describe("tabla de análisis horizontal y vertical", () => {
 
   test("usa el nombre y los años de la empresa, sin años quemados", () => {
     const html = render();
-    expect(html).toContain("Compañía Zeta");
+    expect(html).not.toContain("Compañía Zeta");
     expect(html).toContain("2031");
     expect(html).toContain("2030");
     expect(html).not.toContain("2025");

@@ -113,9 +113,9 @@ const ETIQUETAS_SUBTOTALES: Readonly<Record<string, string>> = {
   inventarios: "Inventarios (subtotal)",
   otrosActivosCirculantes: "Otros activos circulantes (subtotal)",
   activosFijosBrutos: "Activos fijos brutos (subtotal)",
-  depreciacionAcumulada: "(−) Depreciación acumulada (subtotal DTO: magnitud a restar)",
+  depreciacionAcumulada: "(−) Depreciación acumulada (se resta)",
   intangiblesBrutos: "Activos intangibles brutos (subtotal)",
-  amortizacionAcumulada: "(−) Amortización acumulada (subtotal DTO: magnitud a restar)",
+  amortizacionAcumulada: "(−) Amortización acumulada (se resta)",
   inversionesLargoPlazo: "Inversiones a largo plazo (subtotal)",
   otrosActivosNoCirculantes: "Otros activos no circulantes (subtotal)",
   cuentasPorPagar: "Cuentas por pagar (subtotal)",
@@ -128,15 +128,15 @@ const ETIQUETAS_SUBTOTALES: Readonly<Record<string, string>> = {
   deudaLargoPlazo: "Deuda a largo plazo (subtotal)",
   otrosPasivosLargoPlazo: "Otros pasivos a largo plazo (subtotal)",
   capitalSocial: "Capital social (subtotal)",
-  utilidadesRetenidas: "Utilidades retenidas (saldo cerrado en t; saldo final almacenado en t−1)",
+  utilidadesRetenidas: "Utilidades retenidas (saldo cerrado en t; saldo final registrado en t−1)",
 };
 
 function nombrePresentacion(fila: FilaAnalisis): string {
   if (fila.esSubtotal) return ETIQUETAS_SUBTOTALES[fila.clave] ?? fila.nombre;
   if (fila.rubro === "AC-CXC") return `${fila.nombre} (cuenta por cobrar bruta)`;
   if (fila.rubro === "AC-ESTIM") return `(−) ${fila.nombre} (estimación que se resta)`;
-  if (fila.rubro === "AF-DEPACUM") return `${fila.nombre} (cuenta DTO: saldo acreedor negativo)`;
-  if (fila.rubro === "OA-AMORTACUM") return `${fila.nombre} (cuenta DTO: saldo acreedor negativo)`;
+  if (fila.rubro === "AF-DEPACUM") return `${fila.nombre} (saldo acreedor, se resta)`;
+  if (fila.rubro === "OA-AMORTACUM") return `${fila.nombre} (saldo acreedor, se resta)`;
   if (fila.rubro === "CAP-UR") return `${fila.nombre} (saldo inicial antes del cierre en t)`;
   if (fila.rubro === "PC-ISR") return `${fila.nombre} (saldo de balanza; el ajuste S2 se incorpora al subtotal de t)`;
   return fila.nombre;
@@ -363,13 +363,7 @@ export function VistaBalanceGeneral({
   const controlT1 = validaciones.find(esVA3) ?? null;
 
   return (
-    <section className="reporte" aria-labelledby="reporte-balance-titulo">
-      <div className="reporte-encabezado">
-        <h2 id="reporte-balance-titulo">Balance general comparativo</h2>
-        <p>
-          {empresa.nombre} · {anioT} y {anioT1}
-        </p>
-      </div>
+    <section className="reporte" aria-label="Balance general">
 
       {desactualizada && (
         <div className="reporte-aviso" role="status">
@@ -389,7 +383,7 @@ export function VistaBalanceGeneral({
       <div className="reporte-desplazamiento">
         <table className="reporte-tabla">
           <caption>
-            {empresa.nombre} — años {anioT} y {anioT1} (cifras en US$)
+            Cifras en US$
           </caption>
           <thead>
             <tr>

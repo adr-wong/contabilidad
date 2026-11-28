@@ -79,11 +79,10 @@ export function VistaValidacionT1({
   const va9 = validaciones.find(esVA9) ?? null;
 
   return (
-    <section className="reporte validacion-t1" aria-labelledby="validacion-t1-titulo">
+    <section className="reporte validacion-t1" aria-label="Prueba de validación del año anterior">
       <div className="reporte-encabezado">
-        <h2 id="validacion-t1-titulo">Prueba de validación del año anterior</h2>
         <p>
-          {empresa.nombre} · cifras calculadas de {anioT1} contra las cifras
+          Cifras calculadas de {anioT1} contra las cifras
           publicadas de {anioT1}
         </p>
       </div>

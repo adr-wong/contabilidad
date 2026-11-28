@@ -182,7 +182,7 @@ describe("pantalla 5.7 — indicadores complementarios", () => {
     expect(salida).toContain("Producto Alfa");
     expect(salida).toContain("Producto Beta");
     expect(salida).toContain("60.00%");
-    expect(salida).toContain("US$ (33)");
+    expect(salida).toContain("−US$ 33");
     expect(salida).toContain("Diferencia frente a las ventas brutas");
   });
 

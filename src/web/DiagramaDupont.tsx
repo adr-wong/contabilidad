@@ -109,15 +109,14 @@ function Caja({
   readonly esPorcentaje: boolean;
   readonly formula: string;
 }) {
-  const { texto, unidad, nd } = valorPresentado(valor, esPorcentaje);
+  const { texto, nd } = valorPresentado(valor, esPorcentaje);
   return (
     <div
       className="dupont-caja"
       aria-label={`${etiqueta}: ${textoAccesible(valor, esPorcentaje)}`}
     >
       <span className="dupont-etiqueta">{etiqueta}</span>
-      <span className={`dupont-valor cifra${nd ? " dupont-nd" : ""}`}>{texto}</span>
-      {unidad && !nd && <span className="dupont-unidad">{unidad}</span>}
+      <span className={`dupont-valor cifra${nd ? " dupont-nd" : ""}`}>{texto}{!nd && !esPorcentaje ? "×" : ""}</span>
       <span className="dupont-formula">{formula}</span>
     </div>
   );
@@ -126,21 +125,7 @@ function Caja({
 /** Conector decorativo entre dos cajas: flecha SVG inline + operador. */
 function Conector({ operador }: { readonly operador: Operador }) {
   return (
-    <div className="dupont-conector" aria-hidden="true">
-      <svg
-        className="dupont-flecha"
-        viewBox="0 0 44 20"
-        width="44"
-        height="20"
-        focusable="false"
-        role="presentation"
-      >
-        <title>{NOMBRE_OPERADOR[operador]}</title>
-        {/* Conector en el tono de tinta del sistema (--ink); el tono anterior
-            (#35616a) pertenecía al tema viejo y ya no está en el sistema. */}
-        <line x1="0" y1="10" x2="34" y2="10" stroke="#0a0b0d" strokeWidth="2" />
-        <polygon points="34,4 44,10 34,16" fill="#0a0b0d" />
-      </svg>
+    <div className="dupont-conector" aria-hidden="true" title={NOMBRE_OPERADOR[operador]}>
       <span className="dupont-operador">{SIMBOLO_OPERADOR[operador]}</span>
     </div>
   );
@@ -201,8 +186,8 @@ function DiagramaAnio({
     <article className="dupont-anio" aria-label={`Descomposición de Du Pont de ${anio}`}>
       <h3 className="dupont-anio-titulo">Du Pont · {anio}</h3>
 
-      <div className="dupont-cadena" role="group" aria-label="Etapa 1: Margen de utilidad multiplicado por rotación de activos totales es igual a ROA">
-        <div className="dupont-etapa dupont-etapa-roa">
+      <div className="dupont-cadena" role="group" aria-label="Margen de utilidad multiplicado por rotación de activos totales es igual a ROA; ROA dividido por participación del capital es igual a ROE; se compara con el ROE directo">
+        <div className="dupont-etapa dupont-etapa-unica">
         <Caja
           etiqueta="Margen de utilidad"
           valor={datos.margen}
@@ -223,9 +208,6 @@ function DiagramaAnio({
           esPorcentaje
           formula="Margen × rotación de activos totales"
         />
-        </div>
-        <div className="dupont-etapa dupont-etapa-roe" role="group" aria-label="Etapa 2: ROA dividido por participación del capital es igual a ROE">
-        <Caja etiqueta="ROA" valor={datos.roa} esPorcentaje formula="Margen × rotación de activos totales" />
         <Conector operador="div" />
         <Caja etiqueta="Participación del capital" valor={datos.participacionCapital} esPorcentaje formula="1 − D/A" />
         <Conector operador="igual" />
@@ -235,8 +217,6 @@ function DiagramaAnio({
           esPorcentaje
           formula="ROA ÷ participación del capital"
         />
-        </div>
-        <div className="dupont-etapa dupont-etapa-directo" role="group" aria-label="ROE directo para comparación">
         <Conector operador="compara" />
         <Caja
           etiqueta="ROE directo (razón 3)"
@@ -247,7 +227,7 @@ function DiagramaAnio({
         </div>
         <div className="dupont-informativos" role="group" aria-label={`Datos informativos, no usados como divisor: deudas a activos totales ${textoAccesible(datos.deudasActivos, true)}; multiplicador de apalancamiento ${textoAccesible(datos.multiplicador, false)}`}>
           <span>Dato informativo · Deudas a activos totales: <strong>{valorPresentado(datos.deudasActivos, true).texto}</strong></span>
-          <span>Dato informativo · Multiplicador de apalancamiento: <strong>{valorPresentado(datos.multiplicador, false).texto}{esNoDisponible(datos.multiplicador) ? "" : " veces"}</strong></span>
+          <span>Dato informativo · Multiplicador de apalancamiento: <strong>{valorPresentado(datos.multiplicador, false).texto}{esNoDisponible(datos.multiplicador) ? "" : "×"}</strong></span>
         </div>
       </div>
 
@@ -274,15 +254,11 @@ export function DiagramaDupont({ resultado }: DiagramaDupontProps) {
     <section className="reporte dupont" aria-labelledby="dupont-titulo">
       <div className="reporte-encabezado">
         <h2 id="dupont-titulo">Diagrama de Du Pont</h2>
-        <p>
-          {empresa.nombre} · {anioT} y {anioT1}
-        </p>
       </div>
 
       <p className="reporte-nota">
           Margen × rotación de activos totales = ROA; ROA ÷ participación del
-          capital = ROE. D/A y el multiplicador se muestran aparte. Todos los valores y el control de coincidencia los calcula el
-        backend: esta vista los publica sin recalcularlos.
+          capital = ROE. D/A y el multiplicador se muestran aparte como datos informativos.
       </p>
 
       <DiagramaAnio anio={anioT1} datos={dupont.t1} />

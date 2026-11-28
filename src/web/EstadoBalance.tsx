@@ -67,7 +67,7 @@ export function formatearUsd(valor: number | null | undefined): string {
   if (!importeUtilizable(valor)) return "N/D";
   const redondeado = Math.round(valor);
   const miles = conMiles(String(Math.abs(redondeado)));
-  return redondeado < 0 ? `US$ (${miles})` : `US$ ${miles}`;
+  return redondeado < 0 ? `−US$ ${miles}` : `US$ ${miles}`;
 }
 
 /**
@@ -79,7 +79,7 @@ export function formatearUsdExacto(valor: number | null | undefined): string {
   const [entero, decimal] = Math.abs(valor).toFixed(2).split(".");
   const miles = conMiles(entero ?? "0");
   const decimalTexto = decimal ?? "00";
-  return valor < 0 ? `US$ (${miles}.${decimalTexto})` : `US$ ${miles}.${decimalTexto}`;
+  return valor < 0 ? `−US$ ${miles}.${decimalTexto}` : `US$ ${miles}.${decimalTexto}`;
 }
 
 /** Texto del `title` con el importe exacto de la diferencia. */
@@ -234,9 +234,15 @@ export function EstadoBalance({ datos }: { datos: EstadoBalanceDatos }) {
   }
   return (
     <span
-      className="estado-estado estado-error badge"
+      className="estado-estado estado-error badge estado-abre-panel"
       role="status"
       title={tituloDiferencia(va2.diferencia)}
+      aria-label={`Descuadre de ${formatearUsd(va2.diferencia)}. Activar para ver la lista de descuadres.`}
+      onClick={() => {
+        if (typeof document === "undefined") return;
+        const panel = document.getElementById("panel-descuadres") as HTMLDetailsElement | null;
+        if (panel) panel.open = !panel.open;
+      }}
     >
       ✗ Descuadre de {formatearUsd(va2.diferencia)}
     </span>
@@ -254,19 +260,23 @@ export function BannerBalance({ datos }: { datos: EstadoBalanceDatos }) {
     descuadres.length === 1
       ? "Se detectó un descuadre:"
       : `Se detectaron ${descuadres.length} descuadres:`;
+  const contador = descuadres.length === 1 ? "1 descuadre" : `${descuadres.length} descuadres`;
   return (
-    <div className="banner-descuadre" role="alert">
-      <p className="banner-titulo">
-        <span aria-hidden="true">⚠</span> {titulo}
-      </p>
-      <ul className="banner-lista">
-        {descuadres.map((descuadre) => (
-          <li key={descuadre.id} title={tituloDiferencia(descuadre.diferencia)}>
-            {nombreValidacion(descuadre.id)}: {descuadre.mensaje}
-          </li>
-        ))}
-      </ul>
-      <p className="banner-nota">{TEXTO_RESULTADOS_SIGUEN}</p>
-    </div>
+    <details className="banner-descuadre" id="panel-descuadres" role="alert">
+      <summary className="banner-resumen" title="Mostrar u ocultar la lista de descuadres">
+        <span aria-hidden="true">⚠</span> {contador}
+      </summary>
+      <div className="banner-cuerpo">
+        <p className="banner-titulo">{titulo}</p>
+        <ul className="banner-lista">
+          {descuadres.map((descuadre) => (
+            <li key={descuadre.id} title={tituloDiferencia(descuadre.diferencia)}>
+              {nombreValidacion(descuadre.id)}: {descuadre.mensaje}
+            </li>
+          ))}
+        </ul>
+        <p className="banner-nota">{TEXTO_RESULTADOS_SIGUEN}</p>
+      </div>
+    </details>
   );
 }

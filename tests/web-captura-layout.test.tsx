@@ -93,13 +93,13 @@ describe("layout de captura 5.1", () => {
     expect(html).toContain('class="dato-campo"');
     // etiquetas exactas
     const etiquetas = [
-      "Tasa de ISR (%)",
+      "Tasa de ISR",
       "Días del año",
       "Acciones en circulación t",
       "Acciones en circulación t−1",
       "Valor nominal",
       "Precio de mercado",
-      "Umbral amarillo (%)",
+      "Umbral amarillo",
     ];
     for (const et of etiquetas) expect(html).toContain(et);
     // notas de ayuda

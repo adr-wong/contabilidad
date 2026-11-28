@@ -112,14 +112,8 @@ function FilaProducto({ producto, anioT, ocupado, conciliacion, onActualizar, on
     <td>{campo("unidadesT", `Unidades ${anioT}`, true)}</td>
     <td>{campo("precioT", `Precio ${anioT}`, true)}</td>
     <td className="producto-importe">{formatearUsd(importeProducto(producto, conciliacion))}</td>
-    <td>
-      {snapshot.confirmarEliminar
-        ? <>
-            <span>¿Eliminar {producto.nombre}?</span>{" "}
-            <button type="button" disabled={deshabilitado || sucio} onClick={() => { void store.eliminar(() => onEliminar(producto.id), !ocupado); }}>Confirmar eliminación</button>{" "}
-            <button type="button" disabled={deshabilitado} onClick={() => store.confirmarEliminar(false)}>Cancelar</button>
-          </>
-        : <button type="button" disabled={deshabilitado || sucio} onClick={() => store.confirmarEliminar(true)}>Eliminar</button>}
+    <td className="celda-acciones">
+      <div className="acciones-fila"><button type="button" className={snapshot.confirmarEliminar ? "boton-confirmar" : undefined} aria-label={snapshot.confirmarEliminar ? `Confirmar eliminación de ${producto.nombre}` : undefined} disabled={deshabilitado || sucio} onClick={() => { if (snapshot.confirmarEliminar) void store.eliminar(() => onEliminar(producto.id), !ocupado); else store.confirmarEliminar(true); }}>{snapshot.confirmarEliminar ? "¿Confirmar?" : "Eliminar"}</button><button type="button" className="boton-cancelar-fila" aria-label="Cancelar" title="Cancelar" style={{ visibility: snapshot.confirmarEliminar ? "visible" : "hidden" }} disabled={deshabilitado || !snapshot.confirmarEliminar} onClick={() => store.confirmarEliminar(false)}>✕</button></div>
       {snapshot.errorEliminar && <span role="alert">{snapshot.errorEliminar}</span>}
     </td>
   </tr>;

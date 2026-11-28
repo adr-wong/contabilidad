@@ -184,7 +184,7 @@ describe("composición de la pantalla 5.5", () => {
     expect(html).toContain("Compañía Zeta");
     expect(html).toContain("2031");
     expect(html).toContain("2030");
-    expect(html).toContain("<table");
+    expect(html).toContain("razon-tarjeta");
     expect(html).toContain("3 razones financieras");
     expect(html).toContain("Diagrama de Du Pont");
     expect(html).toContain("Comentarios de interpretación por categoría");
@@ -207,7 +207,7 @@ describe("composición de la pantalla 5.5", () => {
       resultadoCon(),
       datosCon([industria("margenUtilidad", 0.999, otraEmpresa.id)], otraEmpresa),
     );
-    expect(html).toContain("<table");
+    expect(html).toContain("razon-tarjeta");
     expect(html).toContain("Margen de utilidad");
     expect(html).not.toContain("99.90%");
     expect(html).not.toContain("Otra Empresa");
@@ -216,7 +216,7 @@ describe("composición de la pantalla 5.5", () => {
 
   test("sin datos de empresa la tabla sigue visible y no publica una industria falsa", () => {
     const html = render(resultadoCon(), null);
-    expect(html).toContain("<table");
+    expect(html).toContain("razon-tarjeta");
     expect(html).toContain("Margen de utilidad");
     expect(html).not.toContain("4.50%");
     expect(html).not.toContain("5.50%");
@@ -227,7 +227,7 @@ describe("composición de la pantalla 5.5", () => {
     const html = render(null);
     expect(html).toContain("No hay resultados disponibles");
     expect(html).toContain("razones");
-    expect(html).not.toContain("<table");
+    expect(html).not.toContain("razon-tarjeta");
     expect(html).not.toContain("dupont-caja");
     expect(html).not.toContain("Comentarios de interpretación");
     expect(html).not.toContain("US$ 0");
@@ -247,7 +247,7 @@ describe("composición de la pantalla 5.5", () => {
     });
     expect(html).toContain("instantánea anterior");
     expect(html).toContain("Reintentar lecturas");
-    expect(html).toContain("<table");
+    expect(html).toContain("razon-tarjeta");
     expect(html).toContain("2.24%");
   });
 

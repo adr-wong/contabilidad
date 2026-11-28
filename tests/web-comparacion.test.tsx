@@ -122,12 +122,13 @@ describe("pantalla 5.9 — antes vs. después", () => {
     expect(salida).toContain("comparacion-cambiada");
   });
 
-  test("ofrece fijar línea base y explica que no hay fecha", () => {
+  test("ofrece fijar línea base sin texto técnico", () => {
     const salida = renderToStaticMarkup(
       <VistaComparacion resultado={RESULTADO} onFijarLineaBase={() => undefined} />,
     );
     expect(salida).toContain("Fijar línea base");
-    expect(salida).toContain("no incluye fecha");
+    expect(salida).not.toContain("modelo de datos");
+    expect(salida).not.toContain("juego de datos");
   });
 
   test("sin línea base la vista explica cómo crearla", () => {

@@ -47,6 +47,22 @@ export function AppLayout({ empresas, empresaId, vista, onSeleccionarEmpresa, on
   useEffect(() => {
     if (cabecera.current && wrapper.current) wrapper.current.style.setProperty("--altura-cabecera", `${cabecera.current.getBoundingClientRect().height}px`);
   }, [banner]);
+  const principal = useRef<HTMLElement>(null);
+  useEffect(() => {
+    const elemento = principal.current;
+    if (!elemento || typeof MutationObserver === "undefined") return;
+    const selector = ".menu-kpi, .indicador-tarjeta, .dupont-caja, caption";
+    const marcar = () => {
+      elemento.querySelectorAll<HTMLElement>(selector).forEach((nodo) => {
+        if (banner) { nodo.classList.add("marca-descuadre"); nodo.title = "Calculado con balance descuadrado"; }
+        else if (nodo.classList.contains("marca-descuadre")) { nodo.classList.remove("marca-descuadre"); nodo.removeAttribute("title"); }
+      });
+    };
+    marcar();
+    const observador = new MutationObserver(marcar);
+    observador.observe(elemento, { childList: true, subtree: true });
+    return () => observador.disconnect();
+  }, [banner]);
   return <div className="app-layout" ref={wrapper}>
     <div className="cabecera" ref={cabecera}>
       <header className="barra">
@@ -59,11 +75,11 @@ export function AppLayout({ empresas, empresaId, vista, onSeleccionarEmpresa, on
           <span className="estado" role="status" title="Estado de cuadre del balance">{estadoBalance ?? "Validando balance"}</span>
         </div>
       </header>
-      {banner && <div className="banner">{banner}</div>}
     </div>
+    {banner && <div className="banner">{banner}</div>}
     <div className="estructura">
       <nav aria-label="Navegación principal"><ul>{vistas.map((item) => <li key={item.id}><button type="button" aria-current={vista === item.id ? "page" : undefined} onClick={() => onNavegar(item.id)}>{item.nombre}</button></li>)}</ul></nav>
-      <main>{children}</main>
+      <main ref={principal} className={banner ? "con-descuadre" : undefined} data-aviso-descuadre={banner ? "Calculado con balance descuadrado" : undefined}>{children}</main>
     </div>
   </div>;
 }

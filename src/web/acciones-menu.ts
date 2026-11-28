@@ -218,4 +218,10 @@ export function crearControlAcciones(deps: DependenciasAcciones) {
   };
 }
 
-function mensajeError(error: unknown): string { return error instanceof Error ? error.message : "Error inesperado"; }
+function mensajeError(error: unknown): string {
+  if (!(error instanceof Error)) return "Error inesperado";
+  if (/propiedad de origen|marcador/i.test(error.message)) {
+    return "No se pudo restaurar el caso: los datos originales de esta empresa no se pueden identificar con seguridad. Cree una empresa nueva o cargue el caso de prueba.";
+  }
+  return error.message;
+}

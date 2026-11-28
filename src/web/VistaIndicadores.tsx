@@ -73,7 +73,7 @@ function formatearImporte(valor: number | null | undefined): string {
   if (typeof valor !== "number" || !Number.isFinite(valor)) return "N/D";
   const formato = new Intl.NumberFormat("en-US", { maximumFractionDigits: 0 });
   const cuerpo = `US$ ${formato.format(Math.abs(valor))}`;
-  return valor < 0 ? `(${cuerpo})` : cuerpo;
+  return valor < 0 ? `−${cuerpo}` : cuerpo;
 }
 
 /* ------------------------------------------------------------------ */
@@ -260,16 +260,20 @@ function Tarjeta({
   readonly id: string;
   readonly titulo: string;
   readonly formula: string;
-  readonly principal: string;
-  readonly principalEtiqueta: string;
+  readonly principal?: string;
+  readonly principalEtiqueta?: string;
   readonly children: ReactNode;
 }) {
   return (
     <article className="indicador-tarjeta" aria-labelledby={`${id}-titulo`}>
       <h3 id={`${id}-titulo`}>{titulo}</h3>
       <p className="indicador-formula">{formula}</p>
-      <p className="indicador-principal-etiqueta">{principalEtiqueta}</p>
-      <p className="indicador-principal cifra">{principal}</p>
+      {principal !== undefined && (
+        <p className="indicador-resumen">
+          <span className="indicador-principal-etiqueta">{principalEtiqueta}</span>
+          <span className="indicador-principal cifra">{principal}</span>
+        </p>
+      )}
       {children}
     </article>
   );
@@ -378,13 +382,7 @@ export function VistaIndicadores({
   }));
 
   return (
-    <section className="reporte indicadores-vista" aria-labelledby="indicadores-titulo">
-      <div className="reporte-encabezado">
-        <h2 id="indicadores-titulo">Indicadores complementarios</h2>
-        <p>
-          {empresa.nombre} · {anioT} y {anioT1}
-        </p>
-      </div>
+    <section className="reporte indicadores-vista" aria-label="Indicadores complementarios">
 
       {desactualizada && (
         <div className="reporte-aviso" role="status">
@@ -425,11 +423,6 @@ export function VistaIndicadores({
               <td className="reporte-num">{formatearUsd(indicadores.a.gastoNoEfectivo)}</td>
             </tr>
             <tr>
-              <th scope="row">Escudo fiscal</th>
-              <td className="indicador-formula">gasto no efectivo × tasa de ISR</td>
-              <td className="reporte-num">{formatearUsd(indicadores.a.escudoFiscal)}</td>
-            </tr>
-            <tr>
               <th scope="row">Utilidad neta sin esos gastos</th>
               <td className="indicador-formula">utilidad neta + gasto × (1 − tasa)</td>
               <td className="reporte-num">
@@ -447,7 +440,7 @@ export function VistaIndicadores({
         </table>
         <p className="reporte-nota">
           Sin depreciación ni amortización la utilidad sería mayor, pero se
-          pagaría más ISR y el efectivo bajaría en {formatearUsd(indicadores.a.escudoFiscal)}.
+          pagaría más ISR y el efectivo bajaría en el importe del escudo fiscal.
           Sin esos gastos significa sin deducirlos, tampoco para efectos
           fiscales; todo lo demás igual.
         </p>
@@ -458,8 +451,6 @@ export function VistaIndicadores({
         id="indicador-b"
         titulo="b. Costo de los gastos después de impuestos"
         formula="Gasto después de ISR = gasto × (1 − tasa de ISR)"
-        principal={formatearUsd(indicadores.b.total.despues)}
-        principalEtiqueta="Total de intereses y arrendamientos después de impuestos"
       >
         <table className="reporte-tabla indicador-tabla">
           <caption>
@@ -488,7 +479,7 @@ export function VistaIndicadores({
                 {formatearUsd(indicadores.b.arrendamientos.despues)}
               </td>
             </tr>
-            <tr className="reporte-subtotal">
+            <tr className="reporte-subtotal reporte-destacado">
               <th scope="row">Total</th>
               <td className="reporte-num">{formatearUsd(indicadores.b.total.antes)}</td>
               <td className="reporte-num">{formatearUsd(indicadores.b.total.despues)}</td>
@@ -502,8 +493,6 @@ export function VistaIndicadores({
         id="indicador-c"
         titulo="c. Valor en libros por acción y P/U"
         formula="Valor en libros por acción = capital contable ÷ acciones · UPA = utilidad neta ÷ acciones"
-        principal={formatearDecimal(indicadores.c.t.valorEnLibrosPorAccion)}
-        principalEtiqueta={`Valor en libros por acción (${anioT})`}
       >
         <table className="reporte-tabla indicador-tabla">
           <caption>Valor en libros por acción, UPA y P/U ({anioT} y {anioT1})</caption>
@@ -590,10 +579,6 @@ export function VistaIndicadores({
         id="indicador-d"
         titulo="d. Conciliación de ventas por producto"
         formula="Ventas del producto = unidades × precio · Participación = ventas del producto ÷ total de ventas"
-        principal={
-          indicadores.d.hayProductos ? formatearUsd(indicadores.d.totalVentas) : "Sin datos"
-        }
-        principalEtiqueta="Ventas según la tabla de productos"
       >
         {indicadores.d.hayProductos ? (
           <div className="reporte-desplazamiento">
@@ -665,8 +650,6 @@ export function VistaIndicadores({
         id="indicador-e"
         titulo="e. Utilidad neta frente al flujo de operación"
         formula="Diferencia = flujo de operación − utilidad neta · Capital de trabajo neto = diferencia − gastos no efectivo"
-        principal={formatearUsd(indicadores.e.t.diferencia)}
-        principalEtiqueta={`Diferencia entre flujo de operación y utilidad neta (${anioT})`}
       >
         <table className="reporte-tabla indicador-tabla">
           <caption>
@@ -800,12 +783,6 @@ export function VistaIndicadores({
         id="indicador-f"
         titulo="f. Du Pont descompuesto"
         formula={`Efecto margen = (M${anioT} − M${anioT1}) × R${anioT1} × L${anioT1} · Efecto rotación = M${anioT} × (R${anioT} − R${anioT1}) × L${anioT1} · Efecto endeudamiento = M${anioT} × R${anioT} × (L${anioT} − L${anioT1})`}
-        principal={
-          indicadores.f.deltaRoe === null
-            ? "N/D"
-            : `${formatearDecimal(indicadores.f.deltaRoe * 100)} p.p.`
-        }
-        principalEtiqueta="Variación del ROE (ΔROE)"
       >
         <table className="reporte-tabla indicador-tabla">
           <caption>Descomposición del ΔROE por sustitución secuencial</caption>
@@ -916,12 +893,6 @@ export function VistaIndicadores({
         id="indicador-g"
         titulo="g. Costo de la política de crédito"
         formula="Efectivo inmovilizado = (PPC real − PPC de industria) × ventas diarias · Ventas diarias = ventas netas ÷ días del año"
-        principal={
-          indicadores.g.efectivoInmovilizado === null
-            ? "N/D"
-            : formatearUsd(indicadores.g.efectivoInmovilizado)
-        }
-        principalEtiqueta="Efectivo inmovilizado en cuentas por cobrar"
       >
         <table className="reporte-tabla indicador-tabla">
           <caption>Costo de la política de crédito ({anioT})</caption>
@@ -944,7 +915,7 @@ export function VistaIndicadores({
               <th scope="row">PPC de la industria</th>
               <td className="reporte-num">{formatearDecimal(indicadores.g.ppcIndustria)}</td>
             </tr>
-            <tr className="reporte-subtotal">
+            <tr className="reporte-subtotal reporte-destacado">
               <th scope="row">Efectivo inmovilizado</th>
               <td className="reporte-num">
                 {indicadores.g.efectivoInmovilizado === null

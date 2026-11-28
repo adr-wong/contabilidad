@@ -23,6 +23,9 @@ data/*
 .env.*
 !.env.example
 
+# Lista local de errores de UI (no se versiona)
+ERROR.md
+
 # Logs
 logs/
 *.log

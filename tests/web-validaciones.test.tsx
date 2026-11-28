@@ -23,8 +23,8 @@ describe("panel de validaciones", () => {
       { id: "VA-3", cumple: false, totalActivos: 1, totalPasivosYCapital: 1, diferencia: -0.0000000000001 },
     ]);
     expect(html).toContain("Diferencia: US$ 0.004");
-    expect(html).not.toContain("Diferencia: US$ (0.00)");
-    expect(html).toContain("(1e-13)");
+    expect(html).not.toContain("Diferencia: −US$ 0.00");
+    expect(html).toContain("−US$ 1e-13");
   });
   test("sin resultado presenta las nueve validaciones ordenadas y pendientes", () => {
     const html = render(null);
@@ -51,7 +51,7 @@ describe("panel de validaciones", () => {
       { id: "VA-8", cumple: false, faltantes: ["AC-CAJA", "CAP-UR"] },
       { id: "VA-9", cumple: false, aplica: true, filas: [], clavesDesconocidas: [], numeroDiferencias: 3 },
     ]);
-    for (const texto of ["1,200", "(0.01)", "(5.00)", "Cuenta especial", "AC-CAJA", "CAP-UR", "3 diferencias", "⚠ Aviso", "✗ Alerta"]) expect(html).toContain(texto);
+    for (const texto of ["1,200", "−US$ 0.01", "−US$ 5.00", "Cuenta especial", "AC-CAJA", "CAP-UR", "3 diferencias", "⚠ Aviso", "✗ Alerta"]) expect(html).toContain(texto);
     expect(html.match(/⚠ Aviso/g)).toHaveLength(2);
     expect(html.match(/✗ Alerta/g)).toHaveLength(7);
     expect(html).not.toContain("disabled");

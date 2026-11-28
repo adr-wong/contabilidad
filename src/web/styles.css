@@ -124,7 +124,7 @@
   -webkit-font-smoothing: antialiased;
 }
 
-html { color-scheme: light; }
+html { color-scheme: light; scrollbar-gutter: stable; }
 * { box-sizing: border-box; }
 body { margin: 0; background: var(--canvas); color: var(--body); }
 button, select, input, textarea, summary { font: inherit; }
@@ -570,52 +570,52 @@ main { padding: var(--space-8); min-width: 0; }
   .reporte-tabla th, .reporte-tabla td { padding: var(--space-2) 10px; }
 }
 
-/* --- Pantalla 5.5: tabla de razones, semÃ¡foros y tendencia --------------- */
-.razones { max-width: 1180px; }
-.razones-contador { display: flex; flex-wrap: wrap; gap: var(--space-2); margin: 0; font-weight: 600; color: var(--ink); font-size: var(--text-body-sm); }
-/* Rejilla fija de 8 columnas (22 + 19 + 9 + 9 + 9 + 10 + 10 + 12 = 100 %).
-   `table-layout: fixed` obliga a cabecera y cuerpo a compartir la misma
-   rejilla; antes, el reparto automatico por contenido dejaba la columna de un
-   ano con 211 px y la del otro con 55 px. */
-.razones-tabla { table-layout: fixed; width: 100%; min-width: 980px; font-size: var(--text-body-sm); }
-.razones-tabla th, .razones-tabla td { padding: 10px 12px; overflow-wrap: anywhere; }
-.razones-tabla thead th { white-space: normal; }
-.razones-tabla thead th:nth-child(1) { width: 22%; }
-.razones-tabla thead th:nth-child(2) { width: 19%; }
-.razones-tabla thead th:nth-child(3) { width: 9%; }
-.razones-tabla thead th:nth-child(4) { width: 9%; }
-.razones-tabla thead th:nth-child(5) { width: 9%; }
-.razones-tabla thead th:nth-child(6) { width: 10%; }
-.razones-tabla thead th:nth-child(7) { width: 10%; }
-.razones-tabla thead th:nth-child(8) { width: 12%; }
-/* Cabeceras de texto de 5.5: Formula, Semaforo y Tendencia van a la izquierda
-   (igual que sus celdas); solo los anos y la industria van a la derecha. */
-.razones-tabla thead th:nth-child(1),
-.razones-tabla thead th:nth-child(2),
-.razones-tabla thead th:nth-child(6),
-.razones-tabla thead th:nth-child(7),
-.razones-tabla thead th:nth-child(8) { text-align: left; }
-.razones-tabla thead th:nth-child(3),
-.razones-tabla thead th:nth-child(4),
-.razones-tabla thead th:nth-child(5) { text-align: right; }
-.razones-tabla tbody tr > th { color: var(--body); }
-.razon-categoria { background: var(--surface-soft); color: var(--ink); font-weight: 600 !important; font-size: var(--text-body-sm); }
-.razon-nombre { font-weight: 600; color: var(--ink); }
-.razon-numero { display: inline-block; margin-left: var(--space-1); min-width: 1.4rem; color: var(--muted); font-weight: 400; font-family: var(--font-mono); }
-.razon-formula { color: var(--body); font-size: var(--text-body-sm); max-width: 20rem; }
+/* --- Pantalla 5.5: razones en tarjetas por categoria ----------------------- */
+.razones { max-width: 1180px; display: grid; gap: var(--space-6); }
+.razones-encabezado { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: var(--space-2); }
+.razones-resumen { margin: 0; color: var(--muted); font-size: var(--text-body-sm); }
+.razones-contador { list-style: none; display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); margin: 0; padding: 0; font-size: var(--text-body-sm); }
+.razones-contador-titulo { font-weight: 600; color: var(--ink); margin-right: var(--space-2); }
+.razones-chip { display: inline-flex; align-items: center; gap: 6px; padding: 6px 12px; background: var(--surface-strong); border-radius: var(--radius-pill); }
+.punto { width: 8px; height: 8px; border-radius: var(--radius-full); display: inline-block; }
+.punto-rojo { background: var(--semantic-down); }
+.punto-amarillo { background: var(--accent-yellow); }
+.punto-verde { background: var(--semantic-up); }
+.punto-gris { background: var(--muted-soft); }
+.razones-grupo { display: grid; gap: var(--space-3); }
+.razon-categoria { margin: 0; font-size: var(--text-title-md); font-weight: 600; color: var(--ink); background: none; }
+.razones-rejilla { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: var(--space-4); }
+.razon-tarjeta { display: grid; grid-template-rows: auto auto auto 1fr auto; gap: var(--space-3); padding: var(--space-5); background: var(--canvas); border: 1px solid var(--hairline); border-radius: var(--radius-xl); min-width: 0; scroll-margin-top: var(--space-6); }
+.razon-tarjeta:hover { box-shadow: var(--shadow-soft); }
+.razon-tarjeta-cabecera { display: grid; grid-template-columns: auto 1fr auto; align-items: start; gap: var(--space-2); }
+.razon-numero { color: var(--muted); font-family: var(--font-mono); font-size: var(--text-caption); line-height: 1.6; }
+.razon-nombre { margin: 0; font-size: var(--text-title-sm); font-weight: 600; color: var(--ink); line-height: 1.3; }
+.razon-pastilla { display: inline-block; padding: 2px 10px; border-radius: var(--radius-pill); background: var(--surface-strong); font-size: var(--text-caption-strong); white-space: nowrap; }
+.razon-valor-principal { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: var(--space-2); }
+.razon-valor-t { font-family: var(--font-mono); font-variant-numeric: tabular-nums; font-size: 28px; font-weight: 500; color: var(--ink); line-height: 1.1; text-align: left; }
+.razon-valor-t.razon-nd { font-size: 22px; }
+.razon-anio-actual { margin: -8px 0 0; color: var(--muted); font-size: var(--text-caption); }
+.razon-tendencia { font-size: var(--text-caption); font-family: var(--font-sans); white-space: nowrap; }
+.razon-barras { display: grid; gap: 6px; }
+.razon-barra { display: grid; grid-template-columns: 64px 1fr; align-items: center; gap: var(--space-2); font-size: var(--text-caption-strong); color: var(--muted); }
+.razon-barra-t { height: 6px; background: var(--surface-strong); border-radius: var(--radius-pill); overflow: hidden; }
+.razon-barra-v { display: block; height: 100%; border-radius: var(--radius-pill); background: var(--muted-soft); }
+.razon-barra-verde { background: var(--semantic-up); }
+.razon-barra-amarillo { background: var(--accent-yellow); }
+.razon-barra-rojo { background: var(--semantic-down); }
+.razon-barra-industria { background: var(--body); }
+.razon-datos { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--space-2); margin: 0; padding-top: var(--space-3); border-top: 1px solid var(--hairline-soft); align-self: end; }
+.razon-datos div { min-width: 0; }
+.razon-datos dt { color: var(--muted); font-size: var(--text-caption-strong); }
+.razon-datos dd { margin: 2px 0 0; font-size: var(--text-body-sm); text-align: left; overflow-wrap: anywhere; }
+.razon-datos dd.numero { font-family: var(--font-mono); font-variant-numeric: tabular-nums; color: var(--ink); }
+.razon-tabla-sem-t1 dd span { font-size: var(--text-caption); }
+.razon-formula { margin: 0; color: var(--muted); font-size: var(--text-caption); line-height: 1.4; }
 .razon-nd { color: var(--muted); font-style: italic; }
-.razon-fila { scroll-margin-top: var(--space-6); }
-.razon-tendencia { white-space: normal; font-family: var(--font-mono); }
-/* Las celdas de semaforo son texto, no cifras: se leen en la fuente de texto y
-   pueden ocupar dos lineas ("Sin referencia") sin desbordar la rejilla. La
-   cabecera de esas dos columnas va a la izquierda (regla por posicion), asi que
-   la celda va a la izquierda tambien: cabecera y contenido coinciden. */
-.razon-tabla-sem-t, .razon-tabla-sem-t1 { font-family: var(--font-sans); white-space: normal; text-align: left; }
 .razones-alternativa { border-left-color: var(--warning-text); }
 .razones-alternativa-valor { font-family: var(--font-mono); font-variant-numeric: tabular-nums; }
-@media (max-width: 800px) {
-  .razones-tabla { min-width: 760px; }
-  .razon-formula { max-width: 12rem; }
+@media (max-width: 640px) {
+  .razones-rejilla { grid-template-columns: 1fr; }
 }
 
 /* --- Pantalla 5.5: diagrama visual de Du Pont ---------------------------- */
@@ -829,3 +829,194 @@ main { padding: var(--space-8); min-width: 0; }
  * legibilidad en proyector. La pastilla conserva fondo, radio y color.
  */
 .estado-estado.badge { font-size: var(--text-body-sm); padding: 4px 12px; }
+
+/* ==========================================================================
+   Correcciones ERROR.md (4-33). Bloque al final para prevalecer.
+   ========================================================================== */
+
+/* 6 · Ancho de contenido uniforme en todas las vistas */
+:root { --ancho-contenido: 1180px; }
+.reporte, .razones-vista, .razones, .dupont, .comentarios-razones, .hv-vista,
+.referencias, .accesos, .menu-principal, .datos-parametros, .captura-formularios,
+.indicadores, .comparacion, .validacion-t1 { max-width: var(--ancho-contenido); }
+main > * { max-width: var(--ancho-contenido); }
+
+/* 23 · Tipografía: mono solo para cifras; texto en sans */
+.razon-tendencia, .dato-derivado, .referencias-tabla td:not(:first-child) { font-family: var(--font-sans); }
+.razon-tendencia .cifra, .dato-derivado .cifra { font-family: var(--font-mono); }
+.reporte-tabla .reporte-num, .razon-tabla td.razon-valor, .cifra, .numero,
+.producto-importe, .dato-campo input, .cuentas td input { font-family: var(--font-mono); font-variant-numeric: tabular-nums; }
+.referencias-tabla td input { font-family: var(--font-mono); font-variant-numeric: tabular-nums; }
+
+/* 7 · Alerta de descuadre flotante y plegable (no empuja el contenido) */
+.banner { position: fixed; right: var(--space-6); bottom: var(--space-6); z-index: 60; padding: 0; background: transparent; max-width: min(440px, calc(100vw - 2 * var(--space-6))); }
+.banner-descuadre { display: block; margin: 0; padding: 0; box-shadow: var(--shadow-soft); border-radius: var(--radius-md); border-left-width: 4px; }
+.banner-descuadre > summary { list-style: none; cursor: pointer; padding: var(--space-2) var(--space-4); font-weight: 700; color: var(--semantic-down-text); display: flex; align-items: center; gap: var(--space-2); }
+.banner-descuadre > summary::-webkit-details-marker { display: none; }
+.banner-descuadre > summary::after { content: "▴"; margin-left: auto; color: var(--muted); }
+.banner-descuadre[open] > summary::after { content: "▾"; }
+.banner-cuerpo { display: grid; gap: var(--space-2); padding: 0 var(--space-4) var(--space-3); max-height: 50vh; overflow: auto; }
+.estado-abre-panel { cursor: pointer; }
+
+/* 8 · Marca ámbar en cifras calculadas con descuadre */
+main.con-descuadre .marca-descuadre { position: relative; }
+main.con-descuadre .menu-kpi.marca-descuadre,
+main.con-descuadre .indicador-tarjeta.marca-descuadre,
+main.con-descuadre .dupont-caja.marca-descuadre { box-shadow: inset 4px 0 0 var(--warning-text); }
+main.con-descuadre caption.marca-descuadre::before { content: "⚠ "; color: var(--warning-text); }
+main.con-descuadre .menu-kpi.marca-descuadre::after,
+main.con-descuadre .indicador-tarjeta.marca-descuadre::after {
+  content: "⚠"; position: absolute; top: var(--space-3); right: var(--space-3); color: var(--warning-text); font-size: 14px;
+}
+
+/* 9 · 10 · Panel de validaciones agrupado y con detalle visible */
+.panel-validaciones { max-height: calc(100vh - var(--altura-cabecera, 64px) - 2rem); }
+.panel-validaciones-grupo { margin-top: var(--space-3); }
+.panel-validaciones-grupo-titulo { display: flex; align-items: center; gap: var(--space-2); margin: 0 0 var(--space-2); font-size: var(--text-caption-strong); font-weight: 700; text-transform: uppercase; letter-spacing: 0.04em; color: var(--muted); }
+.grupo-rojo .panel-validaciones-grupo-titulo { color: var(--semantic-down-text); }
+.grupo-amarillo .panel-validaciones-grupo-titulo { color: var(--warning-text); }
+.grupo-verde .panel-validaciones-grupo-titulo { color: var(--semantic-up-text); }
+.panel-validaciones-contador { display: inline-block; min-width: 1.5rem; padding: 0 6px; border-radius: var(--radius-pill); background: var(--surface-strong); color: var(--ink); text-align: center; font-variant-numeric: tabular-nums; }
+.panel-validaciones-detalle { margin-top: var(--space-1); }
+.panel-validaciones-detalle p { margin: var(--space-1) 0 0; color: var(--body); font-size: var(--text-caption); line-height: 1.45; overflow-wrap: anywhere; }
+
+/* 11 · 26 · Paleta única de estado (pastillas) */
+.badge.semaforo-verde, .semaforo-verde.badge { background: #e6f5ee; color: var(--semantic-up-text); }
+.badge.semaforo-amarillo, .semaforo-amarillo.badge { background: #fdf3dc; color: var(--warning-text); }
+.badge.semaforo-rojo, .semaforo-rojo.badge { background: #fbe7e9; color: var(--semantic-down-text); }
+.badge.semaforo-gris, .semaforo-gris.badge { background: var(--surface-strong); color: var(--muted); }
+.badge { display: inline-block; padding: 3px 10px; border-radius: var(--radius-pill); font-size: var(--text-caption-strong); font-weight: 600; white-space: nowrap; }
+.menu-chip { background: var(--surface-strong); color: var(--ink); cursor: help; margin-top: var(--space-3); }
+
+/* 12 · 13 · 14 · Menú: tarjetas iguales, fórmula como icono, identidad compacta */
+.menu-identidad { display: grid; grid-template-columns: minmax(180px, 1fr) minmax(240px, 2fr); gap: var(--space-3); padding: var(--space-4); align-items: start; }
+.menu-identidad label { display: grid; gap: var(--space-1); font-size: var(--text-caption); font-weight: 600; color: var(--muted); }
+.menu-identidad input, .menu-identidad textarea { font: inherit; font-size: var(--text-body-sm); border: 1px solid var(--hairline); border-radius: var(--radius-md); padding: 8px 12px; min-height: 40px; width: 100%; resize: vertical; }
+.menu-kpis { grid-template-columns: repeat(4, minmax(0, 1fr)); align-items: stretch; }
+.menu-kpi { display: grid; grid-template-rows: auto auto auto auto 1fr; align-content: start; position: relative; }
+.menu-kpi-cabecera { display: flex; align-items: flex-start; justify-content: space-between; gap: var(--space-2); min-height: 2.6em; }
+.menu-kpi-variacion, .menu-kpi-semaforo { font-size: var(--text-body-sm); }
+.menu-kpi-semaforo { min-height: 1.4em; }
+.menu-formula { position: relative; }
+.menu-formula > summary { list-style: none; cursor: pointer; width: 22px; height: 22px; display: inline-grid; place-items: center; border-radius: 50%; color: var(--muted); font-size: 15px; }
+.menu-formula > summary::-webkit-details-marker { display: none; }
+.menu-formula > summary:hover { color: var(--primary); background: var(--surface-strong); }
+.menu-formula[open] > p { position: absolute; right: 0; top: 26px; z-index: 5; width: 240px; margin: 0; padding: var(--space-3); background: var(--canvas); border: 1px solid var(--hairline); border-radius: var(--radius-md); box-shadow: var(--shadow-soft); font-size: var(--text-caption); color: var(--body); }
+.hv-oculto { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+/* 15 · Accesos rápidos compactos */
+.accesos { grid-template-columns: repeat(3, minmax(0, 1fr)); max-width: var(--ancho-contenido); }
+.accesos .boton-acceso { min-height: 48px; padding: 10px 16px; justify-content: center; text-align: center; font-weight: 600; }
+@media (max-width: 1100px) { .menu-kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 800px) { .menu-kpis, .accesos, .menu-identidad { grid-template-columns: 1fr; } }
+
+/* 16 · Botones de eliminar con ancho fijo (no saltan las columnas) */
+.celda-acciones { width: 150px; min-width: 150px; white-space: nowrap; }
+.acciones-fila { display: inline-flex; gap: var(--space-1); align-items: center; }
+.acciones-fila > button:first-child { width: 112px; min-height: 36px; padding: 6px 10px; justify-content: center; }
+.boton-confirmar { background: var(--semantic-down); border-color: var(--semantic-down); color: #fff; }
+.boton-cancelar-fila { width: 32px; min-width: 32px; min-height: 36px; padding: 0; justify-content: center; }
+
+/* 18 · 19 · 20 · 21 · Captura: campos y sufijos */
+.dato-campo { position: relative; }
+.dato-entrada { position: relative; display: flex; align-items: center; }
+.dato-entrada.con-sufijo input { padding-right: 2.4em; }
+.dato-entrada input { width: 100%; }
+.dato-sufijo { position: absolute; right: 12px; top: 50%; transform: translateY(-50%); color: var(--muted); font-size: var(--text-body-sm); pointer-events: none; }
+.dato-entrada input.con-formato { color: transparent; caret-color: var(--ink); }
+.dato-formato { position: absolute; left: 13px; right: 2.4em; top: 50%; transform: translateY(-50%); pointer-events: none; font-family: var(--font-mono); font-variant-numeric: tabular-nums; color: var(--ink); text-align: right; overflow: hidden; white-space: nowrap; }
+.dato-campo input { text-align: right; }
+.datos-parametros-bloque .dato-campo label, .dato-etiqueta { font-weight: 600; color: var(--ink); }
+.referencias-tabla td input, .productos input[type="number"] { text-align: right; }
+.referencias-ayuda, .datos-parametros small, .dato-rango { color: var(--muted); font-size: var(--text-caption); }
+
+/* 25 · Columna de número de razón */
+.razon-numero { display: table-cell; width: 2.5rem; min-width: 2.5rem; margin: 0; text-align: right; color: var(--muted); font-family: var(--font-mono); font-variant-numeric: tabular-nums; }
+th.razon-col-numero { width: 2.5rem; text-align: right; }
+
+/* 27 · Columna de fórmula legible */
+.razon-formula { max-width: 26rem; line-height: 1.4; white-space: normal; }
+
+/* 28 · Du Pont en una sola fila */
+.dupont-etapa-unica { display: grid; grid-template-columns: minmax(0,1fr) 2rem minmax(0,1fr) 2rem minmax(0,1fr) 2rem minmax(0,1fr) 2rem minmax(0,1fr) 2rem minmax(0,1fr); align-items: stretch; gap: var(--space-1); }
+.dupont-conector { min-width: 2rem; }
+.dupont-operador { font-size: 22px; color: var(--ink); }
+@media (max-width: 1300px) {
+  .dupont-etapa-unica { grid-template-columns: minmax(0,1fr) 2rem minmax(0,1fr) 2rem minmax(0,1fr); }
+}
+@media (max-width: 800px) {
+  .dupont-etapa-unica { grid-template-columns: 1fr; }
+  .dupont-etapa-unica .dupont-conector { min-height: 1.6rem; }
+}
+
+/* 30 · Tablas H/V con ancho adecuado (sin scroll innecesario) */
+.hv-tabla { min-width: 0; table-layout: auto; }
+
+/* 31 · Indicadores: etiqueta y cifra en un solo bloque */
+.indicador-resumen { display: flex; align-items: baseline; justify-content: space-between; gap: var(--space-3); margin: 0; padding: var(--space-3) var(--space-4); background: var(--surface-soft); border-radius: var(--radius-md); }
+.indicador-resumen .indicador-principal-etiqueta { margin: 0; }
+.indicador-resumen .indicador-principal { margin: 0; text-align: right; }
+.reporte-destacado th, .reporte-destacado td { font-weight: 700; color: var(--ink); background: var(--surface-strong); }
+
+/* ==========================================================================
+   Unificacion de layout (DESING.md). Un solo lienzo claro para toda la app:
+   - Barra superior `top-nav-light` (canvas + hairline), no la variante oscura,
+     que DESING.md reserva para heroes de marketing.
+   - Lateral sobre el mismo canvas, separado solo por hairline.
+   - Coinbase Blue escaso: el item activo es pastilla --surface-strong con
+     texto ink y un punto azul; azul solo en CTA primarios y enlaces.
+   - Sin esquinas rectas: avisos con borde hairline completo y radio 16 px.
+   ========================================================================== */
+.cabecera, .barra { background: var(--canvas); color: var(--ink); }
+.barra { border-bottom: 1px solid var(--hairline); padding: var(--space-2) var(--space-8); }
+.identidad strong { color: var(--ink); }
+.identidad span, .controles label, .estado { color: var(--muted); }
+.controles select { background: var(--surface-strong); color: var(--ink); border: 1px solid transparent; border-radius: var(--radius-pill); padding: 8px 16px; }
+.barra .estado-estado.badge { background: var(--surface-strong); }
+
+.estructura { grid-template-columns: 248px minmax(0, 1fr); }
+nav { background: var(--canvas); border-right: 1px solid var(--hairline); padding: var(--space-6) var(--space-4); }
+nav ul { gap: var(--space-1); }
+nav ul li, nav ul li:first-child { border: 0; }
+nav button { border-left: 0; border-radius: var(--radius-pill); padding: 10px 16px; color: var(--body); font-weight: 500; }
+nav button:hover:not(:disabled) { background: var(--surface-soft); color: var(--ink); }
+nav button[aria-current="page"],
+nav button[aria-current="page"]:hover:not(:disabled) { background: var(--surface-strong); color: var(--ink); font-weight: 600; }
+nav button[aria-current="page"]::before { content: ""; width: 6px; height: 6px; margin-right: 10px; border-radius: var(--radius-full); background: var(--primary); flex: 0 0 auto; }
+
+main { padding: var(--space-8) var(--space-8) var(--space-12); }
+main h1 { margin-bottom: var(--space-6); }
+
+/* Accesos rapidos: pastilla secundaria, sin la barra azul lateral */
+.boton-acceso, .accesos .boton-acceso { border: 1px solid var(--hairline); border-left: 1px solid var(--hairline); border-radius: var(--radius-pill); background: var(--canvas); color: var(--ink); box-shadow: none; }
+.boton-acceso:hover:not(:disabled) { background: var(--surface-soft); border-color: var(--hairline); box-shadow: var(--shadow-soft); }
+
+/* Avisos y bloques de estado: borde completo + radio, color en el texto */
+.pendiente, .reporte-aviso, .reporte-validacion, .reporte-vacio, .productos-vacio,
+.referencias-extras, .captura-recarga, .dupont-control, .comentarios-peor {
+  border: 1px solid var(--hairline); border-radius: var(--radius-lg); background: var(--surface-soft);
+}
+.reporte-validacion { background: var(--canvas); }
+.reporte-ok, .dupont-control.reporte-ok { border-color: var(--hairline); }
+.reporte-alerta, .dupont-control.reporte-alerta, .captura-recarga { border-color: #f1c4c8; }
+.reporte-aviso, .referencias-extras, .comentarios-peor, .razones-alternativa { border-color: #f0dca8; }
+
+/* Marca de descuadre: sin barra lateral recta; se conserva el icono de aviso */
+main.con-descuadre .menu-kpi.marca-descuadre,
+main.con-descuadre .indicador-tarjeta.marca-descuadre,
+main.con-descuadre .dupont-caja.marca-descuadre { box-shadow: none; border-color: #f0dca8; }
+
+/* Tarjetas y contenedores con la misma geometria */
+.menu-kpi, .indicador-tarjeta, .menu-identidad, .menu-acciones, .datos-parametros-bloque { border: 1px solid var(--hairline); border-radius: var(--radius-xl); background: var(--canvas); }
+.reporte-desplazamiento, .cuentas-desplazamiento { background: var(--canvas); border-radius: var(--radius-lg); }
+
+/* Alerta flotante de descuadre: un solo nivel de sombra del sistema */
+.banner-descuadre { box-shadow: var(--shadow-soft); border: 1px solid #f1c4c8; border-left-width: 1px; border-radius: var(--radius-pill); background: var(--canvas); }
+.banner-descuadre[open] { border-radius: var(--radius-lg); }
+
+@media (max-width: 800px) { .barra { padding: var(--space-3) var(--space-4); } }
+.reporte-control, .comentario-error { border: 1px solid var(--hairline); border-radius: var(--radius-lg); background: var(--surface-soft); }
+.comentario-error { border-color: #f1c4c8; }
+.banner { background: transparent; }
+.menu-confirmacion { border: 1px solid #f0dca8; border-radius: var(--radius-lg); }
+.accesos button { border-left: 1px solid var(--hairline); }
+nav button { white-space: nowrap; padding: 10px 14px; }

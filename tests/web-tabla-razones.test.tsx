@@ -78,7 +78,7 @@ const render = (
 
 /** Tramo de la tabla que contiene el texto dado (una fila completa). */
 function filaDe(html: string, texto: string): string {
-  const encontrado = html.split("<tr").find((parte) => parte.includes(texto));
+  const encontrado = html.split("<article").find((parte) => parte.includes(texto));
   return encontrado ?? "";
 }
 
@@ -270,7 +270,7 @@ describe("tabla de razones 5.5", () => {
 
   test("usa el nombre y los años de la empresa del DTO, no años fijos", () => {
     const html = render();
-    expect(html).toContain("Compañía Zeta");
+    expect(html).not.toContain("Compañía Zeta");
     expect(html).toContain("2031");
     expect(html).toContain("2030");
     expect(html).not.toContain("2025");
@@ -315,13 +315,13 @@ describe("tabla de razones 5.5", () => {
 
   test("sin resultado no se pinta una tabla vacía", () => {
     const html = render(null);
-    expect(html).not.toContain("<table");
+    expect(html).not.toContain("razon-tarjeta");
     expect(html).toContain("No hay resultados disponibles");
   });
 
   test("un descuadre no bloquea: la tabla se muestra completa con los datos recibidos", () => {
     const html = render();
-    expect(html).toContain("<table");
+    expect(html).toContain("razon-tarjeta");
     expect(ordenNombres(html)).toHaveLength(13);
   });
 });

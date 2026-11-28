@@ -105,6 +105,21 @@ export function formatearRazon(
  * Texto del semáforo del backend. El gris significa "sin referencia"
  * (falta el promedio de industria o la razón es N/D).
  */
+/** Unidad que acompaña al valor de una razón que no es porcentaje. */
+export function unidadRazon(codigo: string): string {
+  return codigo === "periodoPromedioCobranza" ? " días" : "×";
+}
+
+/** Razón formateada con su unidad junto al valor ("1.77×", "45.00 días"). */
+export function formatearRazonConUnidad(
+  valor: number | null | undefined,
+  esPorcentaje: boolean,
+  codigo: string,
+): string {
+  const texto = formatearRazon(valor, esPorcentaje);
+  return esPorcentaje || texto === "N/D" ? texto : `${texto}${unidadRazon(codigo)}`;
+}
+
 export function textoSemaforo(color: ColorSemaforo): string {
   return TEXTO_SEMAFORO[color] ?? TEXTO_SEMAFORO.gris;
 }
@@ -224,6 +239,23 @@ function agruparPorCategoria(
   ];
 }
 
+/**
+ * Posición relativa (0–100) de la razón frente a la industria para la barra
+ * comparativa. Es solo geometría de presentación: la escala va de 0 al mayor
+ * de los dos valores absolutos. No interviene en semáforo ni tendencia.
+ */
+export function escalaComparativa(
+  valor: number | null | undefined,
+  industria: number | null,
+): { readonly valor: number; readonly industria: number } | null {
+  if (esNoDisponible(valor) || industria === null || industria === 0) return null;
+  const v = Math.abs(valor as number);
+  const r = Math.abs(industria);
+  const max = Math.max(v, r);
+  if (max === 0) return null;
+  return { valor: (v / max) * 100, industria: (r / max) * 100 };
+}
+
 export function TablaRazones({ resultado, industria }: TablaRazonesProps) {
   if (!resultado) {
     return (
@@ -240,74 +272,48 @@ export function TablaRazones({ resultado, industria }: TablaRazonesProps) {
   const lista = razones.razones;
   const conteo = contarSemaforos(lista);
   const grupos = agruparPorCategoria(lista);
-  // Dato informativo del backend (spec 03 §2 nota S6): razón rápida
-  // alternativa, que además resta los otros activos circulantes de operación.
-  // La vista no lo calcula: solo muestra el valor que llega en el DTO.
+  // Dato informativo del backend (spec 03 §2 nota S6). La vista no lo calcula.
   const alternativa = lista.find((razon) => razon.codigo === "razonRapida");
   const alternativaT = alternativa?.razonRapidaAlternativa ?? null;
   const alternativaT1 = alternativa?.razonRapidaAlternativaT1 ?? null;
 
   return (
     <section className="reporte razones" aria-labelledby="razones-titulo">
-      <div className="reporte-encabezado">
+      <div className="reporte-encabezado razones-encabezado">
         <h2 id="razones-titulo">Razones financieras</h2>
-        <p>
-          {empresa.nombre} · {anioT} y {anioT1}
+        <p className="razones-resumen">
+          {lista.length} razones financieras de {anioT} y {anioT1}
         </p>
       </div>
 
-      <p className="razones-contador">
-        Semáforo {anioT}:{" "}
-        <span className="semaforo-rojo">{conteo.rojo} rojos</span> ·{" "}
-        <span className="semaforo-amarillo">{conteo.amarillo} amarillos</span> ·{" "}
-        <span className="semaforo-verde">{conteo.verde} verdes</span> ·{" "}
-        <span className="semaforo-gris">{conteo.gris} grises</span>
-      </p>
+      <ul className="razones-contador" aria-label={`Semáforo ${anioT}`}>
+        <li className="razones-contador-titulo">Semáforo {anioT}</li>
+        <li className="razones-chip"><span className="punto punto-rojo" aria-hidden="true" /><span className="semaforo-rojo">{conteo.rojo} rojos</span></li>
+        <li className="razones-chip"><span className="punto punto-amarillo" aria-hidden="true" /><span className="semaforo-amarillo">{conteo.amarillo} amarillos</span></li>
+        <li className="razones-chip"><span className="punto punto-verde" aria-hidden="true" /><span className="semaforo-verde">{conteo.verde} verdes</span></li>
+        <li className="razones-chip"><span className="punto punto-gris" aria-hidden="true" /><span className="semaforo-gris">{conteo.gris} grises</span></li>
+      </ul>
 
-      <div className="reporte-desplazamiento">
-        <table className="reporte-tabla razones-tabla">
-          <caption>
-            {empresa.nombre} — {lista.length} razones financieras de {anioT} y {anioT1}
-          </caption>
-          <thead>
-            <tr>
-              <th scope="col" className="texto">Razón</th>
-              <th scope="col" className="texto">Fórmula</th>
-              <th scope="col">{anioT1}</th>
-              <th scope="col">{anioT}</th>
-              <th scope="col">Industria</th>
-              <th scope="col">Semáforo {anioT1}</th>
-              <th scope="col">Semáforo {anioT}</th>
-              <th scope="col" className="texto">Tendencia</th>
-            </tr>
-          </thead>
-          {grupos.map((grupo) => (
-            <tbody key={grupo.categoria}>
-              <tr>
-                <th scope="colgroup" colSpan={8} className="razon-categoria">
-                  {grupo.categoria}
-                </th>
-              </tr>
-              {grupo.razones.map((razon) => (
-                <FilaRazon
-                  key={razon.codigo}
-                  razon={razon}
-                  industria={referenciaIndustria(industria, razon.codigo)}
-                />
-              ))}
-            </tbody>
-          ))}
-          {lista.length === 0 && (
-            <tbody>
-              <tr>
-                <td colSpan={8} className="reporte-nota">
-                  No hay razones calculadas para mostrar.
-                </td>
-              </tr>
-            </tbody>
-          )}
-        </table>
-      </div>
+      {lista.length === 0 && (
+        <p className="reporte-nota">No hay razones calculadas para mostrar.</p>
+      )}
+
+      {grupos.map((grupo) => (
+        <section key={grupo.categoria} className="razones-grupo" aria-label={grupo.categoria}>
+          <h3 className="razon-categoria">{grupo.categoria}</h3>
+          <div className="razones-rejilla">
+            {grupo.razones.map((razon) => (
+              <TarjetaRazon
+                key={razon.codigo}
+                razon={razon}
+                industria={referenciaIndustria(industria, razon.codigo)}
+                anioT={anioT}
+                anioT1={anioT1}
+              />
+            ))}
+          </div>
+        </section>
+      ))}
 
       <aside className="reporte-validacion razones-alternativa" aria-label="Razón rápida alternativa">
         <h3>Razón rápida alternativa (sin pagos anticipados)</h3>
@@ -316,8 +322,8 @@ export function TablaRazones({ resultado, industria }: TablaRazonesProps) {
           pasivos circulantes. Dato informativo: no altera la razón rápida ni su semáforo.
         </p>
         <p className="razones-alternativa-valor">
-          {anioT}: <strong>{formatearRazon(alternativaT, false)}</strong> · {anioT1}:{" "}
-          <strong>{formatearRazon(alternativaT1, false)}</strong>
+          {anioT1}: <strong>{formatearRazonConUnidad(alternativaT1, false, "razonRapida")}</strong> · {anioT}:{" "}
+          <strong>{formatearRazonConUnidad(alternativaT, false, "razonRapida")}</strong>
         </p>
         {alternativaT === null || alternativaT1 === null ? (
           <p className="reporte-nota">
@@ -329,46 +335,72 @@ export function TablaRazones({ resultado, industria }: TablaRazonesProps) {
   );
 }
 
-function FilaRazon({
+function TarjetaRazon({
   razon,
   industria,
+  anioT,
+  anioT1,
 }: {
   readonly razon: RazonCalculada;
   readonly industria: number | null;
+  readonly anioT: number;
+  readonly anioT1: number;
 }) {
-  const valorT1 = formatearRazon(razon.t1.valor, razon.esPorcentaje);
-  const valorT = formatearRazon(razon.t.valor, razon.esPorcentaje);
+  const valorT1 = formatearRazonConUnidad(razon.t1.valor, razon.esPorcentaje, razon.codigo);
+  const valorT = formatearRazonConUnidad(razon.t.valor, razon.esPorcentaje, razon.codigo);
   // Un promedio de industria en cero no es una referencia: se muestra N/D.
+  const industriaValida = industria === null || industria === 0 ? null : industria;
   const referencia =
-    industria === null || industria === 0
+    industriaValida === null
       ? null
-      : formatearRazon(industria, razon.esPorcentaje);
+      : formatearRazonConUnidad(industriaValida, razon.esPorcentaje, razon.codigo);
   const formula = FORMULAS_RAZONES[razon.codigo] ?? "Fórmula no publicada";
   const tendencia = tendenciaPresentada(razon);
+  const escala = escalaComparativa(razon.t.valor, industriaValida);
 
   return (
-    <tr className="razon-fila">
-      <th scope="row" className="razon-nombre">
-        {razon.nombre}
+    <article className={`razon-tarjeta razon-tarjeta-${razon.t.semaforo}`} aria-label={razon.nombre}>
+      <header className="razon-tarjeta-cabecera">
         <span className="razon-numero">{razon.numero}</span>
-      </th>
-      <td className="razon-formula" title={formula}>
-        {formula}
-      </td>
-      <td className={claseNumero(razon.t1.valor)}>{valorT1}</td>
-      <td className={claseNumero(razon.t.valor)}>{valorT}</td>
-      <td className={claseNumero(referencia === null ? null : industria)}>{referencia ?? "N/D"}</td>
-      <td className="razon-tabla-sem-t1">
-        <span className={`semaforo-${razon.t1.semaforo}`}>{textoSemaforo(razon.t1.semaforo)}</span>
-      </td>
-      <td className="razon-tabla-sem-t">
-        <span className={`semaforo-${razon.t.semaforo}`}>{textoSemaforo(razon.t.semaforo)}</span>
-      </td>
-      <td className="razon-tendencia">
-        <span className={tendencia.clase} aria-label={tendencia.descripcion}>
+        <h4 className="razon-nombre">{razon.nombre}</h4>
+        <span className="razon-tabla-sem-t">
+          <span className={`razon-pastilla semaforo-${razon.t.semaforo}`}>{textoSemaforo(razon.t.semaforo)}</span>
+        </span>
+      </header>
+
+      <div className="razon-valor-principal">
+        <span className={`razon-valor-t ${claseNumero(razon.t.valor)}`}>{valorT}</span>
+        <span className={`razon-tendencia ${tendencia.clase}`} aria-label={tendencia.descripcion}>
           {tendencia.flecha ? `${tendencia.flecha} ${tendencia.texto}` : tendencia.texto}
         </span>
-      </td>
-    </tr>
+      </div>
+      <p className="razon-anio-actual">{anioT}</p>
+
+      {escala ? (
+        <div className="razon-barras" aria-hidden="true">
+          <div className="razon-barra"><span className="razon-barra-l">Empresa</span><span className="razon-barra-t"><span className={`razon-barra-v razon-barra-${razon.t.semaforo}`} style={{ width: `${escala.valor}%` }} /></span></div>
+          <div className="razon-barra"><span className="razon-barra-l">Industria</span><span className="razon-barra-t"><span className="razon-barra-v razon-barra-industria" style={{ width: `${escala.industria}%` }} /></span></div>
+        </div>
+      ) : null}
+
+      <dl className="razon-datos">
+        <div>
+          <dt>{anioT1}</dt>
+          <dd className={claseNumero(razon.t1.valor)}>{valorT1}</dd>
+        </div>
+        <div>
+          <dt>Industria</dt>
+          <dd className={claseNumero(referencia === null ? null : industriaValida)}>{referencia ?? "N/D"}</dd>
+        </div>
+        <div className="razon-tabla-sem-t1">
+          <dt>Semáforo {anioT1}</dt>
+          <dd><span className={`semaforo-${razon.t1.semaforo}`}>{textoSemaforo(razon.t1.semaforo)}</span></dd>
+        </div>
+      </dl>
+
+      <p className="razon-formula" title={formula}>
+        <span aria-hidden="true">ⓘ </span>{formula}
+      </p>
+    </article>
   );
 }

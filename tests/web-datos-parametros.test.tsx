@@ -74,7 +74,7 @@ describe("DatosYParametros E1/E3/E6", () => {
   });
   test("muestra derivados, campos accesibles, nulos vacíos y rangos de captura", () => {
     const html = renderToStaticMarkup(<DatosYParametros empresa={empresa} parametros={parametros} ocupado={false} onEmpresa={async (_: Partial<EmpresaInput>) => {}} onParametros={async (_: Partial<ParametrosInput>) => {}} />);
-    for (const texto of ["Nombre de la empresa", "Año analizado", "2030", "2029", "Tasa de ISR (%)", "Días del año", "Acciones en circulación t", "Acciones en circulación t−1", "Valor nominal", "Precio de mercado", "Umbral amarillo (%)", "no proporcionado"]) expect(html).toContain(texto);
+    for (const texto of ["Nombre de la empresa", "Año analizado", "2030", "2029", "Tasa de ISR", "Días del año", "Acciones en circulación t", "Acciones en circulación t−1", "Valor nominal", "Precio de mercado", "Umbral amarillo", "no proporcionado"]) expect(html).toContain(texto);
     expect(html).toContain('min="3"'); expect(html).toContain('max="9999"');
     expect(html).toContain('min="0"'); expect(html).toContain('max="100"');
     expect(html).not.toContain("cifrasPublicadasT1");

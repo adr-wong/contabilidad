@@ -93,13 +93,7 @@ export function VistaRazones({
   const datosDeOtraEmpresa = datos !== null && datosDelResultado === null;
 
   return (
-    <section className="razones-vista" aria-labelledby="reporte-razones-titulo">
-      <div className="reporte-encabezado">
-        <h2 id="reporte-razones-titulo">Razones financieras y Du Pont</h2>
-        <p>
-          {empresa.nombre} · {anioT} y {anioT1}
-        </p>
-      </div>
+    <section className="razones-vista" aria-label="Razones financieras y Du Pont">
 
       {desactualizada && (
         <div className="reporte-aviso" role="status">

@@ -25,7 +25,7 @@ function guardarIdentidad(clave: string, valor: string): void {
 function dinero(valor: number | null | undefined): string {
   if (valor == null || !Number.isFinite(valor)) return "N/D";
   const cifra = Math.abs(valor).toLocaleString("en-US", { maximumFractionDigits: 0 });
-  return valor < 0 ? `US$ (${cifra})` : `US$ ${cifra}`;
+  return valor < 0 ? `−US$ ${cifra}` : `US$ ${cifra}`;
 }
 function porcentaje(valor: number | null | undefined): string {
   return valor == null || !Number.isFinite(valor) ? "N/D" : `${(valor * 100).toFixed(2)}%`;
@@ -58,22 +58,29 @@ export function MenuPrincipal({ resultado, onNavegar, onRestaurar, onCargarCaso,
     const numero = Number(anio);
     if (!ocupado && nombre.trim() && anio && Number.isSafeInteger(numero) && numero >= 3 && numero <= 9999) onCrearEmpresa(nombre.trim(), numero);
   }
+  const textoVA9 = !va9 || !va9.aplica
+    ? "Sin cifras publicadas del año anterior para comparar."
+    : va9.cumple
+      ? "Las cifras calculadas del año anterior coinciden con las publicadas."
+      : `Hay ${va9.numeroDiferencias} diferencias entre las cifras calculadas y las publicadas del año anterior.`;
+  const accesosRapidos = vistas.filter((vista) => vista.id === "captura" || vista.id === "razones" || vista.id === "comparacion");
   return <div className="menu-principal">
     <section className="menu-identidad" aria-label="Datos del grupo">
-      <label>Grupo <input value={grupo} onChange={(e) => { setGrupo(e.target.value); guardarIdentidad("menu.grupo", e.target.value); }} /></label>
-      <label>Integrantes <input value={integrantes} onChange={(e) => { setIntegrantes(e.target.value); guardarIdentidad("menu.integrantes", e.target.value); }} /></label>
-      <p>Empresa: <strong>{resultado?.empresa.nombre ?? "Sin empresa seleccionada"}</strong></p>
+      <label>Grupo <input placeholder="Ej. Grupo 3" value={grupo} onChange={(e) => { setGrupo(e.target.value); guardarIdentidad("menu.grupo", e.target.value); }} /></label>
+      <label>Integrantes <textarea rows={2} placeholder="Un nombre por línea" value={integrantes} onChange={(e) => { setIntegrantes(e.target.value); guardarIdentidad("menu.integrantes", e.target.value); }} /></label>
     </section>
     <section aria-label="Resumen financiero"><h2>Resumen {resultado?.empresa.anioT ?? ""}</h2>
-      <div className="menu-kpis">{tarjetas.map((tarjeta) => <article className="menu-kpi" key={tarjeta.nombre}>
-        <h3>{tarjeta.nombre}</h3><details><summary>Fórmula</summary><p>{tarjeta.formula}</p></details>
-        <p className="menu-cifra cifra">{tarjeta.esRoe ? porcentaje(tarjeta.actual) : dinero(tarjeta.actual)}</p>
-        <p>Variación absoluta vs. {resultado ? resultado.empresa.anioT - 1 : "t−1"}: {diferencia(tarjeta.actual, tarjeta.anterior, !!tarjeta.esRoe)}</p>
-        {tarjeta.esRoe && <p className={`semaforo-${colorRoe}`}>Semáforo {colorRoe}: {textoSemaforo[colorRoe]}</p>}
-      </article>)}</div>
-      <p className="menu-chip badge">{nombreValidacion("VA-9")} (t−1): {estadoVA9}</p>
+      <div className="menu-kpis">{tarjetas.map((tarjeta) => {
+        const negativo = typeof tarjeta.actual === "number" && tarjeta.actual < 0;
+        return <article className="menu-kpi" key={tarjeta.nombre}>
+        <div className="menu-kpi-cabecera"><h3>{tarjeta.nombre}</h3><details className="menu-formula"><summary aria-label={`Fórmula de ${tarjeta.nombre}`} title="Ver fórmula">ⓘ<span className="hv-oculto">Fórmula</span></summary><p>{tarjeta.formula}</p></details></div>
+        <p className={`menu-cifra cifra${negativo ? " numero-negativo" : ""}`}>{tarjeta.esRoe ? porcentaje(tarjeta.actual) : dinero(tarjeta.actual)}</p>
+        <p className="menu-kpi-variacion">Variación vs. {resultado ? resultado.empresa.anioT - 1 : "t−1"}: {diferencia(tarjeta.actual, tarjeta.anterior, !!tarjeta.esRoe)}</p>
+        <p className={`menu-kpi-semaforo${tarjeta.esRoe ? ` semaforo-${colorRoe}` : ""}`}>{tarjeta.esRoe ? `Semáforo ${colorRoe}: ${textoSemaforo[colorRoe]}` : "\u00a0"}</p>
+        {tarjeta.nombre === "Utilidad neta" && <p className="menu-chip badge" title={`${textoVA9} La validación 9 compara las cifras calculadas del año anterior con las cifras publicadas.`}>{nombreValidacion("VA-9")} (t−1): {estadoVA9}</p>}
+      </article>; })}</div>
     </section>
-    <section aria-label="Accesos a módulos"><h2>Accesos</h2><div className="accesos">{vistas.slice(1).map((vista) => <button type="button" className="boton-acceso" key={vista.id} onClick={() => onNavegar(vista.id)}>{vista.nombre}</button>)}</div></section>
+    <section aria-label="Accesos rápidos"><h2>Accesos rápidos</h2><div className="accesos">{accesosRapidos.map((vista) => <button type="button" className="boton-acceso" key={vista.id} onClick={() => onNavegar(vista.id)}>{vista.nombre}</button>)}</div></section>
     <section className="menu-acciones" aria-label="Acciones de datos"><h2>Acciones de datos</h2>
       {mensaje && <p role="status">{mensaje}</p>}{error && <p role="alert">{error}</p>}{error?.includes("se aplicó") && <button type="button" className="boton-secundario" disabled={ocupado} onClick={onRecargar}>Recargar datos</button>}
       <div className="menu-botones"><button type="button" className="boton-secundario" disabled={ocupado} onClick={() => setConfirmacion("restaurar")}>Restaurar caso inicial</button><button type="button" className="boton-secundario" disabled={ocupado} onClick={() => setConfirmacion("cargar")}>Cargar caso de prueba</button><button type="button" className="boton-secundario" disabled={ocupado || !resultado} onClick={onFijarLineaBase}>Fijar línea base</button></div>

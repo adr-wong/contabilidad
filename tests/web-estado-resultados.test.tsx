@@ -131,7 +131,7 @@ describe("formato de importes por acción", () => {
     expect(formatearPorAccion(null)).toBe("N/D");
     expect(formatearPorAccion(undefined)).toBe("N/D");
     expect(formatearPorAccion(Number.NaN)).toBe("N/D");
-    expect(formatearPorAccion(-0.5)).toBe("US$ (0.50)");
+    expect(formatearPorAccion(-0.5)).toBe("−US$ 0.50");
   });
 });
 
@@ -212,7 +212,7 @@ describe("estado de resultados 5.2", () => {
 
   test("usa nombre y años del DTO, no años fijos", () => {
     const html = renderToStaticMarkup(<VistaEstadoResultados resultado={resultadoCon()} />);
-    expect(html).toContain("Compañía Zeta");
+    expect(html).not.toContain("Compañía Zeta");
     expect(html).toContain("2031");
     expect(html).toContain("2030");
     expect(html).not.toContain("2025");
@@ -230,8 +230,8 @@ describe("estado de resultados 5.2", () => {
 
   test("presenta importes negativos entre paréntesis y sin decimales", () => {
     const html = renderToStaticMarkup(<VistaEstadoResultados resultado={resultadoCon()} />);
-    expect(html).toContain("US$ (250)");
-    expect(html).toContain("US$ (100)");
+    expect(html).toContain("−US$ 250");
+    expect(html).toContain("−US$ 100");
   });
 
   test("el bloque VA-5 toma calculado, balanza y diferencia del backend sin impedir la tabla", () => {
@@ -335,7 +335,7 @@ describe("diferencia sub-centavo en VA-5", () => {
         ])}
       />,
     );
-    expect(diferenciaVisible(html)).toBe("US$ (0.01)");
+    expect(diferenciaVisible(html)).toBe("−US$ 0.01");
   });
 
   test("las diferencias que no redondean a cero conservan el formato general sin decimales", () => {

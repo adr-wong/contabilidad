@@ -130,7 +130,7 @@ describe("nomenclatura visible de validaciones (sin sigla VA)", () => {
     expect(htmlBanner).toMatch(/Validación\s*2\s*:/);
 
     const htmlEstado = renderToStaticMarkup(<EstadoBalance datos={datosConDescuadre} />);
-    expect(htmlEstado).toContain("✗ Descuadre de US$");
+    expect(htmlEstado).toMatch(/✗ Descuadre de −?US\$/);
     expect(htmlEstado).not.toMatch(/VA-\d/);
 
     // Estado ok: VA-2 cumple

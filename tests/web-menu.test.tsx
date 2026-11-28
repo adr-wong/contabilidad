@@ -40,14 +40,14 @@ describe("menú principal", () => {
   });
   test("muestra cifras dinámicas, diferencias absolutas y semáforo textual", () => {
     const html = render(resultado);
-    for (const texto of ["2031", "2030", "1,200", "(300)", "12.50%", "2.50", "rojo", "0 diferencias"]) expect(html).toContain(texto);
+    for (const texto of ["2031", "2030", "1,200", "−US$ 300", "12.50%", "2.50", "rojo", "0 diferencias"]) expect(html).toContain(texto);
   });
-  test("sin resultado conserva los nueve accesos y muestra N/D sin éxito falso", () => {
+  test("sin resultado conserva los accesos rápidos y muestra N/D sin éxito falso", () => {
     const html = render(null);
     expect(html).toContain("N/D");
     expect(html).toContain("Sin referencia");
     expect(html).toContain("Antes vs. después");
-    expect(html).toContain("Prueba de validación t−1");
+    expect(html).toContain("Razones y Du Pont");
     expect(html).toContain("disabled");
   });
   test("distingue validación con diferencias y no aplicable", () => {
@@ -67,10 +67,10 @@ describe("menú principal", () => {
     expect(html).toContain('type="number"');
     expect(html).toContain('min="3"');
     expect(html).toContain('max="9999"');
-    const accesos = html.match(/<section aria-label="Accesos a módulos">(.*?)<\/section>/)?.[1] ?? "";
-    expect(accesos.match(/<button /g)).toHaveLength(9);
+    const accesos = html.match(/<section aria-label="Accesos rápidos">(.*?)<\/section>/)?.[1] ?? "";
+    expect(accesos.match(/<button /g)).toHaveLength(3);
     expect(accesos).not.toContain("disabled");
-    expect(html).toContain('class="semaforo-rojo"');
-    expect(html).toContain("<summary>Fórmula</summary>");
+    expect(html).toContain('semaforo-rojo');
+    expect(html).toContain('<details class="menu-formula">');
   });
 });

@@ -236,11 +236,11 @@ export function descripcionEstructuraResultados(
 ): string {
   const base =
     "Barras apiladas al 100 % con la participación de cada partida sobre las " +
-    "ventas netas de cada año, tomada del análisis vertical del backend. El " +
+    "ventas netas de cada año, tomada del análisis vertical. El " +
     "último segmento es el residual con origen conocido: pérdidas extraordinarias " +
     "menos ingresos financieros (los ingresos financieros restan). No se acota a " +
     "cero, de modo que es negativo cuando los ingresos financieros superan a las " +
-    "pérdidas extraordinarias, y es N/D cuando el DTO no trae alguna de esas dos " +
+    "pérdidas extraordinarias, y es N/D cuando falta alguna de esas dos " +
     "partidas.";
   const detalle = lineas
     .map((linea) =>
@@ -705,13 +705,7 @@ export function VistaHorizontalVertical({
   const sinVariaciones = variaciones.length === 0;
 
   return (
-    <section className="reporte hv-vista" aria-labelledby="hv-titulo">
-      <div className="reporte-encabezado">
-        <h2 id="hv-titulo">Análisis horizontal y vertical</h2>
-        <p>
-          {empresa.nombre} · {anioT} y {anioT1}
-        </p>
-      </div>
+    <section className="reporte hv-vista" aria-label="Análisis horizontal y vertical">
 
       {desactualizada && (
         <div className="reporte-aviso" role="status">

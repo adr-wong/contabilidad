@@ -27,7 +27,7 @@ import type {
 import type { Direccion, Razones } from "../domain/razones";
 import { formatearUsd } from "./EstadoBalance";
 import { formatearPorcentaje } from "./VistaHorizontalVertical";
-import { formatearRazon } from "./TablaRazones";
+import { formatearRazonConUnidad, unidadRazon } from "./TablaRazones";
 
 const formatoDosDecimales = new Intl.NumberFormat("en-US", {
   minimumFractionDigits: 2,
@@ -127,10 +127,11 @@ function formatearValor(
   valor: number | null,
   presentacion: PresentacionIndicador,
   esPorcentaje: boolean,
+  codigo: string,
 ): string {
   if (valor === null) return "N/D";
   if (presentacion === "importe") return formatearUsd(valor);
-  return esPorcentaje ? formatearPorcentaje(valor) : formatearRazon(valor, false);
+  return esPorcentaje ? formatearPorcentaje(valor) : formatearRazonConUnidad(valor, false, codigo);
 }
 
 /** Formatea el cambio de una celda según el tipo de indicador. */
@@ -138,11 +139,12 @@ function formatearCambio(
   cambio: number | null,
   presentacion: PresentacionIndicador,
   esPorcentaje: boolean,
+  codigo: string,
 ): string {
   if (cambio === null) return "N/D";
   if (presentacion === "importe") return formatearUsd(cambio);
   if (esPorcentaje) return `${formatoDosDecimales.format(cambio * 100)} p.p.`;
-  return formatoDosDecimales.format(cambio);
+  return `${formatoDosDecimales.format(cambio)}${unidadRazon(codigo)}`;
 }
 
 /** Flecha de la columna de tendencia. */
@@ -211,13 +213,7 @@ export function VistaComparacion({
   ).length;
 
   return (
-    <section className="reporte comparacion-vista" aria-labelledby="comparacion-titulo">
-      <div className="reporte-encabezado">
-        <h2 id="comparacion-titulo">Antes vs. después</h2>
-        <p>
-          {empresa.nombre} · {empresa.anioT} · {lineaBase ? "línea base fijada" : "sin línea base"}
-        </p>
-      </div>
+    <section className="reporte comparacion-vista" aria-label="Antes vs. después">
 
       {desactualizada && (
         <div className="reporte-aviso" role="status">
@@ -240,11 +236,6 @@ export function VistaComparacion({
             Fijar línea base
           </button>
         )}
-        <p className="reporte-nota">
-          La copia fijada no incluye fecha ni hora: el modelo de datos no las
-          almacena. La comparación es siempre contra el estado actual del
-          juego de datos cargado, nunca contra cifras fijas.
-        </p>
       </div>
 
       {!comparacion ? (
@@ -287,13 +278,13 @@ export function VistaComparacion({
                   >
                     <th scope="row">{fila.nombre}</th>
                     <td className="reporte-num">
-                      {formatearValor(fila.antes, fila.presentacion, fila.esPorcentaje)}
+                      {formatearValor(fila.antes, fila.presentacion, fila.esPorcentaje, fila.codigo)}
                     </td>
                     <td className="reporte-num">
-                      {formatearValor(fila.despues, fila.presentacion, fila.esPorcentaje)}
+                      {formatearValor(fila.despues, fila.presentacion, fila.esPorcentaje, fila.codigo)}
                     </td>
                     <td className="reporte-num">
-                      {formatearCambio(fila.cambio, fila.presentacion, fila.esPorcentaje)}
+                      {formatearCambio(fila.cambio, fila.presentacion, fila.esPorcentaje, fila.codigo)}
                     </td>
                     <td className="reporte-num comparacion-tendencia-celda">
                       <span className={`comparacion-tendencia comparacion-${fila.tendencia}`}>

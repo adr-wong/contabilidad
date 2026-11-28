@@ -61,7 +61,7 @@ export function DatosYParametros({ empresa, parametros, ocupado, onEmpresa, onPa
   const snapshot = useSyncExternalStore(store.subscribe, store.getSnapshot, store.getSnapshot);
   useEffect(() => { store.sincronizar(valores); }, [store, empresa.nombre, empresa.anioT, parametros.tasaIsr, parametros.diasAnio, parametros.accionesT, parametros.accionesT1, parametros.valorNominal, parametros.precioMercado, parametros.umbralAmarillo]);
 
-  const campo = (id: Campo, etiqueta: string, grupo: "empresa" | "parametro", opciones: { tipo?: "text" | "number"; min?: number; max?: number; step?: number | "any"; nota?: string } = {}) => {
+  const campo = (id: Campo, etiqueta: string, grupo: "empresa" | "parametro", opciones: { tipo?: "text" | "number"; min?: number; max?: number; step?: number | "any"; nota?: string; sufijo?: string } = {}) => {
     const estado = snapshot.campos[id];
     const persistir = async (texto: string) => {
       const convertido = grupo === "empresa"
@@ -76,7 +76,7 @@ export function DatosYParametros({ empresa, parametros, ocupado, onEmpresa, onPa
       else await onParametros(patch as Partial<ParametrosInput>);
       return grupo === "empresa" && id === "nombre" ? (patch as Partial<EmpresaInput>).nombre : undefined;
     };
-    return <CampoEditable key={id} id={`dato-${id}`} etiqueta={etiqueta} estado={estado} tipo={opciones.tipo} inputMode={opciones.tipo === "number" ? "decimal" : undefined} min={opciones.min} max={opciones.max} step={opciones.step} nota={opciones.nota} disabled={ocupado || snapshot.ocupado} onEditar={valor => { store.editar(id, valor, !ocupado && !snapshot.ocupado); }} onGuardar={() => { void store.guardar(id, persistir, !ocupado); }} />;
+    return <CampoEditable key={id} id={`dato-${id}`} etiqueta={etiqueta} estado={estado} tipo={opciones.tipo} inputMode={opciones.tipo === "number" ? "decimal" : undefined} min={opciones.min} max={opciones.max} step={opciones.step} nota={opciones.nota} sufijo={opciones.sufijo} disabled={ocupado || snapshot.ocupado} onEditar={valor => { store.editar(id, valor, !ocupado && !snapshot.ocupado); }} onGuardar={() => { void store.guardar(id, persistir, !ocupado); }} />;
   };
 
   return <section className="datos-parametros">
@@ -84,16 +84,16 @@ export function DatosYParametros({ empresa, parametros, ocupado, onEmpresa, onPa
     <div className="datos-parametros-bloque"><h3>Empresa</h3><div className="datos-parametros-campos">
       {campo("nombre", "Nombre de la empresa", "empresa")}
       {campo("anioT", "Año analizado", "empresa", { tipo: "number", min: 3, max: 9999, step: 1 })}
-      <p className="dato-derivado">Año t−1: <strong>{empresa.anioT - 1}</strong></p><p className="dato-derivado">Año t−2: <strong>{empresa.anioT - 2}</strong></p>
+      <div className="dato-campo dato-derivado"><label htmlFor="dato-anio-t1">Año t−1</label><input id="dato-anio-t1" readOnly value={empresa.anioT - 1} tabIndex={-1} /></div><div className="dato-campo dato-derivado"><label htmlFor="dato-anio-t2">Año t−2</label><input id="dato-anio-t2" readOnly value={empresa.anioT - 2} tabIndex={-1} /></div>
     </div></div>
     <div className="datos-parametros-bloque"><h3>Parámetros</h3><div className="datos-parametros-campos">
-      {campo("tasaIsr", "Tasa de ISR (%)", "parametro", { tipo: "number", min: 0, max: 100, step: "any" })}
-      {campo("diasAnio", "Días del año", "parametro", { tipo: "number", step: "any", nota: "Si se proporciona, debe ser mayor que cero." })}
+      {campo("tasaIsr", "Tasa de ISR", "parametro", { tipo: "number", min: 0, max: 100, step: "any", sufijo: "%" })}
+      {campo("diasAnio", "Días del año", "parametro", { tipo: "number", step: "any" })}
       {campo("accionesT", "Acciones en circulación t", "parametro", { tipo: "number", min: 0, step: "any" })}
       {campo("accionesT1", "Acciones en circulación t−1", "parametro", { tipo: "number", min: 0, step: "any" })}
-      {campo("valorNominal", "Valor nominal", "parametro", { tipo: "number", min: 0, step: "any" })}
+      {campo("valorNominal", "Valor nominal", "parametro", { tipo: "number", min: 0, step: "any", nota: "Si se proporciona, debe ser mayor que cero." })}
       {campo("precioMercado", "Precio de mercado", "parametro", { tipo: "number", min: 0, step: "any", nota: "Si el caso no lo proporciona, deje este campo vacío (no proporcionado)." })}
-      {campo("umbralAmarillo", "Umbral amarillo (%)", "parametro", { tipo: "number", min: 0, max: 100, step: "any" })}
+      {campo("umbralAmarillo", "Umbral amarillo", "parametro", { tipo: "number", min: 0, max: 100, step: "any", sufijo: "%" })}
     </div></div>
   </section>;
 }

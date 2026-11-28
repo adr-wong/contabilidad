@@ -68,14 +68,14 @@ describe("DiagramaDupont · estructura y años dinámicos", () => {
   test("muestra el nombre de la empresa y los dos años derivados", () => {
     const html = render(resultadoCon(anual(), anual(), 2031));
     const plano = texto(html);
-    expect(plano).toContain("Compañía Zeta");
+    expect(plano).not.toContain("Compañía Zeta");
     expect(plano).toContain("2031");
     expect(plano).toContain("2030");
   });
 
   test("presenta un diagrama por año (t−1 y t) con los mismos indicadores", () => {
     const html = render();
-    expect(html.split('class="dupont-caja').length - 1).toBe(7 * 2);
+    expect(html.split('class="dupont-caja').length - 1).toBe(6 * 2);
     for (const etiqueta of [
       "Margen de utilidad",
       "Rotación de activos totales",
@@ -134,7 +134,7 @@ describe("DiagramaDupont · publica los valores del backend sin recalcular", () 
     expect(plano).toContain("44.93%");
     expect(plano).toContain("2.23");
     expect(plano).toContain("ROA ÷ participación del capital");
-    expect(html).toContain('class="dupont-etapa dupont-etapa-roe"');
+    expect(html).toContain('class="dupont-etapa dupont-etapa-unica"');
     expect(html).toContain('aria-label="Datos informativos, no usados como divisor: deudas a activos totales 55.07%; multiplicador de apalancamiento 2.23 veces"');
     expect(html).toContain("Dato informativo · Deudas a activos totales:");
     expect(html).toContain("Dato informativo · Multiplicador de apalancamiento:");
@@ -179,7 +179,7 @@ describe("DiagramaDupont · publica los valores del backend sin recalcular", () 
     const plano = texto(html);
     expect(plano).toContain("2.24%");
     expect(plano).toContain("1.19");
-    expect(plano).toContain("veces");
+    expect(plano).toContain("1.19×");
   });
 });
 
@@ -332,7 +332,7 @@ describe("DiagramaDupont · accesibilidad y presentación", () => {
   test("los conectores son decorativos para lectores de pantalla", () => {
     const html = render();
     expect(html).toContain('aria-hidden="true"');
-    expect(html).toContain("<svg");
+    expect(html).not.toContain("<svg");
   });
 
   test("el control de coincidencia es anunciable", () => {

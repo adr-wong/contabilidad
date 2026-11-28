@@ -155,7 +155,7 @@ describe("balance general 5.3", () => {
     // La CxC neta del fixture (24,777) no es 30,000 − 5,000: si la vista
     // re-agregara, aparecería 25,000.
     expect(html).toContain("US$ 24,777");
-    expect(html).not.toContain("US$ 25,000");
+    expect(html).not.toMatch(/(?<!−)US\$ 25,000(?![\d,])/);
     expect(html).toContain("US$ 500,000");
     expect(html).toContain("US$ 450,000");
   });
@@ -164,7 +164,7 @@ describe("balance general 5.3", () => {
     const html = renderToStaticMarkup(<VistaBalanceGeneral resultado={resultadoCon()} />);
     expect(html).toContain("Variación");
     expect(html).toContain("US$ 1,234");
-    expect(html).not.toContain("US$ 5,000");
+    expect(html).not.toMatch(/(?<!−)US\$ 5,000(?![\d,])/);
   });
 
   test("admite N cuentas, nombres duplicados y no pierde filas por la key", () => {
@@ -204,9 +204,9 @@ describe("balance general 5.3", () => {
 
   test("presenta importes negativos entre paréntesis y sin decimales", () => {
     const html = renderToStaticMarkup(<VistaBalanceGeneral resultado={resultadoCon()} />);
-    expect(html).toContain("US$ (5,000)");
-    expect(html).toContain("US$ (4,000)");
-    expect(html).toContain("US$ (40,000)");
+    expect(html).toContain("−US$ 5,000");
+    expect(html).toContain("−US$ 4,000");
+    expect(html).toContain("−US$ 40,000");
   });
 
   test("el control VA-2 muestra el cuadre real de activos contra pasivos y capital", () => {
@@ -313,9 +313,9 @@ describe("balance general 5.3", () => {
       />,
     );
     expect(html).toContain("(−) Dividendos declarados");
-    expect(html).toContain("US$ (83,000)");
-    expect(html).toContain("US$ (183,000)");
-    expect(html).not.toContain("US$ 83,000");
+    expect(html).toContain("−US$ 83,000");
+    expect(html).toContain("−US$ 183,000");
+    expect(html).not.toMatch(/(?<!−)US\$ 83,000(?![\d,])/);
   });
 
   test("incluye las fórmulas en un details/summary accesible en palabras", () => {
@@ -333,7 +333,7 @@ describe("estados vacíos y datos desactualizados del balance", () => {
     const html = renderToStaticMarkup(<VistaBalanceGeneral resultado={null} />);
     expect(html).toContain("role=\"status\"");
     expect(html).not.toContain("<table");
-    expect(html).not.toContain("US$ 0");
+    expect(html).not.toMatch(/(?<!−)US\$ 0(?![\d,])/);
     expect(html).not.toContain("Total activos");
   });
 

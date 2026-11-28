@@ -63,7 +63,7 @@ describe("formato de importes", () => {
   test("usa US$, miles con coma, sin decimales y paréntesis en negativos", () => {
     expect(formatearUsd(1234.56)).toBe("US$ 1,235");
     expect(formatearUsd(0)).toBe("US$ 0");
-    expect(formatearUsd(-250)).toBe("US$ (250)");
+    expect(formatearUsd(-250)).toBe("−US$ 250");
     expect(formatearUsd(1234567.89)).toBe("US$ 1,234,568");
   });
 
@@ -77,7 +77,7 @@ describe("formato de importes", () => {
 
   test("el importe exacto conserva dos decimales", () => {
     expect(formatearUsdExacto(0.01)).toBe("US$ 0.01");
-    expect(formatearUsdExacto(-0.01)).toBe("US$ (0.01)");
+    expect(formatearUsdExacto(-0.01)).toBe("−US$ 0.01");
   });
 });
 
@@ -102,7 +102,7 @@ describe("estatus de balance en la barra superior", () => {
     const html = renderToStaticMarkup(
       <EstadoBalance datos={datosListo([va2(false, -250)])} />,
     );
-    expect(html).toContain("✗ Descuadre de US$ (250)");
+    expect(html).toContain("✗ Descuadre de −US$ 250");
   });
 
   test("no inventa éxito sin empresa, cargando, con error o sin validación", () => {

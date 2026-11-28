@@ -271,13 +271,7 @@ export function VistaFlujoEfectivo({
   const t1 = flujoEfectivo.t1;
 
   return (
-    <section className="reporte" aria-labelledby="reporte-flujo-titulo">
-      <div className="reporte-encabezado">
-        <h2 id="reporte-flujo-titulo">Flujo de efectivo (método indirecto)</h2>
-        <p>
-          {empresa.nombre} · {anioT} y {anioT1}
-        </p>
-      </div>
+    <section className="reporte" aria-label="Flujo de efectivo">
 
       {desactualizada && (
         <div className="reporte-aviso" role="status">
@@ -297,7 +291,7 @@ export function VistaFlujoEfectivo({
       <div className="reporte-desplazamiento">
         <table className="reporte-tabla">
           <caption>
-            {empresa.nombre} — años {anioT} y {anioT1} (cifras en US$)
+            Cifras en US$
           </caption>
           <thead>
             <tr>

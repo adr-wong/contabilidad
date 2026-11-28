@@ -156,12 +156,12 @@ describe("flujo de efectivo 5.4", () => {
     // La suma de las líneas de operación del fixture es 197,833: si la vista
     // sumara, aparecería ese importe en lugar del 194,500 del backend.
     expect(html).toContain("US$ 194,500");
-    expect(html).not.toContain("US$ 197,833");
+    expect(html).not.toMatch(/(?<!−)US\$ 197,833(?![\d,])/);
     // La suma de las líneas de financiamiento es 516,000, pero se publica el
     // total del backend (481,000) sin recalcularlo.
     expect(html).toContain("US$ 481,000");
-    expect(html).not.toContain("US$ 516,000");
-    expect(html).toContain("US$ (99,500)");
+    expect(html).not.toMatch(/(?<!−)US\$ 516,000(?![\d,])/);
+    expect(html).toContain("−US$ 99,500");
   });
 
   test("oculta las líneas opcionales en cero en ambos años y conserva los totales", () => {
@@ -173,7 +173,7 @@ describe("flujo de efectivo 5.4", () => {
     expect(html).not.toContain("(±) Ajuste por bajas de activos");
     // Los totales sí, aunque su valor sea distinto del de la suma.
     expect(html).toContain("Flujo neto de inversión");
-    expect(html).toContain("US$ (775,000)");
+    expect(html).toContain("−US$ 775,000");
     expect(html).toContain("Flujo neto de operación");
     expect(html).toContain("Flujo neto de financiamiento");
     expect(html).toContain("Variación neta de efectivo");
@@ -189,7 +189,7 @@ describe("flujo de efectivo 5.4", () => {
       />,
     );
     expect(html).toContain("(−) Δ Inversiones a largo plazo");
-    expect(html).toContain("US$ (12,000)");
+    expect(html).toContain("−US$ 12,000");
   });
 
   test("el ajuste por bajas de activos aparece cuando el backend lo informa", () => {
@@ -202,33 +202,33 @@ describe("flujo de efectivo 5.4", () => {
       />,
     );
     expect(html).toContain("(±) Ajuste por bajas de activos");
-    expect(html).toContain("US$ (18,500)");
+    expect(html).toContain("−US$ 18,500");
     expect(html).toContain("(−) Δ Inversiones a largo plazo");
     expect(html).toContain("US$ 4,000");
     expect(html).toContain("(−) Δ Otros activos no circulantes");
-    expect(html).toContain("US$ (2,500)");
+    expect(html).toContain("−US$ 2,500");
   });
 
   test("presenta los dividendos pagados con el signo que entrega el backend", () => {
     const html = renderToStaticMarkup(<VistaFlujoEfectivo resultado={resultadoCon()} />);
-    expect(html).toContain("US$ (89,000)");
-    expect(html).toContain("US$ (177,000)");
-    expect(html).not.toContain("US$ 89,000");
+    expect(html).toContain("−US$ 89,000");
+    expect(html).toContain("−US$ 177,000");
+    expect(html).not.toMatch(/(?<!−)US\$ 89,000(?![\d,])/);
   });
 
   test("presenta los importes negativos entre paréntesis", () => {
     const html = renderToStaticMarkup(<VistaFlujoEfectivo resultado={resultadoCon()} />);
-    expect(html).toContain("US$ (267,000)");
-    expect(html).toContain("US$ (775,000)");
+    expect(html).toContain("−US$ 267,000");
+    expect(html).toContain("−US$ 775,000");
   });
 
   test("la conciliación de caja muestra los cinco campos del backend", () => {
     const html = renderToStaticMarkup(<VistaFlujoEfectivo resultado={resultadoCon()} />);
     expect(html).toContain("Conciliación de caja");
     expect(valorDe(html, "Caja y bancos al inicio")).toBe("US$ 437,250");
-    expect(valorDe(html, "Variación neta de efectivo")).toBe("US$ (99,500)");
+    expect(valorDe(html, "Variación neta de efectivo")).toBe("−US$ 99,500");
     expect(valorDe(html, "Caja y bancos al final")).toBe("US$ 337,750");
-    expect(valorDe(html, "Cambio en caja y bancos")).toBe("US$ (99,500)");
+    expect(valorDe(html, "Cambio en caja y bancos")).toBe("−US$ 99,500");
     expect(valorDe(html, "Diferencia")).toBe("US$ 0");
   });
 
@@ -257,10 +257,10 @@ describe("flujo de efectivo 5.4", () => {
     expect(html).toContain("Dividendos pagados (flujo firmado)");
     // El FEL del backend (−669,000 y 220,000) no coincide con la suma de sus
     // líneas: la vista no lo recalcula ni lo "corrige".
-    expect(html).toContain("US$ (669,000)");
-    expect(html).not.toContain("US$ (669,500)");
+    expect(html).toContain("−US$ 669,000");
+    expect(html).not.toContain("−US$ 669,500");
     expect(html).toContain("US$ 220,000");
-    expect(html).not.toContain("US$ 227,250");
+    expect(html).not.toMatch(/(?<!−)US\$ 227,250(?![\d,])/);
   });
 
   test("el FEL se muestra para los dos años", () => {
@@ -271,7 +271,7 @@ describe("flujo de efectivo 5.4", () => {
 
   test("usa el nombre y los años del DTO, sin empresa ni años quemados", () => {
     const html = renderToStaticMarkup(<VistaFlujoEfectivo resultado={resultadoCon()} />);
-    expect(html).toContain("Distribuidora Delta");
+    expect(html).not.toContain("Distribuidora Delta");
     expect(html).toContain("2042");
     expect(html).toContain("2041");
     expect(html).not.toContain("2025");
@@ -285,7 +285,7 @@ describe("flujo de efectivo 5.4", () => {
         resultado={resultadoCon(undefined, { id: 9, nombre: "Comercial Norte", anioT: 2031 })}
       />,
     );
-    expect(html).toContain("Comercial Norte");
+    expect(html).not.toContain("Comercial Norte");
     expect(html).toContain("2031");
     expect(html).toContain("2030");
     expect(html).not.toContain("2042");
@@ -307,7 +307,7 @@ describe("estados vacíos y datos desactualizados del flujo de efectivo", () => 
     const html = renderToStaticMarkup(<VistaFlujoEfectivo resultado={null} />);
     expect(html).toContain("role=\"status\"");
     expect(html).not.toContain("<table");
-    expect(html).not.toContain("US$ 0");
+    expect(html).not.toMatch(/(?<!−)US\$ 0(?![\d,])/);
     expect(html).not.toContain("Flujo neto de operación");
   });
 

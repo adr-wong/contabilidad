@@ -557,16 +557,7 @@ function ComentariosDeEmpresa({
     >
       <div className="reporte-encabezado">
         <h2 id={idTitulo}>Comentarios de interpretación por categoría</h2>
-        <p>
-          {empresa.nombre} · {anioT} y {anioT - 1}
-        </p>
       </div>
-
-      <p className="reporte-nota">
-        Los comentarios automáticos, el promedio de cambio favorable y la
-        categoría que más empeora los calcula el backend: esta vista los
-        publica sin recalcularlos.
-      </p>
 
       {comentarios.categoriaQueMasEmpeora !== null && (
         <p className="comentarios-peor" role="status">

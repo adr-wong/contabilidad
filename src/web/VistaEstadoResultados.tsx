@@ -72,7 +72,7 @@ const formatoPorAccion = new Intl.NumberFormat("en-US", {
 export function formatearPorAccion(valor: number | null | undefined): string {
   if (typeof valor !== "number" || !Number.isFinite(valor)) return "N/D";
   const magnitud = formatoPorAccion.format(Math.abs(valor));
-  return valor < 0 ? `US$ (${magnitud})` : `US$ ${magnitud}`;
+  return valor < 0 ? `−US$ ${magnitud}` : `US$ ${magnitud}`;
 }
 
 /** `true` si una fila opcional tiene ambas cifras en cero y puede ocultarse. */
@@ -102,7 +102,8 @@ export function formatearImporteMonetario(
 ): string {
   if (typeof valor !== "number" || !Number.isFinite(valor)) return "N/D";
   if (valor !== 0 && Math.round(valor) === 0) {
-    return `US$ ${formatearImporteValidacion(valor, 2)}`;
+    const texto = formatearImporteValidacion(Math.abs(valor), 2);
+    return valor < 0 ? `−US$ ${texto}` : `US$ ${texto}`;
   }
   return formatearUsd(valor);
 }
@@ -207,13 +208,7 @@ export function VistaEstadoResultados({
   const va5 = validaciones.find(esVA5) ?? null;
 
   return (
-    <section className="reporte" aria-labelledby="reporte-er-titulo">
-      <div className="reporte-encabezado">
-        <h2 id="reporte-er-titulo">Estado de resultados</h2>
-        <p>
-          {empresa.nombre} · {anioT} y {anioT1}
-        </p>
-      </div>
+    <section className="reporte" aria-label="Estado de resultados">
 
       {desactualizada && (
         <div className="reporte-aviso" role="status">
@@ -233,7 +228,7 @@ export function VistaEstadoResultados({
       <div className="reporte-desplazamiento">
         <table className="reporte-tabla">
           <caption>
-            {empresa.nombre} — años {anioT} y {anioT1} (cifras en US$)
+            Cifras en US$
           </caption>
           <thead>
             <tr>

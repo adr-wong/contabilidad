@@ -137,7 +137,7 @@ describe("sistema de diseño DESING.md (web)", () => {
     expect(html).toContain("badge");
   });
 
-  test("5d) botón Volver al menú en App lleva boton-terciario", () => {
+  test("5d) no existe el enlace Volver al menú en App", () => {
     const html = renderToStaticMarkup(
       <App
         vistaInicial="captura"
@@ -158,8 +158,8 @@ describe("sistema de diseño DESING.md (web)", () => {
         }}
       />,
     );
-    expect(/class="[^"]*boton-terciario[^"]*"/.test(html)).toBe(true);
-    expect(/class="[^"]*volver[^"]*boton-terciario[^"]*"/.test(html) || /class="[^"]*boton-terciario[^"]*volver[^"]*"/.test(html)).toBe(true);
+    expect(html.includes("Volver al menú")).toBe(false);
+    expect(/class="[^"]*\bvolver\b[^"]*"/.test(html)).toBe(false);
   });
 
   test("5e) clases preexistentes siguen presentes en markup clave", () => {

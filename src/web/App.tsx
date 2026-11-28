@@ -56,7 +56,6 @@ export default function App({ estadoInicial = inicial, vistaInicial = "menu" }: 
   const mensajeCaptura = mensajeCargaCaptura(vista, Boolean(capturaLista), estado);
   return <AppLayout empresas={estado.empresas} empresaId={empresaId} vista={vista} onSeleccionarEmpresa={(id) => { void control.seleccionar(id); }} onNavegar={setVista} selectorDisabled={estado.ocupado} estadoBalance={<EstadoBalance datos={datosBalance} />} banner={hayDescuadre(datosBalance) ? <BannerBalance datos={datosBalance} /> : undefined}>
     <h1>{titulo}</h1>
-    {vista !== "menu" && <button type="button" className="volver boton-terciario" onClick={() => setVista("menu")}>Volver al menú</button>}
     {estado.cargandoEmpresas && <p role="status">Cargando empresas…</p>}
     {!!estado.errorEmpresas && <div role="alert"><p>No se pudieron cargar las empresas: {estado.errorEmpresas}</p><button type="button" disabled={estado.ocupado} onClick={() => { void control.reintentarEmpresas(); }}>Reintentar</button></div>}
     {estado.empresas.length === 0 && !estado.cargandoEmpresas && !estado.errorEmpresas && <p>No hay empresas disponibles.</p>}

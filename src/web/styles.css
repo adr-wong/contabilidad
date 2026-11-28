@@ -165,7 +165,7 @@ button {
 button:hover:not(:disabled) { background: var(--hairline); }
 button:active:not(:disabled) { background: var(--surface-strong); }
 button:disabled { background: var(--surface-soft); color: var(--muted); cursor: not-allowed; }
-button:focus-visible, select:focus-visible, input:focus-visible, textarea:focus-visible, .volver:focus-visible {
+button:focus-visible, select:focus-visible, input:focus-visible, textarea:focus-visible {
   outline: 2px solid var(--primary);
   outline-offset: 2px;
 }
@@ -234,7 +234,7 @@ caption { text-align: left; }
      contenido; usarla como min-height crea un ciclo (altura -> variable ->
      min-height -> altura) que con el banner de descuadre crece sin límite.
      --altura-cabecera queda solo para offsets (estructura y panel sticky). */
-  min-height: 64px;
+  height: 64px;
   padding: var(--space-2) var(--space-6);
   /* Variante `top-nav-on-dark` de DESING.md: la barra es la banda oscura
      editorial; el resto de la pagina conserva el lienzo claro. */
@@ -249,12 +249,10 @@ caption { text-align: left; }
 .controles { display: flex; align-items: center; flex-wrap: wrap; gap: var(--space-4); flex: 0 0 auto; }
 .controles label { display: flex; align-items: center; gap: var(--space-2); max-width: 24vw; font-size: var(--text-nav); color: var(--on-dark-soft); }
 .controles select { max-width: 18vw; min-height: 44px; height: 44px; padding: 8px 12px; font-size: var(--text-nav); border-radius: var(--radius-md); text-overflow: ellipsis; background: var(--surface-dark-elevated); color: var(--on-dark); border: 1px solid var(--hairline); }
-.controles button, .volver, main button { border-radius: var(--radius-pill); }
-.controles button, .volver { min-height: 44px; }
-.volver { background: transparent; color: var(--primary); font-size: var(--text-button); font-weight: 600; padding: 10px 12px; margin-bottom: var(--space-4); }
-.volver:hover:not(:disabled) { background: var(--surface-soft); }
+.controles button, main button { border-radius: var(--radius-pill); }
+.controles button { min-height: 44px; }
 .estado { color: var(--on-dark-soft); font-size: var(--text-body-sm); }
-.estado-estado { display: inline-block; max-width: 30vw; overflow-wrap: anywhere; font-variant-numeric: tabular-nums; }
+.estado-estado { display: inline-block; max-width: 30vw; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-variant-numeric: tabular-nums; }
 /* La pastilla de cuadre usa lienzo blanco sobre la banda oscura: conserva los
    colores semanticos oscurecidos (AA) en lugar de verdes/rojos claros que no
    alcanzarian 4.5:1 sobre #0a0b0d. */
@@ -286,7 +284,7 @@ caption { text-align: left; }
 /* --- Estructura y navegaciÃ³n --------------------------------------------- */
 .app-layout { min-height: 100vh; background: var(--canvas); }
 .estructura { display: grid; grid-template-columns: 260px minmax(0, 1fr); min-height: calc(100vh - var(--altura-cabecera)); }
-nav { background: var(--surface-soft); padding: var(--space-4) var(--space-3); border-right: 1px solid var(--hairline); }
+nav { position: sticky; top: var(--altura-cabecera, 64px); align-self: start; height: calc(100vh - var(--altura-cabecera, 64px)); overflow-y: auto; background: var(--surface-soft); padding: var(--space-4) var(--space-3); border-right: 1px solid var(--hairline); }
 nav ul { list-style: none; padding: 0; margin: 0; display: grid; gap: 0; }
 nav ul li { border-bottom: 1px solid var(--hairline-soft); }
 nav ul li:first-child { border-top: 1px solid var(--hairline-soft); }
@@ -299,13 +297,15 @@ nav button {
   color: var(--ink);
   border: 0;
   border-radius: var(--radius-sm);
+  margin: 0;
+  border-left: 3px solid transparent;
   padding: 10px 12px;
   font-size: var(--text-nav);
   font-weight: 500;
 }
 nav button:hover:not(:disabled) { background: var(--canvas); color: var(--ink); }
 /* Un solo momento de azul de marca por banda: el item activo de la nav. */
-nav button[aria-current="page"] { background: var(--primary); color: var(--on-primary); font-weight: 600; }
+nav button[aria-current="page"] { background: var(--primary); color: var(--on-primary); font-weight: 600; border-left-color: var(--primary); }
 nav button[aria-current="page"]:hover:not(:disabled) { background: var(--primary-active); color: var(--on-primary); }
 main { padding: var(--space-8); min-width: 0; }
 

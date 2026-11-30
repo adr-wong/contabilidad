@@ -1,0 +1,49 @@
+{
+  "meta": {
+    "fuente": "New/requisitos.md §A.6",
+    "nota": "Fixture de pruebas: solo aserciones; nunca se carga como entrada de cálculo (NF-10).",
+    "formato_importes": "texto decimal con 2 decimales; negativos con signo menos (el PDF los publica entre paréntesis)",
+    "notas": {
+      "anio_2024.utilidades_retenidas": "= 1,701,000 + 458,250 − 183,000 (nota publicada en §A.6)",
+      "anio_2025.upa": "publicado como ≈ 1.04",
+      "otras_verificaciones": "solo verificaciones aplicables a fase 1; pro-forma y flujo 2025 quedan en fases posteriores"
+    }
+  },
+  "anio_2024": {
+    "ventas_netas": "8575000.00",
+    "costo_ventas": "5573000.00",
+    "utilidad_bruta": "3002000.00",
+    "uaii": "783000.00",
+    "utilidad_antes_impuestos": "611000.00",
+    "isr": "152750.00",
+    "utilidad_neta": "458250.00",
+    "upa": "2.29",
+    "total_activos": "6985250.00",
+    "utilidades_retenidas": "1976250.00",
+    "flujo_neto_operacion": "734250.00",
+    "flujo_neto_inversion": "-330000.00",
+    "flujo_neto_financiamiento": "-277000.00",
+    "aumento_caja_bancos": "127250.00",
+    "flujo_efectivo_libre": "227250.00"
+  },
+  "anio_2025": {
+    "ventas_netas": "9311000.00",
+    "costo_ventas": "6271000.00",
+    "uaii": "518000.00",
+    "utilidad_antes_impuestos": "278000.00",
+    "isr": "69500.00",
+    "utilidad_neta": "208500.00",
+    "upa": "1.04",
+    "total_activos": "7793750.00",
+    "total_pasivos": "4292000.00",
+    "utilidades_retenidas_tras_cierre": "2101750.00",
+    "total_capital_contable": "3501750.00"
+  },
+  "otras_verificaciones": {
+    "balanza_2025_debe_haber": "20116250.00",
+    "ventas_brutas_2025": "9540000.00",
+    "cierre_retenidas_2025": "2101750.00",
+    "activos_2024": "6985250.00",
+    "activos_2025": "7793750.00"
+  }
+}

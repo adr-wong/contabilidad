@@ -1,0 +1,33 @@
+{
+  "meta": {
+    "nota": "Constantes y reglas publicadas en New/requisitos.md (§1 y §A.6) y en el plan fase-1 §4.1. Pendiente completar con el PDF §2.1 si hay datos adicionales.",
+    "fuente_requisitos": "New/requisitos.md",
+    "fuente_pdf": "Parcial N° 3 – Caso Industrias Plásticas Altamira v1.pdf"
+  },
+  "moneda": "US$",
+  "dias_anio_comercial": 360,
+  "tasa_isr": "0.25",
+  "acciones": {
+    "cantidad": 200000,
+    "valor_nominal": "5.00"
+  },
+  "ventas_por_producto": [
+    {
+      "producto": "garrafones",
+      "unidades": 1160000,
+      "precio_unitario": "4.50"
+    },
+    {
+      "producto": "cubetas",
+      "unidades": 480000,
+      "precio_unitario": "9.00"
+    }
+  ],
+  "reglas_flujo_2025": [
+    "Sin ventas ni bajas de activos fijos ni intangibles: el aumento del costo = compras",
+    "Valores negociables e inversiones a largo plazo van a inversión",
+    "Caja y bancos es el único efectivo",
+    "Arrendamientos es el único cargo fijo distinto de los intereses",
+    "UAII = utilidad de operación"
+  ]
+}

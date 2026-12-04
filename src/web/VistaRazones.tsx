@@ -31,7 +31,6 @@ import type {
   IndustriaLeida,
   ResultadoEmpresa,
 } from "../api/consultas";
-import { ComentariosRazones } from "./comentariosRazones";
 import { DiagramaDupont } from "./DiagramaDupont";
 import { TablaRazones } from "./TablaRazones";
 
@@ -127,7 +126,6 @@ export function VistaRazones({
 
       <TablaRazones resultado={resultado} industria={industria} />
       <DiagramaDupont resultado={resultado} />
-      <ComentariosRazones resultado={resultado} />
     </section>
   );
 }

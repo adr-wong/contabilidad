@@ -480,13 +480,16 @@ main { padding: var(--space-8); min-width: 0; }
 .referencias-grupo legend { font-weight: 600; padding: 0 var(--space-2); color: var(--ink); }
 .referencias-ayuda { margin: 0; color: var(--muted); font-size: var(--text-body-sm); }
 .referencias-desplazamiento { max-width: 100%; overflow-x: auto; }
-.referencias-tabla { border-collapse: collapse; width: 100%; min-width: 560px; font-size: var(--text-body-sm); background: var(--canvas); border: 1px solid var(--hairline); }
+.referencias-tabla { border-collapse: collapse; table-layout: fixed; width: 100%; min-width: 560px; font-size: var(--text-body-sm); background: var(--canvas); border: 1px solid var(--hairline); }
 .referencias-tabla th, .referencias-tabla td { padding: 10px 12px; border-bottom: 1px solid var(--hairline-soft); text-align: left; vertical-align: middle; }
 .referencias-tabla thead th { background: var(--surface-strong); border-bottom: 1px solid var(--hairline); font-weight: 600; color: var(--body-strong); }
-.referencias-tabla tbody th { font-weight: 600; white-space: nowrap; }
+.referencias-tabla th:first-child { width: 32%; }
+.referencias-tabla th:last-child { width: 100px; }
+.referencias-tabla tbody th { font-weight: 600; white-space: normal; }
 .referencias-tabla code { overflow-wrap: anywhere; }
 .referencias-tabla td:last-child { white-space: nowrap; }
 .referencias-tabla td:not(:first-child) { font-family: var(--font-mono); font-variant-numeric: tabular-nums; text-align: right; }
+.referencias-tabla td:nth-child(2) { text-align: left; }
 .referencias-extras { border-left: 4px solid var(--warning-text); background: var(--surface-soft); padding: var(--space-4); display: grid; gap: var(--space-3); border-radius: 0 var(--radius-md) var(--radius-md) 0; }
 .referencias-extras p { margin: 0; }
 .referencias-extra { display: flex; flex-wrap: wrap; align-items: end; gap: var(--space-2); }
@@ -835,11 +838,11 @@ main { padding: var(--space-8); min-width: 0; }
    ========================================================================== */
 
 /* 6 · Ancho de contenido uniforme en todas las vistas */
-:root { --ancho-contenido: 1180px; }
+:root { --ancho-contenido: 100%; }
 .reporte, .razones-vista, .razones, .dupont, .comentarios-razones, .hv-vista,
 .referencias, .accesos, .menu-principal, .datos-parametros, .captura-formularios,
-.indicadores, .comparacion, .validacion-t1 { max-width: var(--ancho-contenido); }
-main > * { max-width: var(--ancho-contenido); }
+.indicadores, .comparacion, .validacion-t1, .indicadores-vista, .comparacion-vista { max-width: var(--ancho-contenido); }
+main > * { max-width: var(--ancho-contenido); margin-inline: auto; }
 
 /* 23 · Tipografía: mono solo para cifras; texto en sans */
 .razon-tendencia, .dato-derivado, .referencias-tabla td:not(:first-child) { font-family: var(--font-sans); }
@@ -983,8 +986,13 @@ nav button[aria-current="page"],
 nav button[aria-current="page"]:hover:not(:disabled) { background: var(--surface-strong); color: var(--ink); font-weight: 600; }
 nav button[aria-current="page"]::before { content: ""; width: 6px; height: 6px; margin-right: 10px; border-radius: var(--radius-full); background: var(--primary); flex: 0 0 auto; }
 
-main { padding: var(--space-8) var(--space-8) var(--space-12); }
+main { padding: var(--space-8) clamp(var(--space-4), 4vw, var(--space-12)) var(--space-12); }
 main h1 { margin-bottom: var(--space-6); }
+
+@media (max-width: 800px) {
+  .estructura { grid-template-columns: 1fr; }
+  main { padding: var(--space-5) var(--space-4) var(--space-8); }
+}
 
 /* Accesos rapidos: pastilla secundaria, sin la barra azul lateral */
 .boton-acceso, .accesos .boton-acceso { border: 1px solid var(--hairline); border-left: 1px solid var(--hairline); border-radius: var(--radius-pill); background: var(--canvas); color: var(--ink); box-shadow: none; }

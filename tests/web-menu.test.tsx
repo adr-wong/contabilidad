@@ -16,6 +16,11 @@ const resultado = {
 const render = (r: ResultadoEmpresa | null, ocupado = false) => renderToStaticMarkup(<MenuPrincipal {...props} resultado={r} ocupado={ocupado} />);
 
 describe("menú principal", () => {
+  test("no muestra el bloque de grupo e integrantes", () => {
+    const html = render(null);
+    expect(html).not.toContain("Datos del grupo");
+    expect(html).not.toContain("Integrantes");
+  });
   test("la lista vacía real del controlador no deja carga de captura permanente", async () => {
     let estado = { empresaId: null, cargandoEmpresas: true, cargandoResultados: false, errorEmpresas: "", errorResultados: "" } as Pick<EstadoAcciones, "empresaId" | "cargandoEmpresas" | "cargandoResultados" | "errorEmpresas" | "errorResultados">;
     const sinUso = async (): Promise<never> => { throw new Error("No debe consultarse sin empresa"); };

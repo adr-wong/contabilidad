@@ -159,7 +159,8 @@ describe("integración de la pantalla 5.5 en App", () => {
     expect(html).toContain("Razones financieras y Du Pont");
     expect(html).toContain("<table");
     expect(html).toContain("Diagrama de Du Pont");
-    expect(html).toContain("Comentarios de interpretación por categoría");
+    expect(html).not.toContain("Comentarios de interpretación por categoría");
+    expect(html).not.toContain('class="reporte comentarios-razones"');
     expect(html).toContain("Razón rápida alternativa");
     expect(html).toContain("4.50%");
     expect(html).not.toContain("Cargando resultados");

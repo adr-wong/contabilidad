@@ -16,12 +16,6 @@ export interface MenuPrincipalProps {
   error?: string;
 }
 
-function leerIdentidad(clave: string): string {
-  try { return localStorage.getItem(clave) ?? ""; } catch { return ""; }
-}
-function guardarIdentidad(clave: string, valor: string): void {
-  try { localStorage.setItem(clave, valor); } catch { /* almacenamiento opcional */ }
-}
 function dinero(valor: number | null | undefined): string {
   if (valor == null || !Number.isFinite(valor)) return "N/D";
   const cifra = Math.abs(valor).toLocaleString("en-US", { maximumFractionDigits: 0 });
@@ -37,8 +31,6 @@ function diferencia(actual: number | null | undefined, anterior: number | null |
 }
 
 export function MenuPrincipal({ resultado, onNavegar, onRestaurar, onCargarCaso, onFijarLineaBase, onCrearEmpresa, onRecargar, ocupado, mensaje, error }: MenuPrincipalProps) {
-  const [grupo, setGrupo] = useState(() => leerIdentidad("menu.grupo"));
-  const [integrantes, setIntegrantes] = useState(() => leerIdentidad("menu.integrantes"));
   const [confirmacion, setConfirmacion] = useState<"restaurar" | "cargar" | null>(null);
   const [nombre, setNombre] = useState("");
   const [anio, setAnio] = useState("");
@@ -65,10 +57,6 @@ export function MenuPrincipal({ resultado, onNavegar, onRestaurar, onCargarCaso,
       : `Hay ${va9.numeroDiferencias} diferencias entre las cifras calculadas y las publicadas del año anterior.`;
   const accesosRapidos = vistas.filter((vista) => vista.id === "captura" || vista.id === "razones" || vista.id === "comparacion");
   return <div className="menu-principal">
-    <section className="menu-identidad" aria-label="Datos del grupo">
-      <label>Grupo <input placeholder="Ej. Grupo 3" value={grupo} onChange={(e) => { setGrupo(e.target.value); guardarIdentidad("menu.grupo", e.target.value); }} /></label>
-      <label>Integrantes <textarea rows={2} placeholder="Un nombre por línea" value={integrantes} onChange={(e) => { setIntegrantes(e.target.value); guardarIdentidad("menu.integrantes", e.target.value); }} /></label>
-    </section>
     <section aria-label="Resumen financiero"><h2>Resumen {resultado?.empresa.anioT ?? ""}</h2>
       <div className="menu-kpis">{tarjetas.map((tarjeta) => {
         const negativo = typeof tarjeta.actual === "number" && tarjeta.actual < 0;

@@ -178,16 +178,16 @@ const render = (
   );
 
 describe("composición de la pantalla 5.5", () => {
-  test("compone título, subtítulo, tabla de razones, Du Pont y comentarios del mismo resultado", () => {
+  test("compone razones y Du Pont sin mostrar la sección de comentarios", () => {
     const html = render();
     expect(html).toContain("Razones financieras y Du Pont");
-    expect(html).toContain("Compañía Zeta");
     expect(html).toContain("2031");
     expect(html).toContain("2030");
     expect(html).toContain("razon-tarjeta");
     expect(html).toContain("3 razones financieras");
     expect(html).toContain("Diagrama de Du Pont");
-    expect(html).toContain("Comentarios de interpretación por categoría");
+    expect(html).not.toContain("Comentarios de interpretación por categoría");
+    expect(html).not.toContain('class="reporte comentarios-razones"');
     expect(html).toContain("Razón rápida alternativa");
     // El dato informativo S6 sale de la razón del mismo DTO.
     expect(html).toContain("0.89");
@@ -233,11 +233,11 @@ describe("composición de la pantalla 5.5", () => {
     expect(html).not.toContain("US$ 0");
   });
 
-  test("un descuadre de balance no bloquea la tabla, el Du Pont ni los comentarios", () => {
+  test("un descuadre de balance no bloquea las razones ni el Du Pont", () => {
     const html = render();
     expect(html).toContain("Margen de utilidad");
     expect(html).toContain("dupont-caja");
-    expect(html).toContain("Comentarios de interpretación");
+    expect(html).not.toContain("Comentarios de interpretación");
   });
 
   test("un aviso de instantánea anterior mantiene los números y ofrece reintento", () => {
@@ -272,7 +272,6 @@ describe("composición de la pantalla 5.5", () => {
       }),
       datosCon(INDUSTRIA, { id: 12, nombre: "Otra Compañía", anioT: 2045 }),
     );
-    expect(html).toContain("Otra Compañía");
     expect(html).toContain("2045");
     expect(html).toContain("2044");
     expect(html).not.toContain("Compañía Zeta");
